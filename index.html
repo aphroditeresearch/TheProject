@@ -1389,7 +1389,9 @@ body.returning .scene::after{opacity:0}
 .yt-cover svg{width:74px;height:74px;padding:22px;border:2px solid var(--kana-c);border-radius:50%;box-shadow:0 0 24px rgba(28,232,190,.35)}
 .yt.playing .yt-cover{opacity:0;pointer-events:none}
 .yt.started .yt-cover{background:transparent}
-.yt.started .yt-cover svg{background:rgba(2,9,11,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+/* no backdrop blur over the video: redoing a blur on every frame made Chrome drop frames, and YouTube then lowered the quality */
+.yt.started .yt-cover svg{background:rgba(2,9,11,.72)}
+.yt.playing .yt-cover{visibility:hidden}
 .ytc{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(to top,rgba(2,9,11,.92),rgba(2,9,11,0));opacity:1;transition:opacity .25s ease}
 .yt.playing .ytc{opacity:0}
 .yt.playing:hover .ytc,.yt:focus-within .ytc{opacity:1}
@@ -2268,6 +2270,10 @@ html.pfs-open,html.pfs-open body{overflow:hidden}
   }
 
   var vid = document.querySelector('.moon video');
+  // the diamond only plays on the sign-in page: inside the site it's paused, so lecture videos don't share the video decoder with it
+  (function(){ var pv = document.getElementById('portal-view'); if (!vid || !pv || !window.MutationObserver) return;
+    var sync = function(){ if (!pv.hidden){ try { vid.pause(); } catch(e) {} } else if (!reduce && vid.paused){ var q = vid.play(); if (q && q.catch) q.catch(function(){}); } };
+    new MutationObserver(sync).observe(pv, { attributes:true, attributeFilter:['hidden'] }); sync(); })();
   if (vid){ var mk=function(){ vid.parentNode.classList.add('ready'); }; if (vid.readyState>=2) mk(); else { vid.addEventListener('loadeddata', mk); } }
   if (reduce && vid){ vid.removeAttribute('autoplay'); vid.pause(); }
   else if (vid){
