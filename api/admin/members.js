@@ -147,8 +147,7 @@ async function restoreKeys(keys, mode) {
   return { written, skipped };
 }
 // daily: a compressed copy goes to a private Discord channel (outside Vercel and Upstash), and the result is noted
-// End-of-day nudge in Discord (DISCORD_RECAP_WEBHOOK): who journaled, the group's P&L and rules kept, and an @mention for
-// every student who hasn't journaled today. Runs from Vercel Cron on weekdays, or from Admin → Coaching → "Send today's now".
+// End-of-day recap in Discord (DISCORD_RECAP_WEBHOOK): who journaled, the group's P&L and rules kept. No warnings or tags. Runs from Vercel Cron on weekdays, or from Admin → Coaching → "Send today's now".
 // posts one line per person, tagging them: up to 20 per Discord message, spaced out for Discord's webhook rate limit
 async function postTagged(hook, items) {
   let chunk = [], sent = 0;
@@ -254,33 +253,17 @@ async function dailyNudge() {
   const rolesOf = (m) => (live ? live[m.id] : null) || (m.roles || []).map(String);
   const admins = adminIds(), everyone = await listMembers(), members = everyone.filter((m) => !admins.includes(m.id) && !mods.includes(m.id) && !skipUsers.includes(m.id)
     && !(live && !live[m.id]) && !rolesOf(m).some((r) => skipRoles.includes(r)));
-  let journaled = 0, total = 0, pnl = 0, followed = 0, answered = 0; const missing = [], clean = [], warn = {};
-  const content = await contentWithDefaults().catch(() => null), now = Date.now();
-  const dayAgo = new Date(now - 864e5).toISOString(), quiet = new Date(now - 5 * 864e5).toISOString(), bdDue = new Date(now - 3 * 864e5).toISOString();
+  let journaled = 0, total = 0, pnl = 0, followed = 0, answered = 0; const missing = [], clean = [];
   await Promise.all(members.map(async (m) => {
     total++;   // every student, journal set up or not: everyone is expected to journal each trading day
-    const why = [];
-    const [j, all, tmeta, progress] = await Promise.all([loadJournal(m.id), loadEntries(m.id), C.threadMeta(m.id).catch(() => ({})), loadProgress(m.id).catch(() => ({}))]);
+    const [j, all] = await Promise.all([loadJournal(m.id), loadEntries(m.id)]);
     const ents = j ? Object.values(all).filter((e) => e.date === today && entryStatus(e) !== 'denied') : [];
-    if (!ents.length) { missing.push(m.id); why.push('lack of journals'); }
+    if (!ents.length) missing.push(m.id);
     else {
       journaled++;
       ents.forEach((e) => { if (typeof e.followed === 'boolean') { answered++; if (e.followed) followed++; } });
       if (ents.every((e) => e.followed === true)) clean.push(m.displayName || m.username || 'A student');
     }
-    // the breakdown they're on (open, not handed in) has been out for 3+ days with no notes
-    let st = null; try { if (content) st = await memberState(m.id, m.roles || [], false, content); } catch (e) {}
-    if (st && content) {
-      const late = (content.breakdowns || []).some((b) => { const k = 'bd:' + b.id, a = st.access.breakdowns[k];
-        return a && a.open && !a.passed && !st.subs[k] && String(b.createdAt || '') && String(b.createdAt) < bdDue; });
-      if (late) why.push('lack of breakdown notes');
-    }
-    // a mentor wrote to them over a day ago and they haven't answered
-    if (Object.values(tmeta || {}).some((t) => t && t.last && t.last.staff && String(t.last.at || '') < dayAgo)) why.push('no response');
-    // nothing on the site for 5+ days (not signed in and no work)
-    const lastAny = [m.lastSeen || '', lastWorkOf(st ? st.subs : {}, all, progress) || ''].sort().pop();
-    if (!lastAny || lastAny < quiet) why.push('inactivity');
-    if (why.length) warn[m.id] = why;
   }));
   if (!total) return { ok: true, skipped: 'no_journals' };
   // group P&L: exactly what Stats → Everyone combined → Today shows (every journal, staff included, funded + evaluation, not denied)
@@ -295,19 +278,12 @@ async function dailyNudge() {
     '✅ ' + journaled + ' of ' + total + ' students journaled' + (answered ? ' · rules kept ' + Math.round(followed / answered * 100) + '%' : ''),
     '💰 Group P&L (funded + evaluation): ' + money(pnl)];
   if (clean.length) lines.push('🏆 Kept every rule today: ' + clean.slice(0, 15).map((n) => '**' + n.replace(/[*_`~|]/g, '') + '**').join(', '));
-  // everyone with at least one reason gets a warning (most urgent first: the more reasons, the higher)
-  const ping = Object.keys(warn).sort((a, b) => warn[b].length - warn[a].length).slice(0, 100);
   if (!missing.length) lines.push('🔥 Everyone journaled today. That\'s how it\'s done.');
   else lines.push('⏰ ' + missing.length + (missing.length === 1 ? ' student still has' : ' students still have') + ' to journal today.');
-  if (ping.length) lines.push('⚠️ Warnings:');
+  // no warnings or demotion tags: the warning / probation system was scrapped. The recap only reports the day.
   const r = await discordPost(hook, { content: lines.join('\n').slice(0, 1990), allowed_mentions: { parse: [] } });
-  // one line per student, tagging them. The wording comes from NUDGE_MESSAGE: "@member" = the tag, "@reason" = why.
-  const tpl = String(process.env.NUDGE_MESSAGE || "@member, you're on a warning. If you continue the lack of effort, you will be demoted. Reason why: @reason").slice(0, 300);
-  const say = (id) => { const reason = warn[id].join(', '); let t = tpl.indexOf('@member') >= 0 ? tpl.split('@member').join('<@' + id + '>') : '<@' + id + '> ' + tpl;
-    return t.indexOf('@reason') >= 0 ? t.split('@reason').join(reason) : t + ' Reason why: ' + reason; };
-  const sent = await postTagged(hook, ping.map((id) => ({ id, line: say(id) })));
-  await kv(['SET', 'nudge-last', JSON.stringify({ at: new Date().toISOString(), ok: r.ok, journaled, total, tagged: sent, warned: ping.length })]);
-  return Object.assign({ journaled, total, missing: missing.length, tagged: sent, warned: ping.length }, r);
+  await kv(['SET', 'nudge-last', JSON.stringify({ at: new Date().toISOString(), ok: r.ok, journaled, total, tagged: 0, warned: 0 })]);
+  return Object.assign({ journaled, total, missing: missing.length, tagged: 0, warned: 0 }, r);
 }
 async function cronBackup() {
   const hook = process.env.DISCORD_BACKUP_WEBHOOK || '';
