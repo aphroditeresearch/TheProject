@@ -1840,9 +1840,6 @@ html.pfs-open,html.pfs-open body{overflow:hidden}
 /* after Discord: Elevare's cinematic setup. Letterbox bars, the clip full screen, then black and the TPx mark, then the portal */
 .tpin{position:fixed;inset:0;z-index:9000;overflow:hidden;background:#000;opacity:1;transition:opacity 1.5s cubic-bezier(.4,0,.2,1)}
 .tpin[hidden]{display:none}
-.tpin-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;opacity:0;transition:opacity .35s ease}
-.tpin.roll .tpin-v{opacity:1}
-.tpin.mark .tpin-v{opacity:0;transition:opacity .9s ease}
 .tpin-bar{position:absolute;left:0;right:0;z-index:2;height:9vh;background:#000;pointer-events:none;transform:translateY(0)}
 .tpin-bar-t{top:0}.tpin-bar-b{bottom:0}
 .tpin-logo{position:absolute;left:50%;top:50%;z-index:3;width:min(520px,62vw);height:auto;opacity:0;transform:translate(-50%,-50%) scale(1.05);filter:blur(6px);pointer-events:none}

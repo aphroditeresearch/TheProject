@@ -16,7 +16,7 @@ The front door: TP fades in, the x lands on it, then the tagline and the Discord
 - **Advanced** sits under Breakdowns (Weekly · Advanced).
 
 ### v2: entry
-- After Discord sign-in: the intro clip (media/intro.mp4, 11 s, no sound) plays full screen between letterbox bars like Elevare, then black and the TPx mark, then the portal. Skip jumps to the mark.
+- After Discord sign-in: black, the TPx mark fades in, then the portal.
 - Members agree to the community rules once (Akon v2 / Elevare gate). Until they do, every API call except the session check answers 403 "agree". Raise RULES_V in api/_lib.js when the rules change and everyone agrees again.
 - No terms or privacy pages.
 
