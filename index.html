@@ -1674,6 +1674,17 @@ html.pfs-open,html.pfs-open body{overflow:hidden}
 }
 </style>
 <style id="tp-v2">
+.j2-mon{margin:2px 0}
+.j2-mon>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;cursor:pointer;color:var(--silver);font:600 13px var(--sans);user-select:none}
+.j2-mon>summary::-webkit-details-marker{display:none}
+.j2-mon>summary::before{content:'';width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;flex:none;margin-right:2px}
+.j2-mon[open]>summary::before{transform:rotate(45deg)}
+.j2-mon>summary:hover{background:rgba(255,255,255,.04)}
+.j2-mon .j2-mn{flex:1}
+.j2-mon .j2-mc{color:var(--muted);font:500 11px var(--sans)}
+.j2-mon .j2-pnl{font-size:12px}
+.j2-mon>.j2-day{margin-left:12px}
+
 [data-view="admin"] .ahead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;margin:6px 0 18px}
 [data-view="admin"] .ahead h1{margin:0;font:700 clamp(34px,4.4vw,52px)/1 var(--display,var(--sans));letter-spacing:-.02em;color:var(--silver)}
 .adm-grp{display:flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.02)}
@@ -4590,12 +4601,24 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
           d.entries.some(function(e){ return [e.pair, e.overview, e.account].join(' ').toLowerCase().indexOf(needle) !== -1; }) ||
           (d.note && [d.note.plan, d.note.recap].join(' ').toLowerCase().indexOf(needle) !== -1); })
       .forEach(function(d){
+        // days are grouped into months; only the open month lists its days
+        var mk = d.date.slice(0, 7), grp = list.querySelector('[data-m="' + mk + '"]');
+        if (!grp){ grp = el('details','j2-mon'); grp.dataset.m = mk; J2.openM = J2.openM || {};
+          var first = !list.querySelector('.j2-mon'), want = J2.openM[mk];
+          grp.open = needle ? true : want !== undefined ? want : (J2.day ? J2.day.slice(0, 7) === mk : first);
+          var sm = el('summary','j2-mh'); sm.appendChild(el('span','j2-mn', new Date(mk + '-15T12:00:00').toLocaleDateString('en-US', { month:'short', year:'numeric' })));
+          sm.appendChild(el('small','j2-mc','')); grp.appendChild(sm); grp._net = 0; grp._tr = 0; grp._days = 0;
+          grp.addEventListener('toggle', function(){ J2.openM[mk] = grp.open; });
+          list.appendChild(grp); }
+        grp._net += d.sum.trades ? (+d.sum.net || 0) : 0; grp._tr += d.sum.trades || 0; grp._days++;
+        var mc = grp.querySelector('.j2-mc'); mc.textContent = grp._days + (grp._days === 1 ? ' day' : ' days') + (grp._tr ? ' \u00b7 ' : '');
+        var old = grp.querySelector('.j2-mh .j2-pnl'); if (old) old.remove(); if (grp._tr) j2Pnl(grp._net, grp.querySelector('.j2-mh'));
         var a = el('a','j2-day' + (d.date === J2.day && J2.view !== 'group' ? ' on' : '')); a.href = '#journal';
         a.appendChild(el('span','j2-h','#'));
         a.appendChild(el('span','j2-dn', d.date === todayYmd() ? 'today' : j2Short(d.date).toLowerCase().replace(/,/g,'').replace(/ /g,'-')));
         if (d.sum.trades) j2Pnl(d.sum.net, a); else if (d.sum.none) a.appendChild(el('small',null,'no trades'));
         a.addEventListener('click', function(ev){ ev.preventDefault(); J2.day = d.date; J2.view = 'day'; J2.form = J2.recap = J2.none = false; j2Draw(host); });
-        list.appendChild(a);
+        grp.appendChild(a);
       });
       if (!list.firstChild) list.appendChild(el('p','j2-empty','Nothing matches.'));
     }
