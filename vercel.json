@@ -1,7 +1,7 @@
 {
   "crons": [
     {
-      "path": "/api/admin/members?cron=backup",
+      "path": "/api/admin/members?cron=news",
       "schedule": "0 8 * * *"
     },
     {

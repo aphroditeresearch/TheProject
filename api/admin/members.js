@@ -19,9 +19,8 @@
 // GET  ?backup=1 → download everything in the database as one JSON file (admins)
 // GET  ?alerts=1      → recent staff alerts (suspicious activity), and whether DISCORD_STAFF_WEBHOOK is set
 // POST { action:'staff-test' } → post a test alert to the staff channel
-// GET  ?backup=status → when the last automatic backup ran, and whether a Discord backup channel is set up
-// GET  ?cron=backup → the daily automatic backup (Vercel Cron, needs CRON_SECRET): posts a compressed copy to the private
-//                     Discord channel in DISCORD_BACKUP_WEBHOOK
+// GET  ?cron=news → once a day (Vercel Cron, needs CRON_SECRET): refresh the economic calendar so every week is kept.
+//                   (v2: there are no automatic backups any more. Admins can still download a backup by hand.)
 // GET  ?testimonials=1 → every testimonial (any status) + whether the Discord channels are connected
 // POST { action:'testimonial-review', id, status:'approved'|'denied'|'pending', post:true|false, note } → approve (shows on the
 //      Wins tab; posts to DISCORD_TESTIMONIAL_WEBHOOK unless post is false) or deny. Admins can't edit what a member wrote.
@@ -31,7 +30,6 @@
 // GET  ?snippets=1 / POST { action:'snippets', snippets:[…] } → the saved feedback lines admins tap into reviews
 // POST { action:'restore', keys:{…}, mode:'missing'|'all', confirm:'RESTORE' } → put keys from a backup file back
 const { kvPipeline, KEY_PREFIX, staffAlert, clientIp, loadAlerts, staffHook } = require('../_lib');
-const zlib = require('zlib');
 const { newsThisWeek } = require('../_news');
 const { readSession, isAdmin, adminIds, kvConfigured, kv, listMembers, loadProgress, saveProgress, loadFlags, json } = require('../_lib');
 const { nyToday, loadActivity, saveCert, contentWithDefaults, memberState, loadSubs, saveSub, deleteSub, setOverride, loadCerts, loadPromo, savePromo, findItem, loadJournal, loadEntries, saveEntry, entryPoints, lastWorkOf, loadDayNotes, loadTestimonials, saveTestimonial, deleteTestimonial, hookReady, discordPost, testimonialPayload, payoutPayload, loadFeedSettings, entryStatus, basePoints, ROLES, chapterRoles } = require('../_gate');
@@ -280,33 +278,14 @@ async function dailyNudge() {
   if (clean.length) lines.push('🏆 Kept every rule today: ' + clean.slice(0, 15).map((n) => '**' + n.replace(/[*_`~|]/g, '') + '**').join(', '));
   if (!missing.length) lines.push('🔥 Everyone journaled today. That\'s how it\'s done.');
   else lines.push('⏰ ' + missing.length + (missing.length === 1 ? ' student still has' : ' students still have') + ' to journal today.');
-  // no warnings or demotion tags: the warning / probation system was scrapped. The recap only reports the day.
+  // the recap only reports the day: no warnings or demotion tags.
   const r = await discordPost(hook, { content: lines.join('\n').slice(0, 1990), allowed_mentions: { parse: [] } });
   await kv(['SET', 'nudge-last', JSON.stringify({ at: new Date().toISOString(), ok: r.ok, journaled, total, tagged: 0, warned: 0 })]);
   return Object.assign({ journaled, total, missing: missing.length, tagged: 0, warned: 0 }, r);
 }
-async function cronBackup() {
-  const hook = process.env.DISCORD_BACKUP_WEBHOOK || '';
-  const status = { at: new Date().toISOString(), ok: false };
-  try {
-    const snap = await snapshot();
-    const gz = zlib.gzipSync(Buffer.from(JSON.stringify(snap)));
-    status.count = snap.count; status.bytes = gz.length;
-    if (!/^https:\/\/(discord\.com|discordapp\.com|ptb\.discord\.com|canary\.discord\.com)\/api\/webhooks\//.test(hook)) throw new Error('DISCORD_BACKUP_WEBHOOK is not set');
-    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(status.at));
-    const fd = new FormData();
-    fd.append('payload_json', JSON.stringify({ content: '🗄️ Daily backup · ' + day + ' · ' + snap.count + ' records · ' + Math.ceil(gz.length / 1024) + ' KB' }));
-    fd.append('files[0]', new Blob([gz], { type: 'application/gzip' }), 'theproject-backup-' + day + '.json.gz');
-    const r = await fetch(hook, { method: 'POST', body: fd });
-    if (!r.ok) throw new Error('Discord said ' + r.status);
-    status.ok = true;
-  } catch (e) { status.error = String((e && e.message) || e).slice(0, 200); }
-  try { await kv(['SET', 'backup-status', JSON.stringify(status)]); } catch (e) {}
-  return status;
-}
 
 module.exports = async (req, res) => {
-  // the daily automatic backup comes from Vercel Cron, not a signed-in admin
+  // the daily journal recap and news refresh come from Vercel Cron, not a signed-in admin
   if (/[?&]cron=nudge\b/.test(req.url || '')) {
     const secret = process.env.CRON_SECRET || '';
     if (!secret || (req.headers.authorization || '') !== 'Bearer ' + secret) return json(res, 401, { error: 'not_cron' });
@@ -315,14 +294,12 @@ module.exports = async (req, res) => {
     if (!st.skipped && joinDue(nyToday())) { try { st.join = await joinCallout(); } catch (e) { st.join = { ok: false, error: String(e.message || e).slice(0, 120) }; } }
     return json(res, st.ok ? 200 : 500, st);
   }
-  if (/[?&]cron=backup\b/.test(req.url || '')) {
+  if (/[?&]cron=news\b/.test(req.url || '')) {
     const secret = process.env.CRON_SECRET || '';
     if (!secret || (req.headers.authorization || '') !== 'Bearer ' + secret) return json(res, 401, { error: 'not_cron' });
     if (!kvConfigured()) return json(res, 503, { error: 'no_storage' });
-    const st = await cronBackup();
-    // also refresh the economic calendar once a day, so every week's releases are kept even if nobody opens News
-    try { await newsThisWeek(); } catch (e) {}
-    return json(res, st.ok ? 200 : 500, st);
+    // refresh the economic calendar once a day, so every week's releases are kept even if nobody opens News
+    try { await newsThisWeek(); return json(res, 200, { ok: true }); } catch (e) { return json(res, 500, { ok: false }); }
   }
   const s = readSession(req);
   if (!s) return json(res, 401, { error: 'signed_out' });
@@ -376,7 +353,6 @@ module.exports = async (req, res) => {
       const ok = await staffAlert('test', { id: s.user.id, name: who }, 'If you can read this in your staff channel, alerts are working.', 1);
       return json(res, 200, { sent: ok });
     }
-    if (body.action === 'backup-now') return json(res, 200, await cronBackup());   // "send a backup to Discord now"
     if (body.action === 'restore') {
       if (body.confirm !== 'RESTORE') return json(res, 400, { error: 'confirm' });
       if (!body.keys || typeof body.keys !== 'object') return json(res, 400, { error: 'bad_backup' });
@@ -510,10 +486,6 @@ module.exports = async (req, res) => {
     return json(res, 200, { snippets: Array.isArray(list) ? list : DEFAULT_SNIPPETS });
   }
   if (/[?&]alerts=1\b/.test(req.url || '')) return json(res, 200, { alerts: await loadAlerts(60), webhook: !!staffHook() });
-  if (/[?&]backup=status\b/.test(req.url || '')) {
-    let last = null; try { last = JSON.parse(await kv(['GET', 'backup-status']) || 'null'); } catch (e) {}
-    return json(res, 200, { last, webhook: !!process.env.DISCORD_BACKUP_WEBHOOK, cron: !!process.env.CRON_SECRET });
-  }
   if (/[?&]backup=1\b/.test(req.url || '')) {
     try {
       const snap = await snapshot();

@@ -2,7 +2,9 @@
 
 Members-only site for The Project mentorship.
 
-The page loads straight into a full-screen scene: a glowing diamond floating beside the `THE PROJECT` wordmark as it slams in, over a faint blueprint of a candlestick chart, with a Discord sign-in card. After sign-in, a progress ring and a rubber stamp ("VERIFIED") play, then the member portal opens.
+**v2 (branch `v2`):** Elevare's layout and Akon V2's front door, in the TPx logo's silver and slate blue. Every feature and every piece of member data from v1 is kept: v2 is the same code and the same database, restyled. Changes: no leaderboard (payouts stay under Wins and in the Discord), no automatic backups, and the diamond is gone.
+
+The page opens on the front door: the TPx outline traces itself, the TP slams down and the x slashes in on top of it, sparks and a shockwave on each landing, then the tagline and the Discord button rise. A strip along the bottom scrolls approved reviews and certified payouts. After sign-in, a progress ring and a rubber stamp ("VERIFIED") play, then the member portal opens.
 
 The page itself is plain HTML, CSS and JavaScript with no build step. Sign-in, content and admin run as Vercel functions in `api/`.
 
@@ -21,8 +23,9 @@ Without the backend, the page runs in demo mode: the button plays the popup and 
 
 ```
 index.html          the whole page
-diamond.mp4         the floating diamond beside the wordmark, cropped from the 4K source 
-diamond.jpg         still frame of the diamond while the video loads
+tpx.svg, tpx.png    the TPx logo (silver), traced from the brand file; used everywhere
+tpx-outline.svg     the giant TPx outline behind the front door
+diamond.mp4/.jpg    no longer used (v1 front page)
 sample.mp4          widescreen sample clip, only played in the local demo preview
 blueprint.svg       faint candlestick-chart blueprint behind the sign-in scene
 poster.jpg          still frame while the video loads, profile banner and player background
@@ -101,7 +104,7 @@ Sign-in runs on small Vercel functions in the `api` folder. No bot is needed.
    | `SESSION_SECRET` | a long random string, e.g. from https://generate-secret.vercel.app/64 |
    | `MEMBER_ROLE_ID` | optional: only members with this role can sign in at all |
    | `DISCORD_REDIRECT_URI` | optional: set it if sign-in says the redirect is invalid, to exactly the URL from step 1 |
-   | `DISCORD_BACKUP_WEBHOOK` + `CRON_SECRET` | optional: nightly backup to a private Discord channel (see Backups) |
+   | `CRON_SECRET` | optional: lets Vercel Cron run the daily journal recap and the news refresh |
    | `DISCORD_TESTIMONIAL_WEBHOOK` / `DISCORD_PAYOUT_WEBHOOK` | optional: Wins feeds (see Wins) |
    | `DISCORD_STAFF_WEBHOOK` | optional: security alerts to a staff channel (see Security alerts) |
 
@@ -146,7 +149,7 @@ These stop casual copying, but nothing running in a browser can stop someone det
 
 ## Asset rights
 
-The diamond video comes from a third-party wallpaper site. Confirm you have the right to use them commercially, or swap in your own, before the site goes public.
+The v1 diamond video (no longer shown) came from a third-party wallpaper site. Confirm you have the right to use them commercially, or swap in your own, before the site goes public.
 
 ## Who can sign in, and what they see
 
@@ -220,7 +223,7 @@ YouTube videos follow the same rules: no skipping ahead on the first watch, and 
 Set YouTube videos to **Unlisted** with **Allow embedding** on. Note that anyone who gets an unlisted link can watch it on
 YouTube outside the site, so uploaded MP4s (signed links that expire) are the more locked-down option.
 
-## Journal and the psych leaderboard
+## Journal and points
 
 **Journal tab**: each member first creates their journal by writing their rules. The rules sit next to the entry form.
 Every trade entry needs: pair, account type, session, trade date & time, contracts, outcome (TP / SL / BE), trade P&L,
@@ -228,7 +231,7 @@ trade overview, entry model (BOS, MITIGATION, Chained OBs or DIV + OB), 1–12 s
 A "No trades today" entry needs the date, session, a short overview and the rules answer (one per day).
 Members can delete their own entries for 7 days. Admins can **Void** an entry (0 points) in Members → Details.
 
-**Leaderboard tab (psych leaderboard)**, by this week / this month / all time:
+**Journal points** (v2 has no leaderboard tab; points still add up per member):
 
 | Entry | Points |
 |---|---|
@@ -286,11 +289,11 @@ are waiting. Pick a day to see everyone's entries from it, then **Walk through o
 screenshots, the trade details and the member's rules next to it. Keys: ← → move, **A** approves, **D** denies (type a
 short note first), **Esc** closes. Dots along the bottom show what you've approved (green) and denied (red).
 
-## Payout leaderboard
+## Payouts
 Members add payouts on their **Profile** (payout certificate + amount + the day it was paid). An admin checks them in
-**Admin → Payouts**, confirms or corrects the amount, and **Certifies** it (or denies it with a note). The Leaderboard has
-two boards: **Psych** (journal points) and **Payouts** (certified payouts added up per member, this week / month / all
-time). Certified payouts can't be deleted by the member.
+**Admin → Payouts**, confirms or corrects the amount, and **Certifies** it (or denies it with a note). Certified payouts
+show under **Wins** and, if the member allowed sharing, post to the Discord payout channel (`DISCORD_PAYOUT_WEBHOOK`).
+There is no payout leaderboard in v2. Certified payouts can't be deleted by the member.
 
 ## Admin notifications
 Admins get a bell in the top bar. It checks every 90 seconds (and whenever you come back to the tab) for new hand-ins,
@@ -463,20 +466,12 @@ or uploading, so nothing they're doing is interrupted. The code is `pollUnlocks(
   (`MAX_FILES` in `index.html` and `api/member.js`). If a student picks more, they're told how many weren't added.
 
 ## Backups
-Admin → **Backups**.
+Admin → **Backups & safety**.
 - **Download backup now:** one JSON file with everything in the database (members, progress, hand-ins, journals, points,
   payouts, certificates, feedback, content, settings, snippets). Screenshots and videos stay in Blob storage; the backup
   keeps their links.
-- **Daily automatic backup:** Vercel Cron (`vercel.json`) calls `/api/admin/members?cron=backup` every night at 08:00 UTC
-  (2–3am Chicago time). A gzip of the same file is posted to a private Discord channel, outside Vercel and Upstash, so it
-  survives a problem with either. To set it up:
-  1. In Discord, make a private channel only admins can see.
-  2. Channel settings → Integrations → Webhooks → New Webhook → copy the URL.
-  3. In Vercel, add `DISCORD_BACKUP_WEBHOOK` (the webhook URL) and `CRON_SECRET` (any long random text).
-  4. Redeploy, then press "Send a backup to Discord now" to test it.
-
-  The Backups screen shows when the last one ran, and any error.
-- **Restore:** pick a `.json` (from the download button) or `.json.gz` (from Discord) and type RESTORE. A backup of the site
+- **No automatic backups (v2):** the nightly Discord backup was removed. Download one by hand when you want a copy.
+- **Restore:** pick a `.json` (from the download button) or an older `.json.gz` from the v1 Discord backup channel and type RESTORE. A backup of the site
   as it is now downloads first, so a restore can be undone.
   - **"Only add what's missing"** puts back deleted records and deleted entries inside them, e.g. one journal entry or
     one hand-in, without changing anything that exists.
