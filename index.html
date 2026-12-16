@@ -1824,8 +1824,8 @@ html.pfs-open,html.pfs-open body{overflow:hidden}
 #adm-note:empty{display:none}
 @media (max-width:700px){.adm-grp{border-radius:14px}}
 
-.pc-wrap{margin:28px 0 6px;max-width:440px}
-.pc-cv{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.pc-wrap{margin:28px 0 6px;max-width:760px}
+.pc-cv{display:block;width:100%;height:auto;border-radius:18px}
 .pc-bar{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
 .dr-mc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .dr-mc span{font:600 12px/1 var(--sans);padding:6px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
@@ -2715,6 +2715,9 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       });
     } catch(e) {}
   }
+  // no watermark for these accounts (site owners)
+  var NO_WM = ['484654761757507584','1313595031466021026','1195730656043487295'];
+  function noWm(){ try { return !!(SESSION && SESSION.user && NO_WM.indexOf(String(SESSION.user.id)) >= 0); } catch (e) { return false; } }
   function warnDetails(){
     var signed = !!(typeof SESSION !== 'undefined' && SESSION && SESSION.user), u = signed ? SESSION.user : null;
     if (!u && typeof DEMO_MODE !== 'undefined' && DEMO_MODE && typeof user === 'function') u = user();
@@ -2828,7 +2831,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   function isAdminViewer(){ return !!(typeof SESSION !== 'undefined' && SESSION && SESSION.isAdmin); }
   function paintWatermark(){
     // same faint tiled mark as Elevare: Discord ID · @username, on every page but Admin
-    var d = warnDetails(); if (!d || !inPortal() || (location.hash || '') === '#admin'){ wmEl.hidden = true; return; }
+    var d = warnDetails(); if (!d || noWm() || !inPortal() || (location.hash || '') === '#admin'){ wmEl.hidden = true; return; }
     var line = ((d.id || '') + '  \u00b7  @' + String(d.username || '').replace(/^@+/, '')).replace(/[<&>"']/g,'');
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="170"><text x="10" y="110" transform="rotate(-22 150 85)" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="1" fill="#ffffff" fill-opacity="0.055">' + line + '</text></svg>';
     wmEl.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
@@ -3761,7 +3764,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
      name tags that keep moving. They stay on in full screen (the player box goes full screen, not the bare video),
      so any recording or phone photo of a lesson shows who it came from. */
   function addVideoMarks(pl){
-    var d = warnDetails(); if (!d || isAdminViewer()) return;   // no watermarks on videos for admins
+    var d = warnDetails(); if (!d || isAdminViewer() || noWm()) return;   // no watermarks on videos for admins or the owners
     var line = (d.username + (d.id ? ' \u00b7 ' + d.id : '') + ' \u00b7 ' + new Date().toLocaleDateString('en-GB',{ day:'numeric', month:'short', year:'numeric' })).replace(/[<&>"']/g,'');
     // light and spread out while watching (one line per large tile); screenshots still get the strong marks (.snap)
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="760" height="460"><g transform="rotate(-24 380 230)" font-family="monospace" font-size="14" font-weight="600" fill="#ffffff">'
@@ -7188,54 +7191,71 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   function tpxImg(){ return TPX_IMG ? Promise.resolve(TPX_IMG) : new Promise(function(res){ var im = new Image(); im.onload = function(){ TPX_IMG = im; res(im); }; im.onerror = function(){ res(null); }; im.src = 'tpx.png'; }); }
   function tpMoney(n, sign){ var a = Math.abs(+n || 0), t = '$' + a.toLocaleString('en-US', { minimumFractionDigits: a % 1 ? 2 : 0, maximumFractionDigits: 2 }); return (sign ? (n > 0 ? '+' : n < 0 ? '\u2212' : '') : (n < 0 ? '\u2212' : '')) + t; }
   // o: { name, color, sub, avatar (Image), group (bool), pill, date, net, n, W, L, BE, wr, best, pts:[{v}] }
+  // Landscape 1600 x 900, laid out like a trade-copier share card: who and the number on the left, the equity curve in a
+  // panel on the right, four stat tiles along the bottom. One 64 px margin and one 24 px gap everywhere.
   function drawTpCard(cv, o){
-    var W = 1080, H = 1350; cv.width = W; cv.height = H;
-    var x = cv.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; var F = 'Inter, "Helvetica Neue", Arial, sans-serif', up = o.net >= 0, money = o.n ? (up ? '#3DD68C' : '#F2555A') : '#E7EBF0';
-    // background: near-black, a slate glow behind the logo, a faint money-coloured glow behind the number, and the big TPx mark bleeding off the corner
-    x.fillStyle = '#05080C'; x.fillRect(0, 0, W, H);
-    var g1 = x.createRadialGradient(W * .85, 0, 0, W * .85, 0, 900); g1.addColorStop(0, 'rgba(97,125,157,.42)'); g1.addColorStop(1, 'rgba(97,125,157,0)'); x.fillStyle = g1; x.fillRect(0, 0, W, H);
-    var g2 = x.createRadialGradient(260, 560, 0, 260, 560, 620); g2.addColorStop(0, up ? 'rgba(61,214,140,.13)' : 'rgba(242,85,90,.13)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g2; x.fillRect(0, 0, W, H);
-    if (TPX_IMG){ x.save(); x.globalAlpha = .05; x.drawImage(TPX_IMG, 380, 930, 1120 * .95, 335 * .95); x.restore(); }
-    // fine grid lines, like a chart
-    x.strokeStyle = 'rgba(157,179,206,.05)'; x.lineWidth = 1; for (var gx = 80; gx < W; gx += 80){ x.beginPath(); x.moveTo(gx + .5, 0); x.lineTo(gx + .5, H); x.stroke(); }
-    x.strokeStyle = 'rgba(157,179,206,.22)'; x.lineWidth = 2; x.strokeRect(1, 1, W - 2, H - 2);
-    // top: logo and the period
-    if (TPX_IMG) x.drawImage(TPX_IMG, 72, 72, 230, 230 * 335 / 1120); else { x.fillStyle = '#E7EBF0'; x.font = '800 54px ' + F; x.fillText('TPx', 72, 124); }
-    x.textAlign = 'right'; x.font = '700 22px ' + F; var pill = String(o.pill || '').toUpperCase(), pw = x.measureText(pill).width + 40;
-    x.fillStyle = 'rgba(157,179,206,.14)'; x.beginPath(); if (x.roundRect) x.roundRect(W - 72 - pw, 74, pw, 46, 23); else x.rect(W - 72 - pw, 74, pw, 46); x.fill();
-    x.fillStyle = '#C9D4E2'; x.fillText(pill, W - 92, 105); x.font = '500 22px ' + F; x.fillStyle = '#7D8A9C'; x.fillText(o.date || '', W - 72, 156); x.textAlign = 'left';
-    // who
-    var ay = 250, ar = 46;
-    x.save(); x.beginPath(); x.arc(72 + ar, ay + ar, ar, 0, Math.PI * 2); x.closePath();
-    if (o.avatar){ x.clip(); x.drawImage(o.avatar, 72, ay, ar * 2, ar * 2); }
-    else { x.fillStyle = '#121A24'; x.fill(); x.clip(); if (o.group && TPX_IMG) x.drawImage(TPX_IMG, 72 + 10, ay + ar - 11, 72, 72 * 335 / 1120); else { x.fillStyle = o.color || '#E7EBF0'; x.font = '700 40px ' + F; x.textAlign = 'center'; x.fillText(String(o.name || '?').charAt(0).toUpperCase(), 72 + ar, ay + ar + 14); x.textAlign = 'left'; } }
+    var W = 1600, H = 900, M = 64, G = 24; cv.width = W; cv.height = H;
+    var x = cv.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    var F = 'Inter, "Helvetica Neue", Arial, sans-serif', up = o.net >= 0, money = o.n ? (up ? '#34D399' : '#F87171') : '#E7EBF0';
+    var rr = function(X, Y, w, h, r){ x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+    var txt = function(t, X, Y, font, col, align){ x.font = font; x.fillStyle = col; x.textAlign = align || 'left'; x.fillText(t, X, Y); x.textAlign = 'left'; };
+    // card
+    x.clearRect(0, 0, W, H);
+    var bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#0E141C'); bg.addColorStop(1, '#080B10');
+    rr(8, 8, W - 16, H - 16, 36); x.fillStyle = bg; x.fill(); x.strokeStyle = 'rgba(157,179,206,.16)'; x.lineWidth = 2; x.stroke();
+    x.save(); rr(8, 8, W - 16, H - 16, 36); x.clip();
+    var gl = x.createRadialGradient(W * .78, H * .1, 0, W * .78, H * .1, 760); gl.addColorStop(0, 'rgba(97,125,157,.22)'); gl.addColorStop(1, 'rgba(97,125,157,0)'); x.fillStyle = gl; x.fillRect(0, 0, W, H);
     x.restore();
-    x.strokeStyle = o.color || '#9DB3CE'; x.lineWidth = 3; x.beginPath(); x.arc(72 + ar, ay + ar, ar + 4, 0, Math.PI * 2); x.stroke();
-    x.fillStyle = o.color || '#E7EBF0'; x.font = '700 40px ' + F; var nm = String(o.name || ''); while (x.measureText(nm).width > W - 300 && nm.length > 3) nm = nm.slice(0, -2); x.fillText(nm, 196, ay + 42);
-    x.fillStyle = '#7D8A9C'; x.font = '500 24px ' + F; x.fillText(o.sub || '', 196, ay + 80);
+    // header: logo left, period right
+    var top = M + 8;
+    if (TPX_IMG) x.drawImage(TPX_IMG, M, top, 190, 190 * 335 / 1120); else txt('TPx', M, top + 44, '800 46px ' + F, '#E7EBF0');
+    x.font = '700 18px ' + F; var pill = String(o.pill || '').toUpperCase(), pw = x.measureText(pill).width + 36;
+    rr(W - M - pw, top + 2, pw, 40, 20); x.fillStyle = 'rgba(157,179,206,.12)'; x.fill();
+    txt(pill, W - M - pw / 2, top + 28, '700 18px ' + F, '#C9D4E2', 'center');
+    txt(o.date || '', W - M - pw - G, top + 29, '500 20px ' + F, '#7D8A9C', 'right');
+    // left column
+    var LX = M, LW = 640, y = 200;
+    var ar = 34; x.save(); x.beginPath(); x.arc(LX + ar, y + ar, ar, 0, Math.PI * 2); x.closePath();
+    if (o.avatar){ x.clip(); x.drawImage(o.avatar, LX, y, ar * 2, ar * 2); }
+    else { x.fillStyle = '#141C27'; x.fill(); x.clip(); if (o.group && TPX_IMG) x.drawImage(TPX_IMG, LX + 8, y + ar - 8, 52, 52 * 335 / 1120); else txt(String(o.name || '?').charAt(0).toUpperCase(), LX + ar, y + ar + 12, '700 30px ' + F, o.color || '#E7EBF0', 'center'); }
+    x.restore(); x.strokeStyle = o.color || '#9DB3CE'; x.lineWidth = 3; x.beginPath(); x.arc(LX + ar, y + ar, ar + 4, 0, Math.PI * 2); x.stroke();
+    x.font = '700 34px ' + F; var nm = String(o.name || ''); while (x.measureText(nm).width > LW - 100 && nm.length > 3) nm = nm.slice(0, -2);
+    txt(nm, LX + ar * 2 + G, y + 32, '700 34px ' + F, o.color || '#E7EBF0'); txt(o.sub || '', LX + ar * 2 + G, y + 62, '500 20px ' + F, '#7D8A9C');
     // the number
-    x.fillStyle = '#7D8A9C'; x.font = '700 22px ' + F; x.fillText(o.group ? 'GROUP NET P&L' : 'NET P&L', 72, 470);
-    var big = o.n ? tpMoney(o.net, true) : '$0', fs = 176; x.font = '800 ' + fs + 'px ' + F; while (x.measureText(big).width > W - 144 && fs > 90){ fs -= 6; x.font = '800 ' + fs + 'px ' + F; }
-    x.fillStyle = money; x.fillText(big, 64, 470 + fs * .92);
-    // the curve
-    var pts = (o.pts || []).map(function(p){ return +p.v || 0; }), cy = 760, ch = 190, cx0 = 72, cw = W - 144;
+    y = 420; txt(o.group ? 'GROUP NET P&L' : 'NET P&L', LX, y, '700 18px ' + F, '#7D8A9C');
+    var big = o.n ? tpMoney(o.net, true) : '$0', fs = 132; x.font = '800 ' + fs + 'px ' + F; while (x.measureText(big).width > LW && fs > 72){ fs -= 4; x.font = '800 ' + fs + 'px ' + F; }
+    txt(big, LX - 4, y + 22 + fs * .78, '800 ' + fs + 'px ' + F, money);
+    // win / loss bar under the number
+    var by = y + 22 + fs * .78 + 34, tot = (o.W || 0) + (o.L || 0) + (o.BE || 0);
+    rr(LX, by, LW, 10, 5); x.fillStyle = 'rgba(157,179,206,.14)'; x.fill();
+    if (tot){ var a1 = LW * (o.W || 0) / tot, a2 = LW * (o.BE || 0) / tot, a3 = LW * (o.L || 0) / tot;
+      x.save(); rr(LX, by, LW, 10, 5); x.clip(); x.fillStyle = '#34D399'; x.fillRect(LX, by, a1, 10); x.fillStyle = '#5B6573'; x.fillRect(LX + a1, by, a2, 10); x.fillStyle = '#F87171'; x.fillRect(LX + a1 + a2, by, a3, 10); x.restore(); }
+    txt((o.W || 0) + ' won', LX, by + 40, '600 18px ' + F, '#34D399'); txt((o.L || 0) + ' lost' + (o.BE ? ' \u00b7 ' + o.BE + ' breakeven' : ''), LX + LW, by + 40, '600 18px ' + F, o.L ? '#F87171' : '#7D8A9C', 'right');
+    // right: the curve in a panel
+    var PX = LX + LW + 72, PY = 200, PW = W - M - PX, PH = 420;
+    rr(PX, PY, PW, PH, 22); x.fillStyle = 'rgba(255,255,255,.025)'; x.fill(); x.strokeStyle = 'rgba(157,179,206,.12)'; x.lineWidth = 1.5; x.stroke();
+    txt(o.group ? 'GROUP EQUITY' : 'EQUITY', PX + G + 4, PY + 44, '700 16px ' + F, '#7D8A9C');
+    var pts = (o.pts || []).map(function(p){ return +p.v || 0; }); if (pts.length === 1) pts.unshift(0);
+    var cx0 = PX + G + 4, cw = PW - (G + 4) * 2, cy0 = PY + 76, ch = PH - 76 - G - 8;
     if (pts.length >= 2){
-      var mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts); if (mx === mn){ mx += 1; mn -= 1; }
-      var X = function(i){ return cx0 + i / (pts.length - 1) * cw; }, Y = function(v){ return cy + ch - (v - mn) / (mx - mn) * ch; };
-      x.setLineDash([6, 8]); x.strokeStyle = 'rgba(157,179,206,.25)'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx0, Y(0)); x.lineTo(cx0 + cw, Y(0)); x.stroke(); x.setLineDash([]);
-      var fill = x.createLinearGradient(0, cy, 0, cy + ch); fill.addColorStop(0, up ? 'rgba(61,214,140,.28)' : 'rgba(242,85,90,.28)'); fill.addColorStop(1, 'rgba(0,0,0,0)');
-      x.beginPath(); x.moveTo(X(0), Y(pts[0])); pts.forEach(function(v, i){ x.lineTo(X(i), Y(v)); }); x.lineTo(X(pts.length - 1), cy + ch); x.lineTo(X(0), cy + ch); x.closePath(); x.fillStyle = fill; x.fill();
-      x.beginPath(); pts.forEach(function(v, i){ if (i) x.lineTo(X(i), Y(v)); else x.moveTo(X(i), Y(v)); }); x.strokeStyle = money; x.lineWidth = 5; x.lineJoin = 'round'; x.stroke();
-      x.fillStyle = money; x.beginPath(); x.arc(X(pts.length - 1), Y(pts[pts.length - 1]), 9, 0, Math.PI * 2); x.fill();
-    }
-    // the facts
-    var sy = 1010; x.fillStyle = 'rgba(157,179,206,.16)'; x.fillRect(72, sy, W - 144, 2);
-    var cols = [['TRADES', String(o.n || 0), '#E7EBF0'], ['WIN RATE', o.wr == null ? '\u2014' : o.wr + '%', '#E7EBF0'], ['W / L', (o.W || 0) + ' / ' + (o.L || 0) + (o.BE ? ' / ' + o.BE : ''), '#E7EBF0'], ['BEST TRADE', o.best ? tpMoney(o.best, true) : '\u2014', o.best ? '#3DD68C' : '#E7EBF0']];
-    cols.forEach(function(c, i){ var cx = 72 + i * (W - 144) / 4; x.fillStyle = '#7D8A9C'; x.font = '700 19px ' + F; x.fillText(c[0], cx, sy + 62); x.fillStyle = c[2]; x.font = '700 44px ' + F; x.fillText(c[1], cx, sy + 120); });
-    var bw = W - 144, tot = (o.W || 0) + (o.L || 0) + (o.BE || 0) || 1, a1 = bw * (o.W || 0) / tot, a2 = bw * (o.BE || 0) / tot;
-    x.fillStyle = (o.L ? '#F2555A' : 'rgba(157,179,206,.16)'); x.fillRect(72, sy + 160, bw, 8); x.fillStyle = '#5B6573'; x.fillRect(72, sy + 160, a1 + a2, 8); x.fillStyle = '#3DD68C'; x.fillRect(72, sy + 160, a1, 8);
+      var mn = Math.min.apply(null, pts.concat([0])), mx = Math.max.apply(null, pts.concat([0])); if (mx === mn){ mx += 1; mn -= 1; }
+      var pad = (mx - mn) * .12; mx += pad; mn -= pad;
+      var X = function(i){ return cx0 + i / (pts.length - 1) * cw; }, Y = function(v){ return cy0 + ch - (v - mn) / (mx - mn) * ch; };
+      x.setLineDash([5, 7]); x.strokeStyle = 'rgba(157,179,206,.22)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx0, Y(0)); x.lineTo(cx0 + cw, Y(0)); x.stroke(); x.setLineDash([]);
+      var fill = x.createLinearGradient(0, cy0, 0, cy0 + ch); fill.addColorStop(0, up ? 'rgba(52,211,153,.24)' : 'rgba(248,113,113,.24)'); fill.addColorStop(1, 'rgba(0,0,0,0)');
+      x.beginPath(); x.moveTo(X(0), Y(0)); pts.forEach(function(v, i){ x.lineTo(X(i), Y(v)); }); x.lineTo(X(pts.length - 1), Y(0)); x.closePath(); x.fillStyle = fill; x.fill();
+      x.beginPath(); pts.forEach(function(v, i){ if (i) x.lineTo(X(i), Y(v)); else x.moveTo(X(i), Y(v)); }); x.strokeStyle = money; x.lineWidth = 4; x.lineJoin = 'round'; x.lineCap = 'round'; x.stroke();
+      x.fillStyle = money; x.beginPath(); x.arc(X(pts.length - 1), Y(pts[pts.length - 1]), 7, 0, Math.PI * 2); x.fill();
+    } else txt('No trades yet', PX + PW / 2, PY + PH / 2 + 8, '500 20px ' + F, '#5B6573', 'center');
+    // bottom: four tiles across the full width
+    var TY = 660, TH = 120, tiles = [['TRADES', String(o.n || 0), '#E7EBF0'], ['WIN RATE', o.wr == null ? '\u2014' : o.wr + '%', '#E7EBF0'],
+      ['W / L', (o.W || 0) + ' / ' + (o.L || 0), '#E7EBF0'], ['BEST TRADE', o.best ? tpMoney(o.best, true) : '\u2014', o.best ? '#34D399' : '#E7EBF0']];
+    var TW = (W - M * 2 - G * 3) / 4;
+    tiles.forEach(function(t, i){ var tx = M + i * (TW + G);
+      rr(tx, TY, TW, TH, 18); x.fillStyle = 'rgba(255,255,255,.03)'; x.fill(); x.strokeStyle = 'rgba(157,179,206,.12)'; x.lineWidth = 1.5; x.stroke();
+      txt(t[0], tx + 28, TY + 42, '700 16px ' + F, '#7D8A9C'); txt(t[1], tx + 28, TY + 92, '700 38px ' + F, t[2]); });
     // footer
-    x.fillStyle = '#5B6573'; x.font = '600 20px ' + F; x.fillText('THE PROJECT', 72, H - 72); x.textAlign = 'right'; x.fillText('05PROJECT.COM', W - 72, H - 72); x.textAlign = 'left';
+    txt('THE PROJECT', M, H - 50, '700 16px ' + F, '#5B6573'); txt('Funded + evaluation trades \u00b7 05project.com', W - M, H - 50, '500 16px ' + F, '#5B6573', 'right');
   }
   // the card's data from shcData()
   function tpCardFrom(q, who){
@@ -7277,7 +7297,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     // one card for social media: the 1080 \u00d7 1920 story card, on phone and computer alike
     top.appendChild(perSeg); top.appendChild(save); top.appendChild(x); styleSeg.style.display = gStyleSeg.style.display = 'none';
     var stage = el('div','shc-stage'), cv = document.createElement('canvas'); cv.className = 'shc-img'; cv.setAttribute('role','img'); cv.setAttribute('aria-label','Results card'); cv.hidden = true; stage.appendChild(cv);
-    var hint = el('p','shc-hint', shcIsPhone() ? 'Tap the card to hide these buttons for a clean screenshot. Tap again to bring them back.' : 'Save image gives you a 1080 \u00d7 1350 card, sized for Instagram, TikTok and X.');
+    var hint = el('p','shc-hint', shcIsPhone() ? 'Tap the card to hide these buttons for a clean screenshot. Tap again to bring them back.' : 'Save image gives you a 1600 \u00d7 900 card, sized for X, Discord and Instagram.');
     sc.appendChild(top); sc.appendChild(hint); sc.appendChild(stage); document.body.appendChild(sc); document.documentElement.classList.add('lb-open');
     var close = function(){ sc.remove(); document.documentElement.classList.remove('lb-open'); document.removeEventListener('keydown', esc, true); };
     var esc = function(e){ if (e.key === 'Escape'){ if (sc.classList.contains('bare')) sc.classList.remove('bare'); else close(); } };
