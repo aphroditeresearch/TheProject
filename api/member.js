@@ -274,6 +274,12 @@ module.exports = async (req, res) => {
     if (/[?&]stats=1/.test(req.url || '')) return json(res, 200, await communityStats());
     if (/[?&]wins=1/.test(req.url || '')) return json(res, 200, await wins(uid));
     if (/[?&]pages=1/.test(req.url || '')) return json(res, 200, { pages: await loadPages(uid) });
+    // v2: private notes under each lecture
+    if (/[?&]lnotes=1/.test(req.url || '')) {
+      const flat = await kv(['HGETALL', 'lnotes:' + uid]); const out = {};
+      if (Array.isArray(flat)) for (let i = 0; i < flat.length; i += 2) { try { out[flat[i]] = JSON.parse(flat[i + 1]); } catch (e) {} }
+      return json(res, 200, { notes: out });
+    }
     if (/[?&]feed=1/.test(req.url || '')) {
       const before = (/[?&]before=([\w:.%-]+)/.exec(req.url || '') || [])[1];
       const posts = await feedList(before ? decodeURIComponent(before) : '', isAdmin(s) ? { id: uid, name: s.user.displayName || s.user.username } : null);
@@ -339,6 +345,15 @@ module.exports = async (req, res) => {
   }
 
   /* ---------- journal ---------- */
+  if (action === 'lesson-note') {   // v2: a member's own notes under a lecture (private; empty text deletes)
+    const key = String(body.key || '');
+    if (!/^ch[\w]{1,24}-[\w]{1,40}$/.test(key)) return json(res, 400, { error: 'bad_key' });
+    const text = str(body.text, 20000);
+    if (!(await rateLimit('lnote:' + uid, 120, 300))) return json(res, 429, { error: 'slow' });
+    if (text.trim()) await kv(['HSET', 'lnotes:' + uid, key, JSON.stringify({ text, at: new Date().toISOString() })]);
+    else await kv(['HDEL', 'lnotes:' + uid, key]);
+    return json(res, 200, { saved: true });
+  }
   if (action === 'agree') {   // the community rules gate (same as Akon v2 / Elevare)
     const L3 = require('./_lib');
     if (Number(body.v) !== L3.RULES_V) return json(res, 409, { error: 'rules_changed', v: L3.RULES_V });

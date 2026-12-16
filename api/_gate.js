@@ -15,7 +15,7 @@
 // Advanced Breakdowns are for the top level (Enlightened): all of them open at once, in no set order.
 //
 // Admins can unlock, lock, or mark done any single item for any member, and that beats the rules above.
-const { kv, kvConfigured, loadContent } = require('./_lib');
+const { kv, kvConfigured, loadContent, loadProgress } = require('./_lib');
 const { CURRICULUM, DEFAULT_SETTINGS, ROLES, SESSIONS_NOTICE } = require('./_curriculum');
 
 /* ---------- content with built-in defaults ---------- */
@@ -280,8 +280,12 @@ function entryPoints(e) {
 // fresh = a brand-new member with nothing done (the admin "View as" preview)
 async function memberState(userId, roles, admin, content, fresh) {
   content = content || await contentWithDefaults();
-  const [subs, overrides, promo] = fresh ? [{}, {}, null] : await Promise.all([loadSubs(userId), loadOverrides(userId), loadPromo(userId)]);
-  const args = { curriculum: content.curriculum, settings: content.settings, roles: roles || [], subs, overrides, promo, admin };
+  const [subs, overrides, promo, progress] = fresh ? [{}, {}, null, {}] : await Promise.all([loadSubs(userId), loadOverrides(userId), loadPromo(userId), loadProgress(userId).catch(() => ({}))]);
+  // v2: lectures have no homework. A lesson counts as done once it's completed (video watched or marked complete),
+  // and that opens the next one. Older hand-ins still count too.
+  const lessonSubs = Object.assign({}, subs);
+  Object.keys(progress || {}).forEach((k) => { if (/^ch/.test(k) && progress[k] && !passes(subs[k], content.settings)) lessonSubs[k] = { status: 'approved', viaCompletion: true }; });
+  const args = { curriculum: content.curriculum, settings: content.settings, roles: roles || [], subs: lessonSubs, overrides, promo, admin };
   const access = accessFor(args);
   access.breakdowns = accessForBreakdowns({ breakdowns: content.breakdowns, level: access.level, top: content.curriculum.length,
     settings: content.settings, subs, overrides, admin, advOk: !!admin || advancedAllowed(userId, roles, content.curriculum), mod: MOD_IDS.includes(String(userId)) });

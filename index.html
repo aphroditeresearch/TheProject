@@ -1674,6 +1674,16 @@ html.pfs-open,html.pfs-open body{overflow:hidden}
 }
 </style>
 <style id="tp-v2">
+/* v2: notes under a lecture */
+.ln{margin-top:26px;border:1px solid var(--line);background:rgba(255,255,255,.015)}
+.ln-h{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ln-h b{font:600 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--silver)}
+.ln-st{font-size:12px;color:var(--muted)}
+.ln-t{display:block;width:100%;box-sizing:border-box;min-height:160px;resize:vertical;border:0;background:transparent;color:var(--silver);font:15px/1.6 var(--sans);padding:14px 16px;outline:none}
+.ln-t::placeholder{color:var(--muted)}
+.tab[data-tab="homework"]{display:none!important}
+#hw-pop{display:none!important}
+
 /* the rules gate */
 .agree-v{position:fixed;inset:0;z-index:50;overflow:auto;background:#05070A;display:flex;justify-content:center;padding:8vh 24px 60px}
 .agree-v[hidden]{display:none}
@@ -2500,7 +2510,6 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         <button type="button" data-g="content" data-sec="lectures" aria-pressed="false">Lectures</button>
         <button type="button" data-g="content" data-sec="breakdowns" aria-pressed="false">Breakdowns</button>
         <button type="button" data-g="content" data-sec="advanced" aria-pressed="false">Advanced</button>
-        <button type="button" data-g="content" data-sec="homework" aria-pressed="false">Homework</button>
         <button type="button" data-g="wins" data-sec="payouts" aria-pressed="false">Payouts<span class="nb" data-w="payouts" hidden></span></button>
         <button type="button" data-g="wins" data-sec="testimonials" aria-pressed="false">Testimonials<span class="nb" data-w="testimonials" hidden></span></button>
         <button type="button" data-g="members" data-sec="members" aria-pressed="false">Members</button>
@@ -3159,7 +3168,9 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     fetch('/api/progress', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' },
       body: JSON.stringify({ key:key, completedAt:completedAt }) }).catch(function(){});
   }
-  function markDone(key){ var at = new Date().toISOString(); doneSet[key] = at; saveDone(); syncProgress(key, at); return at; }
+  function markDone(key){ var at = new Date().toISOString(); doneSet[key] = at; saveDone(); syncProgress(key, at);
+    if (/^ch/.test(key) && BACKEND && !DEMO_MODE) setTimeout(function(){ refreshContent().then(function(){ if ((location.hash || '#lectures') === '#lectures') renderTrack('lx'); }); }, 700);   // the next lecture opens
+    return at; }
   function unmark(key){ delete doneSet[key]; saveDone(); syncProgress(key, null); }
   function fmtDay(iso){ var d = iso ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso + 'T12:00:00' : iso) : null; return (d && !isNaN(d)) ? d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : ''; }
 
@@ -3607,15 +3618,38 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     }
     var idx = avail.indexOf(cur), nxt = avail[idx+1];
     var allU = flat(groups, false), ci2 = allU.findIndex(function(x){ return x.key === cur.key; }), lockedAhead = allU.slice(ci2 + 1).some(function(x){ return x.locked; });
-    var nb = el('button','pbtn', nxt ? 'Next: ' + (nxt.fullTitle || nxt.title) : lockedAhead ? 'Hand in below to unlock the next one' : 'All caught up'); nb.type='button'; nb.disabled = !nxt;
+    var nb = el('button','pbtn', nxt ? 'Next: ' + (nxt.fullTitle || nxt.title) : lockedAhead ? (id === 'lx' ? 'Finish this one to unlock the next' : 'Hand in below to unlock the next one') : 'All caught up'); nb.type='button'; nb.disabled = !nxt;
     nb.addEventListener('click', function(){ if (!nxt) return; current[id]=nxt.key; saveCurrent(); renderTrack(id); window.scrollTo({top:0, behavior: reduce?'auto':'smooth'}); });
     acts.appendChild(nb);
     if (cur.link){ var a = el('a','pbtn','Open link'); a.href=cur.link; a.target='_blank'; a.rel='noopener'; acts.appendChild(a); }
     pane.appendChild(acts);
-    if (cur.lesson) pane.appendChild(handinPanel(cur, !src || !needs || !!doneSet[cur.key], id));
+    if (cur.lesson && id === 'lx') pane.appendChild(notesPanel(cur));
+    else if (cur.lesson) pane.appendChild(handinPanel(cur, !src || !needs || !!doneSet[cur.key], id));
     saveCurrent();
   }
 
+
+  /* ---------- v2: notes under each lecture (private, saved as you type; no homework) ---------- */
+  var LN = { map:null, busy:null };
+  function lnLoad(){ if (LN.map) return Promise.resolve(LN.map); if (LN.busy) return LN.busy;
+    if (!BACKEND || DEMO_MODE){ try { LN.map = JSON.parse(localStorage.getItem('theproject.lnotes') || '{}') || {}; } catch (e) { LN.map = {}; } return Promise.resolve(LN.map); }
+    LN.busy = fetch('/api/member?lnotes=1', { credentials:'same-origin', cache:'no-store' }).then(function(r){ return r.ok ? r.json() : { notes:{} }; }).then(function(j){ LN.map = j.notes || {}; LN.busy = null; return LN.map; }, function(){ LN.busy = null; LN.map = {}; return LN.map; });
+    return LN.busy; }
+  function notesPanel(cur){
+    var box = el('section','ln'); box.setAttribute('aria-label','Your notes');
+    var h = el('div','ln-h'); h.appendChild(el('b',null,'Notes')); var st = el('span','ln-st',''); h.appendChild(st); box.appendChild(h);
+    var t = el('textarea','ln-t'); t.rows = 7; t.placeholder = 'Your notes on this lecture. Only you can see them.'; t.disabled = true; box.appendChild(t);
+    var timer = 0, last = '';
+    function save(){ var v = t.value; if (v === last) return; st.textContent = 'Saving\u2026';
+      LN.map[cur.key] = { text: v, at: new Date().toISOString() };
+      if (!BACKEND || DEMO_MODE){ try { localStorage.setItem('theproject.lnotes', JSON.stringify(LN.map)); } catch (e) {} last = v; st.textContent = 'Saved'; return; }
+      fetch('/api/member', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ action:'lesson-note', key: cur.key, text: v }) })
+        .then(function(r){ if (!r.ok) throw 0; last = v; st.textContent = 'Saved'; }, function(){ throw 0; }).catch(function(){ st.textContent = 'Not saved \u2014 check your connection'; }); }
+    t.addEventListener('input', function(){ st.textContent = ''; clearTimeout(timer); timer = setTimeout(save, 900); });
+    t.addEventListener('blur', function(){ clearTimeout(timer); save(); });
+    lnLoad().then(function(m){ var n = m[cur.key]; t.value = last = (n && n.text) || ''; t.disabled = false; if (n && n.at) st.textContent = 'Saved ' + fmtDay(n.at); });
+    return box;
+  }
   /* ---------- notes + homework hand-in (under each lesson's video) ---------- */
   function draftKey(lid){ return 'theproject.draft.' + uid() + '.' + lid; }
   var MAX_FILES = 12;          // screenshots per journal entry (api/member.js uses the same numbers)
@@ -4059,7 +4093,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   // bottom-left reminder: homework you haven't handed in (sent-back work first). Closing it hides it until your next visit.
   var popNote = null;
   function showPop(){
-    var pop = document.getElementById('hw-pop');
+    var pop = document.getElementById('hw-pop'); if (pop){ pop.hidden = true; return; }   // v2: no homework
     var pv = document.getElementById('portal-view'), h = location.hash || '';
     if (!pv || pv.hidden || h === '#homework' || h === '#admin'){ pop.hidden = true; return; }
     var open = openHomework(); if (!open.length){ pop.hidden = true; return; }
