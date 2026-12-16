@@ -1839,6 +1839,85 @@ input,select,textarea{border-radius:0}
 .lockup>:not(.tp-g){display:none!important}
 .prog{border:1px solid var(--line-2);background:var(--panel-2)}
 .pf-banner.art::after{background:#0B1118;mix-blend-mode:normal;opacity:.25}
+
+/* ---------------- v2 journal (Notion / Discord style) ---------------- */
+.j2{display:flex;flex-wrap:wrap;min-height:640px;border:1px solid var(--line);background:var(--panel)}
+.j2-side{flex:0 0 260px;display:flex;flex-direction:column;gap:6px;padding:16px 12px 20px;background:#06090C;border-right:1px solid var(--line);box-sizing:border-box}
+.j2-side-h{display:flex;align-items:center;gap:10px;padding:2px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.j2-side-h b{font-size:14px;letter-spacing:.02em}
+.j2-ic{width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--line-2);color:var(--blue-hi);font-weight:600}
+.j2-who,.j2-q{width:100%;box-sizing:border-box;min-height:38px;padding:0 10px;background:var(--bg);border:1px solid var(--line-2);color:var(--ink);font:13px var(--sans)}
+.j2-mr{width:100%;justify-content:center}
+.j2-cat{margin:14px 6px 4px;font:600 10.5px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.j2-days{display:flex;flex-direction:column;gap:1px;max-height:520px;overflow:auto}
+.j2-day{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 10px;color:var(--muted);text-decoration:none;font-size:13.5px}
+.j2-day:hover{color:var(--ink);background:rgba(157,179,206,.06)}
+.j2-day.on{color:var(--ink);background:rgba(97,125,157,.16);box-shadow:inset 2px 0 0 var(--blue-hi)}
+.j2-h{color:var(--dim);font-size:16px;width:12px}
+.j2-dn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.j2-day small{font-size:11px;color:var(--dim)}
+.j2-pnl{font-weight:600;font-size:12.5px;color:var(--ink)}.j2-pnl.up{color:#5FD39A}.j2-pnl.dn{color:#F08A8A}
+.j2-rules{margin:2px 0 0;padding:0 8px 0 28px;font-size:12.5px;line-height:1.55;color:#AEB7C2}
+.j2-empty{font-size:12.5px;color:var(--dim);padding:6px 10px;margin:0}
+.j2-page{flex:999 1 560px;min-width:0;box-sizing:border-box;padding:34px clamp(20px,4vw,56px) 56px;max-width:900px}
+.j2-eyebrow{font:600 11.5px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--blue-hi)}
+.j2-title{margin:8px 0 6px;font:700 clamp(26px,2.6vw,36px)/1.15 var(--sans);letter-spacing:-.015em}
+.j2-lead{margin:0 0 16px;color:var(--muted)}
+.j2-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:13.5px;color:var(--muted)}
+.j2-meta .j2-pnl{font-size:14px}
+.j2-bar{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 6px}
+.j2-b{appearance:none;display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border:1px solid var(--line-2);background:none;color:var(--ink);font:600 13px var(--sans);cursor:pointer}
+.j2-b:hover{border-color:var(--blue-hi)}
+.j2-b.pri{background:var(--silver);border-color:var(--silver);color:#06080B}.j2-b.pri:hover{background:#fff}
+.j2-b:disabled{opacity:.5;cursor:default}
+.j2-h4{margin:28px 0 8px;font:600 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.j2-txt{margin:0;font-size:15px;line-height:1.7;color:#C9D0D8;white-space:pre-wrap}
+.j2-dim{color:var(--dim);font-size:14px}
+.j2-quote{padding:12px 16px;border-left:2px solid var(--blue);background:rgba(97,125,157,.07)}
+.j2-ta{width:100%;box-sizing:border-box;padding:10px 12px;background:var(--bg);border:1px solid var(--line-2);color:var(--ink);font:14.5px/1.6 var(--sans);resize:vertical}
+.j2-inline{border-color:transparent;background:transparent;padding:6px 0;resize:none;overflow:hidden}
+.j2-inline:hover{border-color:transparent;background:rgba(157,179,206,.04)}.j2-inline:focus{background:var(--bg);border-color:var(--line-2);padding:10px 12px}
+.j2-trade{display:flex;gap:16px;margin-top:10px;border:1px solid var(--line-2);background:#070A0E}
+.j2-trade.none{border-style:dashed}
+.j2-th{flex:0 0 168px;min-height:104px;display:flex;align-items:stretch;border-right:1px solid var(--line);background:linear-gradient(160deg,#0D141C,#05070A)}
+.j2-th a{position:relative;display:block;width:100%}.j2-th img{width:100%;height:100%;max-height:150px;object-fit:cover;display:block}
+.j2-more{position:absolute;right:6px;bottom:6px;padding:2px 6px;font-size:11px;background:rgba(5,7,10,.85)}
+.j2-noshot{margin:auto;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.j2-tb{flex:1;min-width:0;padding:12px 16px 12px 0;display:flex;flex-direction:column;gap:6px}
+.j2-tt{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.j2-tt b{font-size:15px}.j2-tt .j2-pnl{margin-left:auto;font-size:17px}
+.j2-k{font:600 10.5px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.j2-tb p{margin:0;font-size:14px;line-height:1.6;color:#BAC2CC;white-space:pre-wrap}
+.j2-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.j2-chip{padding:2px 8px;border:1px solid var(--line-2);font-size:11.5px;color:#AEB7C2}
+.j2-chip.ok{color:#7FD6A8;border-color:rgba(95,211,154,.3)}.j2-chip.bad{color:#F2A0A0;border-color:rgba(240,138,138,.3)}
+.j2-chip.st-pending{color:#E5C77A;border-color:rgba(229,199,122,.3)}.j2-chip.st-denied{color:#F2A0A0}
+.j2-del{min-height:26px;padding:0 10px;font-size:11.5px;margin-left:auto;color:var(--muted)}
+.j2-form,.j2-recap{margin:14px 0 4px;padding:18px;border:1px solid var(--line-2);background:#080C11;display:flex;flex-direction:column;gap:14px}
+.j2-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
+.j2-f{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}
+.j2-f input,.j2-f select{min-height:40px;padding:0 10px;background:var(--bg);border:1px solid var(--line-2);color:var(--ink);font:14px var(--sans)}
+.j2-seg{display:flex;flex-wrap:wrap}.j2-seg .j2-b{flex:1;justify-content:center;min-height:40px;margin-right:-1px;font-weight:500}
+.j2-seg .j2-b.on{background:rgba(97,125,157,.28);border-color:var(--blue-hi);color:#fff;position:relative;z-index:1}
+.j2-drop{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px;border:1px dashed var(--line-2);color:var(--muted);font-size:13px}
+.j2-drop.over{border-color:var(--blue-hi);background:rgba(97,125,157,.08)}
+.j2-strip{display:flex;flex-wrap:wrap;gap:8px;width:100%}.j2-strip:empty{display:none}.j2-strip img{width:96px;height:64px;object-fit:cover;border:1px solid var(--line-2)}
+.j2-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.j2-stat{background:#080C11;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.j2-stat small{font:600 10px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.j2-stat b{font-size:20px;font-weight:700}.j2-stat b.up{color:#5FD39A}.j2-stat b.dn{color:#F08A8A}
+.j2-page>.j2-seg{margin:18px 0 14px;max-width:440px}
+.j2-page>.j2-stats{margin-bottom:12px}
+.j2-table{margin-top:16px;border:1px solid var(--line)}
+.j2-tr{display:grid;grid-template-columns:1.4fr .8fr .8fr .8fr 1fr;gap:8px;padding:10px 14px;border-top:1px solid var(--line);font-size:13.5px;color:#C9D0D8;text-decoration:none}
+.j2-tr:first-child{border-top:0}.j2-tr.hd{font:600 10.5px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+a.j2-tr:hover{background:rgba(157,179,206,.05)}
+.j2-rc{margin-top:10px;padding:10px 14px;border-left:2px solid var(--blue);background:rgba(97,125,157,.06)}
+.j2-rc small{color:var(--muted)}.j2-rc p{margin:4px 0 0;font-size:14px;line-height:1.6;white-space:pre-wrap}
+@media (max-width:900px){.j2-side{flex:1 1 100%;border-right:0;border-bottom:1px solid var(--line)}.j2-days{max-height:220px}
+  .j2-grid,.j2-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.j2-th{flex-basis:110px}.j2-tr{grid-template-columns:1.4fr .6fr .7fr .7fr 1fr;font-size:12.5px}}
+/* ---------------- v2 menu: Elevare's set ---------------- */
+.tab[data-tab="homework"]:not(:has(.badge:not([hidden]))){display:none}
 </style>
 </head>
 <body>
@@ -1955,10 +2034,10 @@ input,select,textarea{border-radius:0}
     </main>
 
     <!-- JOURNAL -->
-    <main class="main" data-view="journal" hidden>
+    <main class="main wide" data-view="journal" hidden>
       <div class="view-h">
         <h2>journal</h2>
-        <p>Your trading journal. Write your rules once, then log every trade (or no-trade day) against them.</p>
+        <p>One page per trading day. Log your trades, then recap the day.</p>
       </div>
       <div id="jr"></div>
     </main>
@@ -4237,7 +4316,318 @@ input,select,textarea{border-radius:0}
     }
     return wrap;
   }
+  /* ---------- v2 journal: one page per trading day (Notion style), a short trade form, a daily recap,
+     and for admins, any member's journal with a recap over a day, week, month or all time.
+     Reads and writes the same records as before (entries, day notes, rules): nothing is converted. ---------- */
+  var J2 = { who:'me', day:null, form:false, recap:false, none:false, range:'week', members:null, busy:false, q:'' };
+  var J2_ACCTS = ['Funded','Evaluation','Personal / live','Paper','Demo'];
+  function j2Pref(k, v){ try { if (v === undefined) return localStorage.getItem('theproject.j2.' + k) || ''; localStorage.setItem('theproject.j2.' + k, v); } catch (e) { return ''; } }
+  function j2Data(){
+    if (J2.who === 'me') return { me:true, name: user().displayName || user().username, journal: ME.journal, entries: ME.entries || [], notes: ME.dayNotes || {} };
+    var m = (J2.members || []).filter(function(x){ return x.id === J2.who; })[0];
+    if (!m) { J2.who = 'me'; return j2Data(); }
+    return { me:false, member:m, name: m.displayName || m.username, journal: m.journal, entries: m.entries || [], notes: m.dayNotes || {} };
+  }
+  function j2Live(e){ return e && !e.void && entryStatus(e) !== 'denied'; }
+  function j2Sum(list){
+    var t = list.filter(function(e){ return e.kind !== 'none' && j2Live(e); }), s = { trades:t.length, w:0, l:0, be:0, net:0, wins:0, losses:0, nw:0, nl:0, kept:0, rated:0, none:0, best:null, worst:null, pairs:{} };
+    list.forEach(function(e){ if (!j2Live(e)) return; if (e.kind === 'none') s.none++; if (typeof e.followed === 'boolean'){ s.rated++; if (e.followed) s.kept++; } });
+    t.forEach(function(e){ var p = e.noPnl ? 0 : (+e.pnl || 0);
+      if (e.outcome === 'tp') s.w++; else if (e.outcome === 'sl') s.l++; else s.be++;
+      s.net += p; if (p > 0){ s.wins += p; s.nw++; } if (p < 0){ s.losses += p; s.nl++; }
+      if (!s.best || p > (s.best.noPnl ? 0 : +s.best.pnl)) s.best = e; if (!s.worst || p < (s.worst.noPnl ? 0 : +s.worst.pnl)) s.worst = e;
+      if (e.pair) s.pairs[e.pair] = (s.pairs[e.pair] || 0) + 1; });
+    s.winRate = (s.w + s.l) ? Math.round(s.w / (s.w + s.l) * 100) : null;
+    s.keptPct = s.rated ? Math.round(s.kept / s.rated * 100) : null;
+    return s;
+  }
+  function j2Days(D){
+    var by = {};
+    D.entries.forEach(function(e){ (by[e.date] = by[e.date] || []).push(e); });
+    Object.keys(D.notes || {}).forEach(function(d){ if (!by[d]) by[d] = []; });
+    if (D.me && !by[todayYmd()]) by[todayYmd()] = [];
+    return Object.keys(by).sort().reverse().map(function(d){ return { date:d, entries:by[d], sum:j2Sum(by[d]), note:(D.notes || {})[d] || null }; });
+  }
+  function j2Long(d){ var x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' }); }
+  function j2Short(d){ var x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' }); }
+  function j2Res(e){ return e.kind === 'none' ? 'No trades' : ({ tp:'Win', sl:'Loss', be:'Breakeven' })[e.outcome] || 'Trade'; }
+  function j2Money(n){ n = +n || 0; var a = Math.abs(n); return (n < 0 ? '\u2212$' : '$') + a.toLocaleString('en-US', { minimumFractionDigits: a % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+  function j2Pnl(n, el2){ var s = el('b','j2-pnl ' + (n > 0 ? 'up' : n < 0 ? 'dn' : ''), (n > 0 ? '+' : '') + j2Money(n)); if (el2) el2.appendChild(s); return s; }
+  function j2Btn(text, cls, fn){ var b = el('button','j2-b' + (cls ? ' ' + cls : ''), text); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
+
   function renderJournal(){
+    var host = document.getElementById('jr'); if (!host) return;
+    host.classList.add('j2-host');
+    if (!ME.loaded && !host.firstChild) host.textContent = 'Loading your journal…';
+    loadMe().then(function(){ j2Draw(host); });
+  }
+  function j2Draw(host){
+    host.textContent = '';
+    var D = j2Data(), days = j2Days(D);
+    if (!J2.day || !days.some(function(x){ return x.date === J2.day; })) J2.day = days.length ? days[0].date : todayYmd();
+    var wrap = el('div','j2');
+    // ---- left: the channel list ----
+    var side = el('aside','j2-side'); side.setAttribute('aria-label','Journal days');
+    var head = el('div','j2-side-h');
+    head.appendChild(el('span','j2-ic','#'));
+    head.appendChild(el('b',null, D.me ? 'My journal' : D.name + '’s journal'));
+    side.appendChild(head);
+    if (canAdmin() && BACKEND){
+      var pick = el('select','j2-who'); pick.setAttribute('aria-label','Whose journal');
+      var o0 = el('option',null,'My journal'); o0.value = 'me'; pick.appendChild(o0);
+      if (!J2.members){ var ol = el('option',null,'Loading members…'); ol.disabled = true; pick.appendChild(ol);
+        loadMembers(function(list){ J2.members = list.filter(function(m){ return (m.entries || []).length || m.journal || (m.dayNotes && Object.keys(m.dayNotes).length); })
+          .sort(function(a, b){ return String(a.displayName || a.username).localeCompare(String(b.displayName || b.username)); }); j2Draw(host); }, function(){ J2.members = []; }); }
+      else J2.members.forEach(function(m){ var o = el('option',null, (m.displayName || m.username) + ' · ' + (m.entries || []).length + ' trades'); o.value = m.id; pick.appendChild(o); });
+      pick.value = J2.who;
+      pick.addEventListener('change', function(){ J2.who = pick.value; J2.day = null; J2.form = J2.recap = J2.none = false; j2Draw(host); });
+      side.appendChild(pick);
+      if (!D.me) side.appendChild(j2Btn('Member recap', 'pri j2-mr', function(){ J2.recap = 'member'; J2.form = false; j2Draw(host); }));
+    }
+    var q = el('input','j2-q'); q.type = 'search'; q.placeholder = 'Search trades and notes'; q.value = J2.q; q.setAttribute('aria-label','Search the journal');
+    q.addEventListener('input', function(){ J2.q = q.value; drawList(); });
+    side.appendChild(q);
+    side.appendChild(el('div','j2-cat','Trading days'));
+    var list = el('nav','j2-days'); list.setAttribute('aria-label','Trading days'); side.appendChild(list);
+    function drawList(){
+      list.textContent = ''; var needle = J2.q.trim().toLowerCase();
+      days.filter(function(d){ if (!needle) return true;
+        return d.date.indexOf(needle) !== -1 || j2Short(d.date).toLowerCase().indexOf(needle) !== -1 ||
+          d.entries.some(function(e){ return [e.pair, e.overview, e.account].join(' ').toLowerCase().indexOf(needle) !== -1; }) ||
+          (d.note && [d.note.plan, d.note.recap].join(' ').toLowerCase().indexOf(needle) !== -1); })
+      .forEach(function(d){
+        var a = el('a','j2-day' + (d.date === J2.day ? ' on' : '')); a.href = '#journal';
+        a.appendChild(el('span','j2-h','#'));
+        a.appendChild(el('span','j2-dn', d.date === todayYmd() ? 'today' : j2Short(d.date).toLowerCase().replace(/,/g,'').replace(/ /g,'-')));
+        if (d.sum.trades) j2Pnl(d.sum.net, a); else if (d.sum.none) a.appendChild(el('small',null,'no trades'));
+        a.addEventListener('click', function(ev){ ev.preventDefault(); J2.day = d.date; J2.form = J2.recap = J2.none = false; j2Draw(host); });
+        list.appendChild(a);
+      });
+      if (!list.firstChild) list.appendChild(el('p','j2-empty','Nothing matches.'));
+    }
+    drawList();
+    if (D.journal && (D.journal.rules || []).length){
+      side.appendChild(el('div','j2-cat','Rules'));
+      var rl = el('ol','j2-rules'); D.journal.rules.forEach(function(r){ rl.appendChild(el('li',null, r.text)); }); side.appendChild(rl);
+    }
+    wrap.appendChild(side);
+    // ---- right: the page ----
+    var main = el('article','j2-page');
+    if (J2.recap === 'member' && !D.me) j2MemberRecap(main, D, host);
+    else if (D.me && !D.journal) j2Setup(main, host);
+    else j2Page(main, D, days.filter(function(x){ return x.date === J2.day; })[0] || { date:J2.day, entries:[], sum:j2Sum([]), note:null }, host);
+    wrap.appendChild(main);
+    host.appendChild(wrap);
+  }
+  function j2Setup(main, host){
+    main.appendChild(el('div','j2-eyebrow','# start-here'));
+    main.appendChild(el('h3','j2-title','Write your trading rules'));
+    main.appendChild(el('p','j2-lead','One rule per line. They sit beside every trade, and each trade asks whether you kept them.'));
+    var t = inputEl('textarea','', 'e.g. Max loss $500 a day\nOnly my entry model\nDone by 11:30'); t.rows = 6; t.className = 'j2-ta';
+    main.appendChild(t);
+    main.appendChild(j2Btn('Create my journal','pri', function(){
+      var rules = t.value.split('\n').map(function(x){ return x.trim(); }).filter(Boolean).slice(0, 20);
+      if (!rules.length){ toast('Write at least one rule.'); return; }
+      memberPost({ action:'journal-create', rules: rules }).then(function(){ return loadMe(); }).then(function(){ j2Draw(host); toast('Journal created.'); }).catch(function(e){ toast(String(e.message || e)); });
+    }));
+  }
+  function j2Page(main, D, d, host){
+    var s = d.sum, mine = D.me;
+    main.appendChild(el('div','j2-eyebrow', '# ' + (d.date === todayYmd() ? 'today' : d.date) + (mine ? '' : ' · ' + D.name)));
+    main.appendChild(el('h3','j2-title', j2Long(d.date)));
+    var meta = el('div','j2-meta');
+    if (s.trades){ meta.appendChild(el('span',null, s.trades + (s.trades === 1 ? ' trade' : ' trades'))); meta.appendChild(el('span',null, s.w + 'W · ' + s.l + 'L' + (s.be ? ' · ' + s.be + 'BE' : ''))); j2Pnl(s.net, meta); }
+    else meta.appendChild(el('span',null, s.none ? 'No-trade day' : 'Nothing logged yet'));
+    if (s.keptPct !== null) meta.appendChild(el('span',null, 'Rules kept ' + s.kept + '/' + s.rated));
+    main.appendChild(meta);
+    // actions
+    var bar = el('div','j2-bar');
+    if (mine){
+      bar.appendChild(j2Btn(J2.form ? 'Close' : '+ Log trade', J2.form ? '' : 'pri', function(){ J2.form = !J2.form; J2.recap = false; J2.none = false; j2Draw(host); }));
+      if (!d.entries.some(function(e){ return e.kind === 'none'; }) && !s.trades) bar.appendChild(j2Btn('No trades today', '', function(){ J2.none = !J2.none; J2.form = false; j2Draw(host); }));
+    }
+    bar.appendChild(j2Btn(J2.recap === 'day' ? 'Close recap' : 'Daily recap', mine && !J2.form ? '' : 'pri', function(){ J2.recap = J2.recap === 'day' ? false : 'day'; J2.form = false; j2Draw(host); }));
+    main.appendChild(bar);
+    if (mine && J2.form) j2Form(main, d.date, host);
+    if (mine && J2.none) j2None(main, d.date, host);
+    if (J2.recap === 'day') j2DayRecap(main, D, d, host);
+    // the plan
+    var note = d.note || {};
+    main.appendChild(el('h4','j2-h4','Plan'));
+    if (mine){ var pl = inputEl('textarea', note.plan || '', 'Bias, key levels, max loss, the one setup you’re waiting for…'); pl.className = 'j2-ta j2-inline'; pl.rows = 2;
+      pl.addEventListener('input', function(){ pl.style.height = 'auto'; pl.style.height = pl.scrollHeight + 'px'; });
+      pl.addEventListener('blur', function(){ if ((note.plan || '') === pl.value) return; j2SaveNote(d.date, pl.value, note.recap || '', note.mood || '').then(function(){ toast('Plan saved.'); }); });
+      main.appendChild(pl); }
+    else main.appendChild(el('p','j2-txt', note.plan || 'No plan written.'));
+    // the trades
+    var trades = d.entries.slice().sort(function(a, b){ return String(a.time || a.createdAt).localeCompare(String(b.time || b.createdAt)); });
+    main.appendChild(el('h4','j2-h4', trades.length ? 'Trades' : 'Trades'));
+    if (!trades.length) main.appendChild(el('p','j2-txt j2-dim', mine ? 'No trades on this page yet. Press “+ Log trade”.' : 'No trades this day.'));
+    trades.forEach(function(e){ main.appendChild(j2Trade(e, mine, host)); });
+    // the recap
+    main.appendChild(el('h4','j2-h4','Recap'));
+    if (note.recap) main.appendChild(el('p','j2-txt j2-quote', note.recap));
+    else main.appendChild(el('p','j2-txt j2-dim', mine ? 'Press “Daily recap” after the close to sum up the day.' : 'No recap written.'));
+  }
+  function j2Trade(e, mine, host){
+    var c = el('div','j2-trade' + (e.kind === 'none' ? ' none' : ''));
+    var shots = (e.files || []).filter(function(f){ return /^image\//.test(f.type || '') || /\.(png|jpe?g|webp|gif)$/i.test(f.name || f.url || ''); });
+    var th = el('div','j2-th');
+    if (shots.length){ var a = el('a'); a.href = shots[0].url; a.target = '_blank'; a.rel = 'noopener'; var im = el('img'); im.src = viewUrl(shots[0]); im.alt = 'Chart for this trade'; im.loading = 'lazy'; a.appendChild(im);
+      if (shots.length > 1) a.appendChild(el('span','j2-more','+' + (shots.length - 1))); th.appendChild(a); }
+    else th.appendChild(el('span','j2-noshot', e.kind === 'none' ? '—' : 'No chart'));
+    c.appendChild(th);
+    var b = el('div','j2-tb'), top = el('div','j2-tt');
+    top.appendChild(el('span','j2-k', e.kind === 'none' ? 'Day' : 'Trade'));
+    top.appendChild(el('b',null, e.kind === 'none' ? 'No trades' : [e.pair || 'Trade', e.dir ? (e.dir === 'long' ? 'Long' : 'Short') : '', j2Res(e)].filter(Boolean).join(' · ')));
+    if (e.kind !== 'none' && !e.noPnl) j2Pnl(+e.pnl || 0, top);
+    b.appendChild(top);
+    if (e.overview) b.appendChild(el('p',null, e.overview));
+    var chips = el('div','j2-chips');
+    if (e.account) chips.appendChild(el('span','j2-chip', e.account));
+    if (e.time) chips.appendChild(el('span','j2-chip', e.time));
+    if (typeof e.followed === 'boolean') chips.appendChild(el('span','j2-chip ' + (e.followed ? 'ok' : 'bad'), e.followed ? '✓ Rules kept' : '✗ Rules broken'));
+    if (e.src === 'csv') chips.appendChild(el('span','j2-chip ok','✓ Verified'));
+    var st = entryStatus(e); chips.appendChild(el('span','j2-chip st-' + st, st === 'pending' ? 'In review' : st === 'approved' ? 'Approved' : 'Denied' + (e.reviewNote ? ': ' + e.reviewNote : '')));
+    if (mine && st !== 'approved' && Date.now() - Date.parse(e.createdAt || 0) < 7 * 864e5){
+      var del = j2Btn('Delete','j2-del', function(){ if (!confirm('Delete this ' + (e.kind === 'none' ? 'entry' : 'trade') + '?')) return;
+        memberPost({ action:'journal-delete', id:e.id }).then(function(){ return loadMe(); }).then(function(){ j2Draw(host); toast('Deleted.'); }).catch(function(x){ toast(String(x.message || x)); }); });
+      chips.appendChild(del); }
+    b.appendChild(chips); c.appendChild(b);
+    return c;
+  }
+  function j2Seg(name, opts, val, on){ var g = el('div','j2-seg'); g.setAttribute('role','group'); g.setAttribute('aria-label', name);
+    opts.forEach(function(o){ var b = j2Btn(o[1], o[0] === val ? 'on' : '', function(){ on(o[0]); Array.prototype.forEach.call(g.children, function(x){ x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); });
+      b.setAttribute('aria-pressed', o[0] === val); g.appendChild(b); }); return g; }
+  function j2Field(label, ctrl){ var f = el('label','j2-f'); f.appendChild(el('span',null,label)); f.appendChild(ctrl); return f; }
+  function j2Form(main, date, host){
+    var F = { pair: j2Pref('pair') || '', dir:'', outcome:'', pnl:'', account: j2Pref('acct') || 'Funded', followed:null, note:'', files:[] };
+    var box = el('div','j2-form'); box.appendChild(el('div','j2-k','New trade · ' + j2Short(date)));
+    var g = el('div','j2-grid');
+    var pair = inputEl('text', F.pair, 'NQ, ES, MNQ…'); pair.maxLength = 40; pair.addEventListener('input', function(){ F.pair = pair.value.trim().toUpperCase(); });
+    g.appendChild(j2Field('Instrument', pair));
+    g.appendChild(j2Field('Direction', j2Seg('Direction', [['long','Long'],['short','Short']], '', function(v){ F.dir = v; })));
+    g.appendChild(j2Field('Result', j2Seg('Result', [['tp','Win'],['sl','Loss'],['be','Breakeven']], '', function(v){ F.outcome = v; })));
+    var pnl = inputEl('number', '', 'e.g. 450 or -200'); pnl.step = '0.01'; pnl.addEventListener('input', function(){ F.pnl = pnl.value; });
+    g.appendChild(j2Field('P&L ($)', pnl));
+    var acct = el('select'); J2_ACCTS.forEach(function(a){ var o = el('option',null,a); o.value = a; acct.appendChild(o); }); acct.value = F.account; acct.addEventListener('change', function(){ F.account = acct.value; });
+    g.appendChild(j2Field('Account', acct));
+    g.appendChild(j2Field('Kept your rules?', j2Seg('Kept your rules', [['y','Yes'],['n','No']], '', function(v){ F.followed = v === 'y'; })));
+    box.appendChild(g);
+    // screenshots: choose, drop or paste
+    var drop = el('div','j2-drop'); drop.tabIndex = 0;
+    var fi = el('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.multiple = true; fi.hidden = true;
+    var lab = el('span',null,'Drop, paste or choose chart screenshots'); var pickB = j2Btn('Choose files','', function(){ fi.click(); });
+    var strip = el('div','j2-strip'); drop.appendChild(lab); drop.appendChild(pickB); drop.appendChild(fi); drop.appendChild(strip);
+    function add(files){ Array.prototype.forEach.call(files || [], function(f){ if (!/^image\//.test(f.type) || F.files.length >= MAX_FILES) return; F.files.push(f);
+      var im = el('img'); im.alt = f.name; im.src = URL.createObjectURL(f); strip.appendChild(im); }); }
+    fi.addEventListener('change', function(){ add(fi.files); fi.value = ''; });
+    drop.addEventListener('dragover', function(ev){ ev.preventDefault(); drop.classList.add('over'); });
+    drop.addEventListener('dragleave', function(){ drop.classList.remove('over'); });
+    drop.addEventListener('drop', function(ev){ ev.preventDefault(); drop.classList.remove('over'); add(ev.dataTransfer.files); });
+    box.addEventListener('paste', function(ev){ var it = (ev.clipboardData && ev.clipboardData.files) || []; if (it.length){ add(it); ev.preventDefault(); } });
+    box.appendChild(drop);
+    var note = inputEl('textarea','', 'What did you see, why did you take it, how did you manage it?'); note.rows = 3; note.className = 'j2-ta'; note.addEventListener('input', function(){ F.note = note.value; });
+    box.appendChild(j2Field('Note', note));
+    var go = j2Btn('Add to journal','pri', function(){
+      var miss = []; if (!F.pair) miss.push('instrument'); if (!F.outcome) miss.push('result'); if (F.pnl === '') miss.push('P&L'); if (F.followed === null) miss.push('rules');
+      if (miss.length){ toast('Add the ' + miss.join(', ') + '.'); return; }
+      if (J2.busy) return; J2.busy = true; go.disabled = true; go.textContent = F.files.length ? 'Uploading…' : 'Saving…';
+      var uid = user().id || 'me';
+      Promise.all(F.files.map(function(f){ return uploadFile(f, 'members/' + uid + '/journal/' + Date.now() + '-' + safeName(f.name)); }))
+        .then(function(up){ return memberPost({ action:'journal-add', entry:{ kind:'trade', date:date, pair:F.pair, dir:F.dir || undefined, outcome:F.outcome, pnl:F.pnl, account:F.account, followed:F.followed, overview:F.note,
+          files: up, tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || undefined) } }); })
+        .then(function(){ j2Pref('pair', F.pair); j2Pref('acct', F.account); J2.form = false; return loadMe(); })
+        .then(function(){ J2.busy = false; j2Draw(host); toast('Trade added to ' + j2Short(date) + '. A mentor reviews it next.'); })
+        .catch(function(x){ J2.busy = false; go.disabled = false; go.textContent = 'Add to journal'; toast(String((x && x.message) || x)); });
+    });
+    box.appendChild(go);
+    main.appendChild(box);
+    setTimeout(function(){ try { pair.focus(); } catch (e) {} }, 30);
+  }
+  function j2None(main, date, host){
+    var box = el('div','j2-form'); box.appendChild(el('div','j2-k','No trades · ' + j2Short(date)));
+    var F = { followed:null };
+    box.appendChild(j2Field('Kept your rules?', j2Seg('Kept your rules', [['y','Yes'],['n','No']], '', function(v){ F.followed = v === 'y'; })));
+    var why = inputEl('textarea','', 'Why you sat out (no setup, news, max loss hit…)'); why.rows = 2; why.className = 'j2-ta';
+    box.appendChild(j2Field('Note', why));
+    box.appendChild(j2Btn('Save no-trade day','pri', function(){
+      if (F.followed === null){ toast('Say whether you kept your rules.'); return; }
+      memberPost({ action:'journal-add', entry:{ kind:'none', date:date, followed:F.followed, overview: why.value.trim() || 'No trades today.' } })
+        .then(function(){ J2.none = false; return loadMe(); }).then(function(){ j2Draw(host); toast('Saved.'); }).catch(function(x){ toast(String(x.message || x)); });
+    }));
+    main.appendChild(box);
+  }
+  function j2SaveNote(date, plan, recap, mood){
+    return memberPost({ action:'daynote-save', date:date, plan:plan, recap:recap, mood:mood })
+      .then(function(j){ ME.dayNotes = ME.dayNotes || {}; if (j && j.note) ME.dayNotes[date] = j.note; return j; })
+      .catch(function(x){ toast(String(x.message || x)); throw x; });
+  }
+  function j2RecapText(name, label, s, entries, recap){
+    var L = ['📓 ' + name + ' · ' + label];
+    if (s.trades) L.push(s.trades + (s.trades === 1 ? ' trade' : ' trades') + ' · ' + s.w + 'W ' + s.l + 'L' + (s.be ? ' ' + s.be + 'BE' : '') + ' · ' + (s.net >= 0 ? '+' : '') + j2Money(s.net));
+    else L.push(s.none ? 'No trades' : 'Nothing logged');
+    if (s.keptPct !== null) L.push('Rules kept: ' + s.kept + '/' + s.rated);
+    entries.filter(function(e){ return e.kind !== 'none' && j2Live(e); }).forEach(function(e){ L.push('• ' + [e.pair, e.dir, ({ tp:'TP', sl:'SL', be:'BE' })[e.outcome]].filter(Boolean).join(' ') + (e.noPnl ? '' : ' ' + ((+e.pnl >= 0 ? '+' : '') + j2Money(+e.pnl || 0)))); });
+    if (recap) L.push('', recap);
+    return L.join('\n');
+  }
+  function j2Stats(host2, s){
+    var g = el('div','j2-stats');
+    [['Trades', String(s.trades)], ['W · L · BE', s.w + ' · ' + s.l + ' · ' + s.be], ['Net P&L', (s.net > 0 ? '+' : '') + j2Money(s.net), s.net > 0 ? 'up' : s.net < 0 ? 'dn' : ''],
+     ['Win rate', s.winRate === null ? '—' : s.winRate + '%'], ['Rules kept', s.keptPct === null ? '—' : s.keptPct + '%'],
+     ['Avg win / loss', s.nw || s.nl ? (s.nw ? j2Money(s.wins / s.nw) : '—') + ' / ' + (s.nl ? j2Money(s.losses / s.nl) : '—') : '—']]
+      .forEach(function(x){ var c = el('div','j2-stat'); c.appendChild(el('small',null,x[0])); c.appendChild(el('b', x[2] || '', x[1])); g.appendChild(c); });
+    host2.appendChild(g);
+  }
+  function j2Copy(text){ (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text) : Promise.reject()).then(function(){ toast('Recap copied. Paste it in Discord.'); }, function(){ window.prompt('Copy the recap:', text); }); }
+  function j2DayRecap(main, D, d, host){
+    var box = el('section','j2-recap'); box.setAttribute('aria-label','Daily recap');
+    box.appendChild(el('div','j2-k','Daily recap · ' + j2Short(d.date)));
+    j2Stats(box, d.sum);
+    if (d.sum.best && d.sum.trades > 1){ var bw = el('p','j2-txt j2-dim', 'Best: ' + [d.sum.best.pair, j2Res(d.sum.best)].join(' ') + ' ' + j2Money(+d.sum.best.pnl || 0) + ' · Worst: ' + [d.sum.worst.pair, j2Res(d.sum.worst)].join(' ') + ' ' + j2Money(+d.sum.worst.pnl || 0)); box.appendChild(bw); }
+    var note = d.note || {};
+    var t;
+    if (D.me){ t = inputEl('textarea', note.recap || '', 'What went well? What will you do differently tomorrow?'); t.rows = 4; t.className = 'j2-ta'; box.appendChild(t); }
+    var acts = el('div','j2-bar');
+    if (D.me) acts.appendChild(j2Btn('Save recap','pri', function(){ j2SaveNote(d.date, note.plan || '', t.value, note.mood || '').then(function(){ J2.recap = false; j2Draw(host); toast('Recap saved to ' + j2Short(d.date) + '.'); }); }));
+    acts.appendChild(j2Btn('Copy for Discord','', function(){ j2Copy(j2RecapText(D.name, j2Short(d.date), d.sum, d.entries, D.me ? t.value : note.recap)); }));
+    if (D.me && d.sum.trades && typeof openShareCard === 'function') acts.appendChild(j2Btn('P&L card','', function(){ SHC.per = 'day'; openShareCard('me'); }));
+    box.appendChild(acts);
+    main.appendChild(box);
+  }
+  function j2MemberRecap(main, D, host){
+    var m = D.member;
+    main.appendChild(el('div','j2-eyebrow','# recap · ' + D.name));
+    main.appendChild(el('h3','j2-title', D.name + '’s journal recap'));
+    var today = todayYmd(), from = J2.range === 'day' ? today : J2.range === 'week' ? addDays(today, -6) : J2.range === 'month' ? addDays(today, -29) : '0000';
+    main.appendChild(j2Seg('Period', [['day','Today'],['week','7 days'],['month','30 days'],['all','All time']], J2.range, function(v){ J2.range = v; j2Draw(host); }));
+    var ents = D.entries.filter(function(e){ return e.date >= from && e.date <= today; }), s = j2Sum(ents);
+    j2Stats(main, s);
+    var tops = Object.keys(s.pairs).sort(function(a, b){ return s.pairs[b] - s.pairs[a]; }).slice(0, 3);
+    var facts = el('p','j2-txt j2-dim', [ents.length ? Object.keys(ents.reduce(function(o, e){ o[e.date] = 1; return o; }, {})).length + ' days journaled' : 'Nothing journaled in this period',
+      tops.length ? 'Mostly ' + tops.join(', ') : '', m.lastSeen ? 'Last seen ' + fmtDay(m.lastSeen) : '',
+      ents.filter(function(e){ return entryStatus(e) === 'pending'; }).length ? ents.filter(function(e){ return entryStatus(e) === 'pending'; }).length + ' waiting for review' : ''].filter(Boolean).join(' · '));
+    main.appendChild(facts);
+    var byDay = {}; ents.forEach(function(e){ (byDay[e.date] = byDay[e.date] || []).push(e); });
+    var rows = Object.keys(byDay).sort().reverse();
+    if (rows.length){
+      var tb = el('div','j2-table'); var hd = el('div','j2-tr hd'); ['Day','Trades','W · L','Rules','Net'].forEach(function(h){ hd.appendChild(el('span',null,h)); }); tb.appendChild(hd);
+      rows.forEach(function(dd){ var ss = j2Sum(byDay[dd]), r = el('a','j2-tr'); r.href = '#journal';
+        r.appendChild(el('span',null, j2Short(dd))); r.appendChild(el('span',null, ss.trades ? String(ss.trades) : 'none')); r.appendChild(el('span',null, ss.w + ' · ' + ss.l));
+        r.appendChild(el('span',null, ss.keptPct === null ? '—' : ss.kept + '/' + ss.rated)); var n = el('span'); j2Pnl(ss.net, n); r.appendChild(n);
+        r.addEventListener('click', function(ev){ ev.preventDefault(); J2.day = dd; J2.recap = false; j2Draw(host); });
+        tb.appendChild(r); });
+      main.appendChild(tb);
+    }
+    var recaps = Object.keys(D.notes || {}).filter(function(k){ return k >= from && k <= today && D.notes[k].recap; }).sort().reverse();
+    if (recaps.length){ main.appendChild(el('h4','j2-h4','Their recaps'));
+      recaps.slice(0, 14).forEach(function(k){ var p = el('div','j2-rc'); p.appendChild(el('small',null, j2Short(k))); p.appendChild(el('p',null, D.notes[k].recap)); main.appendChild(p); }); }
+    var label = { day:'today', week:'last 7 days', month:'last 30 days', all:'all time' }[J2.range];
+    main.appendChild(el('div','j2-bar')).appendChild(j2Btn('Copy recap for Discord','', function(){ j2Copy(j2RecapText(D.name, label, s, J2.range === 'day' ? ents : [], '')); }));
+  }
+  // v1's journal (Today / Trades / Notes / Group / Calendar / Stats / Accounts / News / Cards) is kept below but no longer opened
+  function renderJournalV1(){
     var host = document.getElementById('jr'); if (!host) return;
     Promise.all([loadMe(), coachLoad()]).then(function(){ drawJournal(host); });
   }
@@ -9086,6 +9476,7 @@ input,select,textarea{border-radius:0}
     if (DEMO_MODE){ try { applyContent(JSON.parse(localStorage.getItem('theproject.demoContent') || 'null')); } catch(e) {} }
     renderUser(); renderContentViews(); wireDemo();
     document.getElementById('admin-tab').hidden = !canAdmin();
+    var statsTab = document.querySelector('.tab[data-tab="stats"]'); if (statsTab) statsTab.hidden = !canAdmin();
     var btn = document.getElementById('discord-btn');
     // sign-in problems show inside the card (a floating message covered the card on phones)
     function signinErr(m){ var e = document.getElementById('signin-err'); if (!e) { toast(m); return; } e.textContent = m; e.hidden = false; }
