@@ -116,6 +116,20 @@ async function loadSessLog(n) {
   try { const [l] = await kvPipeline([['LRANGE', KEY_PREFIX + 'sessions', '0', String((n || 100) - 1)]]); return (l || []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean); }
   catch (e) { return []; }
 }
+// the community rules every member agrees to before getting in (same gate as Akon v2 / Elevare). Raise RULES_V when they change.
+const RULES_V = 1;
+const RULES_TEXT = [
+  'What you see here stays here. Do not record, screenshot, download, share, resell or re-upload any lesson or breakdown, in full or in part.',
+  'Your account is yours alone. Do not share your login, and do not show lessons to others on your screen, in person or in calls.',
+  'Every page and video carries your Discord ID as a watermark, and every view is logged with your account, time and network.',
+  'Breaking these rules means a permanent ban from The Project and its Discord.',
+  'Respect the community: what is shared here stays here.',
+  'Sign-ins, network, device and viewing activity are logged for security and may be used as evidence if these rules are broken.',
+].join('\n');
+async function agreement(uid) {
+  if (!kvConfigured() || !uid) return null;
+  try { const v = await kv(['HGET', 'agreements', String(uid)]); const a = v ? JSON.parse(v) : null; return a && a.v === RULES_V ? a : null; } catch (e) { return null; }
+}
 // members an admin has blocked from the site
 async function isBlocked(uid) {
   if (!kvConfigured() || !uid) return false;
@@ -413,6 +427,9 @@ function guard(handler, kind) {
         let active = null; try { active = await kv(['GET', 'active:' + s.user.id]); } catch (e) {}
         if (active && active !== s.sid) { await staffAlert('session-replaced', { id: s.user.id, name: s.user.displayName, ip: clientIp(req) }, 'An old session was used after a newer sign-in.'); return end(401, 'elsewhere', 'replaced'); }
         if (!(await rateLimit('req:' + s.user.id, 600, 600))) { await staffAlert('rate-limit', { id: s.user.id, name: s.user.displayName, ip: clientIp(req) }, 'Over 600 requests in 10 minutes.'); return json(res, 429, { error: 'slow' }); }
+        // not agreed to the rules yet: only the session check, the agreement itself and signing out answer
+        const ROUTE = String(req.url || '');
+        if (!isAdmin(s) && !/^\/api\/(session|login|callback)\b/.test(ROUTE) && !(/^\/api\/member\b/.test(ROUTE) && req.body && req.body.action === 'agree') && !(await agreement(s.user.id))) return json(res, 403, { error: 'agree' });
         if (!s.seen || Date.now() - s.seen > 60000) { s.seen = Date.now(); try { await kv(['SET', 'sess:' + s.sid, JSON.stringify(s), 'EX', String(SESSION_TTL)]); } catch (e) {} }
         // timed out: nothing works for a few minutes (signing in, signing out and the session check still answer, so the page can say so)
         if (kind !== 'page' && !/^\/api\/(session|logout|login|callback)\b/.test(req.url || '') && !isAdmin(s)) { const t = await timeoutOf(s.user.id); if (t) return json(res, 423, Object.assign({ error: 'timeout' }, t)); }
@@ -430,7 +447,7 @@ function guard(handler, kind) {
   };
 }
 module.exports = {
-  guard, hostOk, embeddedBrowser, fingerprint, loadSession, destroySession, sessLog, loadSessLog, isBlocked, SESSION_TTL, timeoutOf, timeoutUser, TIMEOUT_SECS,
+  guard, RULES_V, RULES_TEXT, agreement, hostOk, embeddedBrowser, fingerprint, loadSession, destroySession, sessLog, loadSessLog, isBlocked, SESSION_TTL, timeoutOf, timeoutUser, TIMEOUT_SECS,
   DISCORD_API, SESSION_COOKIE, STATE_COOKIE, ROLE_REFRESH_MS, SESSION_DAYS,
   env, parseCookies, cookie, clearCookie, sign, verify, readSession, writeSession, kvPipeline, KEY_PREFIX, rateLimit, staffAlert, loadAlerts, staffHook,
   redirectUri, discord, profileFrom, kvConfigured, kv, loadProgress, saveProgress, redirect, json,

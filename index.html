@@ -1674,6 +1674,28 @@ html.pfs-open,html.pfs-open body{overflow:hidden}
 }
 </style>
 <style id="tp-v2">
+/* the rules gate */
+.agree-v{position:fixed;inset:0;z-index:50;overflow:auto;background:#05070A;display:flex;justify-content:center;padding:8vh 24px 60px}
+.agree-v[hidden]{display:none}
+.ag-stack{width:100%;max-width:560px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.ag-logo{width:min(300px,64vw);height:auto}
+.agree-v .d2-rule{margin-top:22px}
+.ag-tag{margin:18px 0 0;font:500 11px var(--sans);letter-spacing:.36em;text-transform:uppercase;color:var(--muted)}
+.ag-rules{list-style:none;counter-reset:r;margin:28px 0 0;padding:0;text-align:left;width:100%}
+.ag-rules li{counter-increment:r;position:relative;padding:14px 0 14px 42px;border-top:1px solid var(--line);color:#C9D0D8;font-size:14px;line-height:1.6}
+.ag-rules li:last-child{border-bottom:1px solid var(--line)}
+.ag-rules li::before{content:counter(r,decimal-leading-zero);position:absolute;left:0;top:14px;font:600 16px/1.3 var(--sans);color:var(--blue-hi)}
+.ag-code{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:26px;padding:16px 26px;border:1px solid var(--line)}
+.ag-code span{font-size:10px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
+.ag-code b{font:600 22px/1 var(--sans);letter-spacing:.06em;color:var(--silver)}
+.ag-code em{font-style:normal;font-size:12px;color:var(--muted)}
+.ag-chk{display:flex;align-items:flex-start;gap:12px;margin-top:26px;font-size:14px;color:#C9D0D8;text-align:left;cursor:pointer}
+.ag-chk input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--blue-hi);flex:none;cursor:pointer}
+.ag-go{margin-top:24px}
+.ag-go:disabled{opacity:.35;cursor:default}
+.ag-out{margin-top:16px;background:none;border:0;cursor:pointer;color:var(--muted);font:500 11px var(--sans);letter-spacing:.22em;text-transform:uppercase;padding:6px 0}
+.ag-out:hover{color:var(--silver)}
+
 .side-h::before,.side-h::after{display:none!important}
 /* ---- the player's poster, same build as Akon v2 / Elevare ---- */
 .player .poster{position:absolute;inset:0;z-index:8;display:flex;align-items:flex-end;justify-content:flex-start;cursor:pointer;overflow:hidden;padding:0 0 6% 5%;background:radial-gradient(110% 90% at 30% 20%,#131B26 0%,#05070A 65%);transition:opacity .25s ease}
@@ -1805,14 +1827,23 @@ html.pfs-open,html.pfs-open body{overflow:hidden}
 .snip-off{display:none}
 
 #wmark{inset:0!important;animation:none!important}
-/* after Discord: TPx fades in on black, then fades away into the portal */
-.tpin{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:#05070A;opacity:1;transition:opacity .65s ease}
+/* after Discord: Elevare's cinematic setup. Letterbox bars, the clip full screen, then black and the TPx mark, then the portal */
+.tpin{position:fixed;inset:0;z-index:9000;overflow:hidden;background:#000;opacity:1;transition:opacity 1.5s cubic-bezier(.4,0,.2,1)}
 .tpin[hidden]{display:none}
-.tpin img{width:min(460px,64vw);height:auto;opacity:0;filter:blur(6px);transform:scale(1.04)}
-.tpin.in img{animation:tpin 1.3s cubic-bezier(.2,.7,.2,1) forwards}
+.tpin-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;opacity:0;transition:opacity .35s ease}
+.tpin.roll .tpin-v{opacity:1}
+.tpin.mark .tpin-v{opacity:0;transition:opacity .9s ease}
+.tpin-bar{position:absolute;left:0;right:0;z-index:2;height:9vh;background:#000;pointer-events:none;transform:translateY(0)}
+.tpin-bar-t{top:0}.tpin-bar-b{bottom:0}
+.tpin-logo{position:absolute;left:50%;top:50%;z-index:3;width:min(520px,62vw);height:auto;opacity:0;transform:translate(-50%,-50%) scale(1.05);filter:blur(6px);pointer-events:none}
+.tpin.mark .tpin-logo{animation:tpinmark 1.3s cubic-bezier(.2,.7,.2,1) .45s forwards}
+@keyframes tpinmark{to{opacity:1;transform:translate(-50%,-50%) scale(1);filter:none}}
 .tpin.out{opacity:0;pointer-events:none}
-@keyframes tpin{to{opacity:1;filter:blur(0);transform:none}}
-@media (prefers-reduced-motion:reduce){.tpin img{animation:none!important;opacity:1;filter:none;transform:none}}
+.tpin.out .tpin-logo{transform:translate(-50%,-50%) scale(1.06);filter:blur(3px);transition:transform 1.6s ease,filter 1.6s ease}
+.tpin-skip{position:absolute;left:28px;bottom:calc(9vh + 18px);z-index:4;appearance:none;border:0;background:none;color:rgba(231,235,240,.7);font:600 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;cursor:pointer;opacity:.7}
+.tpin-skip:hover{opacity:1;color:#fff}
+.tpin.out .tpin-skip{display:none}
+@media (prefers-reduced-motion:reduce){.tpin-logo{animation:none!important;opacity:1;filter:none;transform:translate(-50%,-50%)}}
 
 /* ===================================================================
    THE PROJECT v2: Elevare's layout and Akon V2's front door, in the
@@ -1840,7 +1871,7 @@ body *:not(em):not(i){font-style:normal!important;font-stretch:100%!important}
   padding:72px 24px 150px;box-sizing:border-box;animation:none;
   background:radial-gradient(62% 56% at 50% 44%,#101720 0%,#07090D 56%,#030405 100%)}
 .door2::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background:radial-gradient(260px circle at var(--mx,50%) var(--my,42%),rgba(97,125,157,.12),transparent 60%)}
+  background:radial-gradient(160px circle at var(--mx,50%) var(--my,42%),rgba(97,125,157,.12),transparent 60%)}
 .door2::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.5;
   background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
 .d2-frame{position:absolute;inset:28px;z-index:1;pointer-events:none;border:1px solid rgba(231,234,238,.05);animation:d2fade 1.4s ease both}
@@ -1857,7 +1888,7 @@ body *:not(em):not(i){font-style:normal!important;font-stretch:100%!important}
 .d2-fl{transform-box:fill-box;transform-origin:50% 50%}
 .d2-tp .d2-fl{animation:d2in 1.1s .25s ease both}
 .d2-x .d2-fl{animation:d2land .55s 1.25s cubic-bezier(.2,.8,.25,1) both}
-.d2-rule{display:flex;align-items:center;justify-content:center;gap:14px;width:240px;max-width:58vw;margin-top:8px}
+.d2-rule{display:flex;align-items:center;justify-content:center;gap:14px;width:240px;max-width:58vw;margin-top:calc(23.6px - min(600px,80vw) * 0.04306)}
 .d2-rule i{flex:1;height:1px;transform:scaleX(0);animation:d2line .8s 1.7s cubic-bezier(.2,.8,.2,1) forwards}
 .d2-rule i:first-child{background:linear-gradient(90deg,transparent,#6B7787);transform-origin:100% 50%}
 .d2-rule i:last-child{background:linear-gradient(90deg,#6B7787,transparent);transform-origin:0 50%}
@@ -2240,7 +2271,6 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         <button class="d2-btn" id="discord-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Continue with Discord</button>
         <p class="card-err" id="signin-err" role="alert" hidden></p>
         <p class="d2-invite">Members only &#xb7; Google Chrome</p>
-        <p class="d2-legal"><a href="terms.html">Terms of sale</a> &#xb7; <a href="privacy.html">Privacy policy</a></p>
       </section>
     </div>
     <!-- reviews and certified payouts: the strip along the bottom of the first screen -->
@@ -2545,7 +2575,24 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
 </div>
 
 <!-- SIGN-IN INTRO: the wordmark signs itself on, then the member's picture, name (role colour) and role appear -->
-<div class="tpin" id="tpin" aria-hidden="true" hidden><img src="tpx.svg" alt="" width="1120" height="335"></div>
+<section class="agree-v" id="agree-v" hidden aria-labelledby="ag-h">
+  <div class="ag-stack">
+    <img class="ag-logo" src="tpx.svg" alt="The Project" width="1120" height="335">
+    <div class="d2-rule" aria-hidden="true"><i></i><b></b><i></i></div>
+    <h2 class="ag-tag" id="ag-h">Community rules</h2>
+    <ol class="ag-rules" id="ag-list"></ol>
+    <div class="ag-code"><span>Your watermark</span><b id="ag-id"></b><em>Printed on every page and video you open.</em></div>
+    <label class="ag-chk"><input type="checkbox" id="ag-chk"><span>I&#x2019;ve read these rules and agree to follow them.</span></label>
+    <button class="d2-btn ag-go" id="ag-go" type="button" disabled>I agree</button>
+    <button class="ag-out" id="ag-out" type="button">Sign out</button>
+  </div>
+</section>
+<div class="tpin" id="tpin" aria-hidden="true" hidden>
+  <video class="tpin-v" id="tpin-v" muted playsinline preload="none" disablepictureinpicture poster="media/intro-poster.jpg"></video>
+  <i class="tpin-bar tpin-bar-t"></i><i class="tpin-bar tpin-bar-b"></i>
+  <img class="tpin-logo" src="tpx.svg" alt="" width="1120" height="335">
+  <button class="tpin-skip" id="tpin-skip" type="button">Skip</button>
+</div>
 <div class="sig" id="sig" role="status" aria-live="polite" hidden>
   <div class="sig-in">
     <div class="sig-lock" id="sig-lock" aria-hidden="true">
@@ -10227,19 +10274,39 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   var SIG = { on:false };
   function sigWho(){ var u = user(), roles = (SESSION && SESSION.roles) || [];
     return { name: String(u.displayName || u.username || 'Member').trim(), avatar: u.avatar || '', color: nameColor(u.id, canAdmin(), roles), role: roleTitle(u.id, roles) }; }
-  // After Discord: a black screen, the TPx mark fades in, then fades away into the portal (like Elevare's LVR)
+  // After Discord, the same cinematic setup as Elevare: letterbox bars, the intro clip full screen with no sound,
+  // then black, the TPx mark fades in, lingers, and dissolves into the portal. Skip jumps straight to the mark.
   function startSignature(){
     if (SIG.on) return;
-    var o = document.getElementById('tpin'); SIG = { on:true, timers:[], iv:0 };
+    var o = document.getElementById('tpin'), v = document.getElementById('tpin-v'), sk = document.getElementById('tpin-skip');
+    SIG = { on:true, timers:[], iv:0 };
     o.hidden = false; o.className = 'tpin';
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){ o.classList.add('in'); }); });
-    var t0 = Date.now();
-    SIG.iv = setInterval(function(){
-      if (Date.now() - t0 < (reduce ? 150 : 1500) || !(booted && (SESSION || !BACKEND))) return;
-      clearInterval(SIG.iv); enterPortal(); o.classList.add('out');
+    var t0 = Date.now(), markAt = 0, stage = 'clip';
+    function ready(){ return booted && (SESSION || !BACKEND); }
+    function toMark(){
+      if (stage !== 'clip') return; stage = 'mark'; markAt = Date.now();
+      try { v.pause(); } catch (e) {}
+      o.classList.add('mark');
+    }
+    function leave(){
+      if (stage === 'out') return; stage = 'out'; clearInterval(SIG.iv);
+      enterPortal(); o.classList.add('out');
       var first = String(user().displayName || user().username || '').split(' ')[0];
-      SIG.timers.push(setTimeout(function(){ closeSignature(); if (first) toast('Welcome back, ' + first + '.'); }, reduce ? 50 : 700));
-    }, 50);
+      SIG.timers.push(setTimeout(function(){ closeSignature(); if (first && !(SESSION && SESSION.agreed === false)) toast('Welcome back, ' + first + '.'); }, reduce ? 50 : 1500));
+    }
+    sk.onclick = function(ev){ ev.stopPropagation(); if (stage === 'clip') toMark(); else if (stage === 'mark' && ready()) leave(); };
+    if (reduce){ toMark(); }
+    else {
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ o.classList.add('in'); }); });
+      v.onended = toMark; v.onerror = toMark;
+      if (!v.src) v.src = 'media/intro.mp4';
+      try { var pp = v.play(); if (pp && pp.catch) pp.catch(function(){ toMark(); }); } catch (e) { toMark(); }
+      v.onplaying = function(){ o.classList.add('roll'); };
+      SIG.timers.push(setTimeout(function(){ if (stage === 'clip' && !o.classList.contains('roll')) toMark(); }, 4000));   // couldn't start: go straight to the mark
+      SIG.timers.push(setTimeout(toMark, 14000));                                                                         // never longer than the clip
+    }
+    // the mark lingers about 2.6 s (and until the account has loaded), then the portal comes up under it
+    SIG.iv = setInterval(function(){ if (stage === 'mark' && Date.now() - markAt > (reduce ? 300 : 2600) && ready()) leave(); }, 100);
   }
   // the lockup flies from the middle of the screen into its place in the top bar while the portal fades up under it
   function sigDock(o){
@@ -10279,10 +10346,32 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     SIG.timers.push(setTimeout(finish, D + 400));
     SIG.ghost = g; SIG.bar = bar;
   }
-  function closeSignature(){ var o = document.getElementById('sig'), tp = document.getElementById('tpin'); if (tp){ tp.hidden = true; tp.className = 'tpin'; } if (!SIG.on) return; if (SIG.ghost && SIG.ghost.parentNode){ SIG.ghost.remove(); } if (SIG.bar) SIG.bar.style.visibility = ''; var lk = document.getElementById('sig-lock'); if (lk) lk.style.visibility = ''; clearInterval(SIG.iv); (SIG.timers || []).forEach(clearTimeout); o.hidden = true; o.className = 'sig'; SIG.on = false; }
+  function closeSignature(){ var o = document.getElementById('sig'), tp = document.getElementById('tpin'); if (tp){ tp.hidden = true; tp.className = 'tpin'; var tv = document.getElementById('tpin-v'); if (tv){ try { tv.pause(); } catch (e) {} } } if (!SIG.on) return; if (SIG.ghost && SIG.ghost.parentNode){ SIG.ghost.remove(); } if (SIG.bar) SIG.bar.style.visibility = ''; var lk = document.getElementById('sig-lock'); if (lk) lk.style.visibility = ''; clearInterval(SIG.iv); (SIG.timers || []).forEach(clearTimeout); o.hidden = true; o.className = 'sig'; SIG.on = false; }
 
   var booted = false, pendingEnter = false;
+
+  /* ---------- the rules gate: members agree once before getting in (same as Akon v2 / Elevare) ---------- */
+  function showAgree(){
+    var v = document.getElementById('agree-v'), ol = document.getElementById('ag-list'); ol.textContent = '';
+    String((SESSION.rules || {}).text || '').split('\n').forEach(function(line){ line = line.trim(); if (line) ol.appendChild(el('li',null,line)); });
+    document.getElementById('ag-id').textContent = (user().id || '');
+    document.getElementById('ag-chk').checked = false; document.getElementById('ag-go').disabled = true;
+    scrim.hidden = true; gateV.hidden = true; v.hidden = false; window.scrollTo(0, 0);
+  }
+  document.getElementById('ag-chk').addEventListener('change', function(){ document.getElementById('ag-go').disabled = !this.checked; });
+  document.getElementById('ag-go').addEventListener('click', function(){
+    var b = this; if (!SESSION || !SESSION.rules) return; b.disabled = true;
+    fetch('/api/member', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ action:'agree', v: SESSION.rules.v }) })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, j: j }; }); })
+      .then(function(x){
+        if (x.ok){ SESSION.agreed = true; document.getElementById('agree-v').hidden = true; enterPortal(); return; }
+        if (x.j && x.j.error === 'rules_changed'){ toast('The rules were just updated. Please read them again.'); location.reload(); return; }
+        b.disabled = false; toast('Couldn\u2019t save that. Try again.');
+      }, function(){ b.disabled = false; toast('Couldn\u2019t save that. Try again.'); });
+  });
+  document.getElementById('ag-out').addEventListener('click', function(){ location.href = '/api/login?out=1'; });
   function enterPortal(){
+    if (SESSION && !SESSION.isAdmin && SESSION.agreed === false){ showAgree(); return; }
     if (!booted){ pendingEnter = true; enter.disabled = true; enter.textContent = 'Loading your portal\u2026'; return; }   // account still loading
     scrim.hidden=true; gateV.hidden=true; portV.hidden=false; rain.start();
     if (VIEWS.indexOf((location.hash||'').replace('#',''))===-1) { try { history.replaceState(null,'','#lectures'); } catch(e) {} }

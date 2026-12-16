@@ -44,7 +44,8 @@ module.exports = async (req, res) => {
 
   const timeout = isAdmin(s) ? null : await timeoutOf(s.user.id);   // automatic 5-minute timeout, if they're in one
   const adminNoMfa = !isAdmin(s) && require('./_lib').adminIds().includes(s.user.id);   // an admin account without Discord two-factor
-  json(res, 200, { user: s.user, roles: s.roles, progress, isAdmin: isAdmin(s), needsMfa: adminNoMfa, ip: clientIp(req), timeout }, cookies);
+  const L2 = require('./_lib'), agreed = isAdmin(s) || !!(await L2.agreement(s.user.id));
+  json(res, 200, { user: s.user, roles: s.roles, progress, isAdmin: isAdmin(s), needsMfa: adminNoMfa, ip: clientIp(req), timeout, agreed, rules: agreed ? undefined : { v: L2.RULES_V, text: L2.RULES_TEXT } }, cookies);
 };
 
 module.exports = require('./_lib').guard(module.exports, 'json');

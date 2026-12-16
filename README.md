@@ -15,6 +15,11 @@ The front door: TP fades in, the x lands on it, then the tagline and the Discord
 - **Automatic updates**: every API answer carries the deployment id (`X-Page-V`); open pages reload onto a new deployment by themselves, or show "Update now" if someone is mid-form or mid-video.
 - **Advanced** sits under Breakdowns (Weekly · Advanced).
 
+### v2: entry
+- After Discord sign-in: the intro clip (media/intro.mp4, 11 s, no sound) plays full screen between letterbox bars like Elevare, then black and the TPx mark, then the portal. Skip jumps to the mark.
+- Members agree to the community rules once (Akon v2 / Elevare gate). Until they do, every API call except the session check answers 403 "agree". Raise RULES_V in api/_lib.js when the rules change and everyone agrees again.
+- No terms or privacy pages.
+
 ### v2: Discord
 Discord is only used to sign in, for roles, and for two feeds: **`DISCORD_PAYOUT_WEBHOOK`** (certified payouts) and **`DISCORD_TESTIMONIAL_WEBHOOK`** (approved reviews). These are no longer used and can be deleted from Vercel: `DISCORD_RECAP_WEBHOOK`, `DISCORD_STAFF_WEBHOOK`, `JOIN_WEBHOOK`, `JOIN_CALLOUT`, `JOIN_MESSAGE`, `NUDGE_SKIP_ROLES`, `NUDGE_SKIP_USERS`, `DISCORD_BOT_TOKEN`. The 4:30 pm recap cron is gone.
 
@@ -53,7 +58,6 @@ sample.mp4          widescreen sample clip, only played in the local demo previe
 blueprint.svg       faint candlestick-chart blueprint behind the sign-in scene
 poster.jpg          still frame while the video loads, profile banner and player background
 favicon.svg         browser tab icon (a diamond)
-terms.html, privacy.html
 blob-upload.js      video upload helper for the Admin tab
 api/                Discord sign-in, content and admin routes (Vercel functions)
 package.json        Node version and the Vercel Blob package
