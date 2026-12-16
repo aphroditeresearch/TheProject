@@ -1965,6 +1965,13 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
 .dr .dr-ml{display:flex;flex-wrap:wrap;gap:8px}.dr .dr-who{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border:1px solid var(--line);font-size:12.5px;color:#AEB7C2}
 .dr .dr-who .av{width:22px;height:22px;font-size:10px}
 @media (max-width:900px){.dr .dr-sum{grid-template-columns:repeat(2,minmax(0,1fr))}.dr .dr-list{grid-template-columns:minmax(0,1fr)}.dr .dr-ag>b{flex-basis:100%}}
+
+/* replies under trades */
+.j2-th2,.dr-th{margin-top:4px}
+.dr-th{padding:0 16px 12px}
+.j2-th2 .th-open,.dr-th .th-open{appearance:none;min-height:30px;padding:0 12px;border:1px solid var(--line-2);border-radius:0;background:none;color:var(--blue-hi);font:600 12px var(--sans);cursor:pointer}
+.j2-th2 .th-open:hover,.dr-th .th-open:hover,.j2-th2 .th-open.on,.dr-th .th-open.on{border-color:var(--blue-hi);color:#fff}
+.j2-th2 .th-open.new,.dr-th .th-open.new{border-color:#E5C77A;color:#E5C77A}
 </style>
 </head>
 <body>
@@ -2174,7 +2181,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         <button type="button" data-sec="payouts" aria-pressed="false">Payouts<span class="nb" data-w="payouts" hidden></span></button>
         <button type="button" data-sec="testimonials" aria-pressed="false">Testimonials<span class="nb" data-w="testimonials" hidden></span></button>
         <button type="button" data-sec="progress" aria-pressed="false">Progress</button>
-        <button type="button" data-sec="members" aria-pressed="false">Members<span class="nb" data-w="quiet" hidden></span></button>
+        <button type="button" data-sec="members" aria-pressed="false">Members</button>
         <button type="button" data-sec="backups" aria-pressed="false">Backups &amp; safety</button>
       </nav>
       <div id="adm-body"></div>
@@ -4020,10 +4027,10 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   // a button that opens / closes the conversation under a card
   function threadToggle(owner, item, meta, opts){
     var wrap = el('div','th-wrap'), n = (meta && meta.n) || 0, unread = (COACH.unread || []).some(function(u){ return u.owner === owner && u.item === item; });
-    var b = el('button','th-open' + (unread ? ' new' : ''), (opts && opts.staffView ? '\ud83d\udcac Conversation' : '\ud83d\udcac Talk to your mentor') + (n ? ' \u00b7 ' + n : '')); b.type = 'button';
+    var b = el('button','th-open' + (unread ? ' new' : ''), (opts && opts.staffView ? 'Reply' : 'Talk to your mentor') + (n ? ' \u00b7 ' + n : '')); b.type = 'button';
     var panel = null;
     b.addEventListener('click', function(){ if (panel){ panel.remove(); panel = null; b.classList.remove('on'); return; }
-      panel = threadPanel(owner, item, Object.assign({}, opts || {}, { onSent: function(m){ b.textContent = (opts && opts.staffView ? '\ud83d\udcac Conversation' : '\ud83d\udcac Talk to your mentor') + ' \u00b7 ' + m.n; } }));
+      panel = threadPanel(owner, item, Object.assign({}, opts || {}, { onSent: function(m){ b.textContent = (opts && opts.staffView ? 'Reply' : 'Talk to your mentor') + ' \u00b7 ' + m.n; } }));
       wrap.appendChild(panel); b.classList.add('on'); b.classList.remove('new'); });
     wrap.appendChild(b);
     if (opts && opts.open) setTimeout(function(){ b.click(); }, 0);
@@ -4406,7 +4413,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     var host = document.getElementById('jr'); if (!host) return;
     host.classList.add('j2-host');
     if (!ME.loaded && !host.firstChild) host.textContent = 'Loading your journal…';
-    loadMe().then(function(){ j2Draw(host); });
+    Promise.all([loadMe(), coachLoad()]).then(function(){ j2Draw(host); });
   }
   function j2Draw(host){
     host.textContent = '';
@@ -4529,13 +4536,13 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     var trades = d.entries.slice().sort(function(a, b){ return String(a.time || a.createdAt).localeCompare(String(b.time || b.createdAt)); });
     main.appendChild(el('h4','j2-h4', trades.length ? 'Trades' : 'Trades'));
     if (!trades.length) main.appendChild(el('p','j2-txt j2-dim', mine ? 'No trades on this page yet. Press “+ Log trade”.' : 'No trades this day.'));
-    trades.forEach(function(e){ main.appendChild(j2Trade(e, mine, host)); });
+    trades.forEach(function(e){ main.appendChild(j2Trade(e, mine, host, D)); });
     // the recap
     main.appendChild(el('h4','j2-h4','Recap'));
     if (note.recap) main.appendChild(el('p','j2-txt j2-quote', note.recap));
     else main.appendChild(el('p','j2-txt j2-dim', mine ? 'Press “Daily recap” after the close to sum up the day.' : 'No recap written.'));
   }
-  function j2Trade(e, mine, host){
+  function j2Trade(e, mine, host, D){
     var c = el('div','j2-trade' + (e.kind === 'none' ? ' none' : ''));
     var shots = (e.files || []).filter(function(f){ return /^image\//.test(f.type || '') || /\.(png|jpe?g|webp|gif)$/i.test(f.name || f.url || ''); });
     var th = el('div','j2-th');
@@ -4559,7 +4566,11 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       var del = j2Btn('Delete','j2-del', function(){ if (!confirm('Delete this ' + (e.kind === 'none' ? 'entry' : 'trade') + '?')) return;
         memberPost({ action:'journal-delete', id:e.id }).then(function(){ return loadMe(); }).then(function(){ j2Draw(host); toast('Deleted.'); }).catch(function(x){ toast(String(x.message || x)); }); });
       chips.appendChild(del); }
-    b.appendChild(chips); c.appendChild(b);
+    b.appendChild(chips);
+    if (!DEMO_MODE && BACKEND && D && e.id){
+      var owner = D.me ? user().id : D.member.id, meta = D.me ? (COACH.meta || {}) : (D.member.tmeta || {});
+      var th = threadToggle(owner, 'j:' + e.id, meta['j:' + e.id], { staffView: !D.me, shots: e.files || [] }); th.classList.add('j2-th2'); b.appendChild(th); }
+    c.appendChild(b);
     return c;
   }
   function j2Seg(name, opts, val, on){ var g = el('div','j2-seg'); g.setAttribute('role','group'); g.setAttribute('aria-label', name);
@@ -7359,7 +7370,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       var mr = el('button','lnk','Mark all read'); mr.type = 'button'; mr.addEventListener('click', function(){ markNtfSeen(); paintNtf(); }); h.appendChild(mr); }
     box.appendChild(h);
     var w = el('div','ntf-w'), W = NTF.waiting || {};
-    [['handins','review', (W.handins || 0) + ((W.handins || 0) === 1 ? ' hand-in' : ' hand-ins') + ' waiting'], ['promotions','review', (W.promotions || 0) + ((W.promotions || 0) === 1 ? ' promotion request' : ' promotion requests')], ['journal','journal', (W.journal || 0) + ((W.journal || 0) === 1 ? ' journal entry' : ' journal entries')], ['payouts','payouts', (W.payouts || 0) + ((W.payouts || 0) === 1 ? ' payout' : ' payouts')], ['quiet','members', (W.quiet || 0) + ((W.quiet || 0) === 1 ? ' student quiet 5+ days' : ' students quiet 5+ days')], ['testimonials','testimonials', (W.testimonials || 0) + ((W.testimonials || 0) === 1 ? ' testimonial to review' : ' testimonials to review')]].forEach(function(o){
+    [['handins','review', (W.handins || 0) + ((W.handins || 0) === 1 ? ' hand-in' : ' hand-ins') + ' waiting'], ['promotions','review', (W.promotions || 0) + ((W.promotions || 0) === 1 ? ' promotion request' : ' promotion requests')], ['journal','journal', (W.journal || 0) + ((W.journal || 0) === 1 ? ' journal entry' : ' journal entries')], ['payouts','payouts', (W.payouts || 0) + ((W.payouts || 0) === 1 ? ' payout' : ' payouts')], ['testimonials','testimonials', (W.testimonials || 0) + ((W.testimonials || 0) === 1 ? ' testimonial to review' : ' testimonials to review')]].forEach(function(o){
       if (o[0] === 'promotions' && !W.promotions) return;
       var b = el('button', W[o[0]] ? 'has' : '', o[2]); b.type = 'button'; b.addEventListener('click', function(){ closeNtf(); if (o[1] === 'review'){ RV.member = null; RV.status = 'waiting'; } if (o[1] === 'journal'){ JRV.mode = 'list'; JRV.status = 'pending'; } if (o[1] === 'payouts') PRV.status = 'pending'; adm.sec = o[1]; if ((location.hash || '') !== '#admin') location.hash = '#admin'; else if (adm.content) admRender(); });
       w.appendChild(b); });
@@ -8738,7 +8749,6 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       var lines = ['**Daily recap \u00b7 ' + new Date(D + 'T12:00:00').toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'short' }) + '**',
         did.length + '/' + (did.length + missing.length) + ' journaled \u00b7 ' + c.tp + ' TP \u00b7 ' + c.sl + ' SL \u00b7 ' + c.be + ' BE \u00b7 ' + nt + ' no-trade' + (allTr.length ? ' \u00b7 net ' + money(net) : '') + (foll !== null ? ' \u00b7 rules followed ' + foll + '%' : '')];
       did.forEach(function(x){ lines.push('\u2022 ' + (x.m.displayName || x.m.username) + ': ' + (x.tr.length ? x.tr.map(function(e){ return (e.pair || 'trade') + ' ' + (OUT[e.outcome] || ''); }).join(', ') + (x.tr.some(function(e){ return !e.noPnl; }) ? ' (' + money(x.pnl) + ')' : '') : x.es.length ? 'no trade' : 'notes only')); });
-      if (missing.length) lines.push('Not journaled yet: ' + missing.map(function(x){ return x.m.displayName || x.m.username; }).join(', '));
       var txt = lines.join('\n');
       (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function(){ toast('Summary copied. Paste it in Discord.'); }, function(){ window.prompt('Copy the summary:', txt); });
     });
@@ -8747,19 +8757,6 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     [[did.length + '/' + (did.length + missing.length), 'Journaled'], [c.tp + ' \u00b7 ' + c.sl + ' \u00b7 ' + c.be, 'TP \u00b7 SL \u00b7 BE'], [String(nt), 'No-trade days'], [allTr.length ? money(net) : '\u2014', 'Net P&L'], [foll === null ? '\u2014' : foll + '%', 'Rules followed']]
       .forEach(function(x){ var d = el('div'); d.appendChild(el('b',null,x[0])); d.appendChild(el('span',null,x[1])); sm.appendChild(d); });
     box.appendChild(sm);
-    // needs attention: who skipped the plan, owes breakdowns, broke rules, or hasn't recapped (students only)
-    (function(){ var stu = per.filter(function(x){ return !x.m.isAdmin; }), past = D < today || new Date().getHours() >= 16;
-      var A = [['No plan', stu.filter(function(x){ return x.es.length && !(x.note && String(x.note.plan || '').trim()); }), 'Traded without a written plan'],
-        ['Breakdowns owed', stu.filter(function(x){ return x.tr.some(function(e){ return !hasBreakdown(e); }); }), 'Trades with no breakdown yet'],
-        ['Broke rules', stu.filter(function(x){ return x.es.some(function(e){ return e.followed === false; }); }), 'Said they didn\u2019t follow their rules'],
-        ['No recap', past ? stu.filter(function(x){ return x.es.length && !(x.note && String(x.note.recap || '').trim().length >= 20); }) : [], 'Traded but no recap yet'],
-        ['Not journaled', past ? missing : [], 'Nothing logged this day']].filter(function(a){ return a[1].length; });
-      var at = el('div','dr-attn'); at.appendChild(el('span','adm-note', A.length ? 'Needs attention' : 'Everyone\u2019s on track'));
-      A.forEach(function(a){ var g = el('div','dr-ag'); g.title = a[2]; g.appendChild(el('b',null, a[0] + ' \u00b7 ' + a[1].length)); var ns = el('div','dr-an');
-        a[1].slice(0, 12).forEach(function(x){ var b = el('button','chip', x.m.displayName || x.m.username); b.type = 'button';
-          b.addEventListener('click', function(){ var t = document.getElementById('drp-' + x.m.id); if (t){ t.scrollIntoView({ behavior:'smooth', block:'start' }); t.classList.add('dr-flash'); setTimeout(function(){ t.classList.remove('dr-flash'); }, 1600); } else openThread(x.m.id, 'd:' + D, 'Your day \u00b7 ' + shortDay(D), {}); });
-          ns.appendChild(b); }); if (a[1].length > 12) ns.appendChild(el('span','adm-note','+' + (a[1].length - 12) + ' more')); g.appendChild(ns); at.appendChild(g); });
-      box.appendChild(at); })();
     var list = el('div','dr-list'); box.appendChild(list);
     if (!did.length) emptyState(list, 'Nobody has journaled this day yet', people.length ? 'Pick another day, or check back after the session.' : 'Students show up here once they create their journal.');
     did.forEach(function(x){
@@ -8799,15 +8796,10 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
           if (pics.length > 4) ps.appendChild(el('span','dr-pics-n','+' + (pics.length - 4))); r.appendChild(ps); }
         r.addEventListener('click', function(){ var i = 0; allEs.forEach(function(y, k){ if (y.e === e) i = k; }); openWalk(allEs, i); });
         card.appendChild(r);
+        if (!DEMO_MODE){ var th = threadToggle(x.m.id, 'j:' + e.id, (x.m.tmeta || {})['j:' + e.id], { staffView:true, shots: e.files || [] }); th.classList.add('dr-th'); card.appendChild(th); }
       });
       list.appendChild(card);
     });
-    if (missing.length){
-      var ms = el('section','dr-miss'); ms.appendChild(el('h4',null,'Haven\'t journaled this day (' + missing.length + ')'));
-      var ml = el('div','dr-ml'); missing.sort(function(a, b){ return String(a.m.displayName || a.m.username).localeCompare(String(b.m.displayName || b.m.username)); })
-        .forEach(function(x){ var w = el('span','dr-who'), av = el('span','av'); setAvatar(av, x.m); w.appendChild(av); w.appendChild(document.createTextNode(x.m.displayName || x.m.username)); ml.appendChild(w); });
-      ms.appendChild(ml); box.appendChild(ms);
-    }
     return box;
   }
   function reviewEntry(x, status, note, points){
@@ -9204,7 +9196,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     function draw(rows){
       host.textContent = '';
       if (!rows.length){ emptyState(host,'No members yet','Members appear here after they sign in with Discord.'); return; }
-      host.appendChild(quietCard(rows));
+
       var lessons = Object.keys(lessonIndex());
       var tw = el('div','mem-wrap'), t = el('table','mem'), th = el('thead'), hr = el('tr');
       ['Member','Last seen','Lessons','Hand-ins','Step','Flags',''].forEach(function(x){ hr.appendChild(el('th',null,x)); });
