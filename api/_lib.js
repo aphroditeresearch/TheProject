@@ -27,7 +27,8 @@ function parseCookies(req) {
 }
 
 function cookie(name, value, maxAgeSec) {
-  const parts = [name + '=' + encodeURIComponent(value), 'Path=/', 'HttpOnly', 'SameSite=Lax', 'Max-Age=' + maxAgeSec];
+  const parts = [name + '=' + encodeURIComponent(value), 'Path=/', 'HttpOnly', 'SameSite=Lax'];
+  if (maxAgeSec !== null) parts.push('Max-Age=' + maxAgeSec);
   if (process.env.NODE_ENV !== 'development') parts.push('Secure');
   return parts.join('; ');
 }
@@ -60,17 +61,66 @@ function verify(token) {
   return data;
 }
 
-function readSession(req) {
-  const s = verify(parseCookies(req)[SESSION_COOKIE]);
-  return s && s.user && s.user.id ? s : null;   // only real sessions (not other signed tokens)
+/* ---------- sessions: a signed session id in the cookie, the session itself in Redis (same model as Akon v2 / Elevare) ----------
+   The Discord token never leaves the server. One active session per account (a new sign-in ends the old one), the session is
+   tied to the browser it started in, it ends after SESSION_IDLE_MINUTES (default 30) without activity, and the cookie is gone
+   when Chrome is closed. guard() loads and checks the session before every route, so readSession() stays a plain lookup. */
+const SESSION_TTL = SESSION_DAYS * 86400;
+function fingerprint(req) {
+  const ua = String((req.headers || {})['user-agent'] || '').replace(/[\d._]+/g, '');
+  return crypto.createHash('sha256').update(ua).digest('base64url').slice(0, 16);
 }
-
-function writeSession(res, data) {
-  const exp = data.exp || Date.now() + SESSION_DAYS * 864e5;
-  const token = sign(Object.assign({}, data, { exp }));
-  return cookie(SESSION_COOKIE, token, Math.max(0, Math.floor((exp - Date.now()) / 1000)));
+function cookieSid(req) {
+  const t = verify(parseCookies(req)[SESSION_COOKIE]);
+  return t && t.sid && /^[a-f0-9]{48}$/.test(t.sid) ? t.sid : null;
 }
-
+async function loadSession(req) {
+  if (req._sessLoaded) return req._sess || null;
+  req._sessLoaded = true; req._sess = null;
+  const sid = cookieSid(req); if (!sid || !kvConfigured()) return null;
+  try { const v = await kv(['GET', 'sess:' + sid]); const s = v ? JSON.parse(v) : null; if (s && s.user && s.user.id && s.sid === sid) req._sess = s; } catch (e) {}
+  return req._sess;
+}
+function readSession(req) { return (req && req._sess && req._sess.user && req._sess.user.id) ? req._sess : null; }
+// starts a session (sign-in) or saves changes to the current one; returns the Set-Cookie value
+async function writeSession(res, data, req) {
+  const s = Object.assign({}, data);
+  const fresh = !s.sid;
+  if (fresh){ s.sid = crypto.randomBytes(24).toString('hex'); s.t0 = Date.now(); s.seen = Date.now(); s.fp = req ? fingerprint(req) : null; }
+  delete s.exp;
+  await kv(['SET', 'sess:' + s.sid, JSON.stringify(s), 'EX', String(SESSION_TTL)]);
+  if (fresh){ await kv(['SET', 'active:' + s.user.id, s.sid, 'EX', String(SESSION_TTL)]); await sessLog('signin', s, req); }
+  if (req) req._sess = s;
+  return cookie(SESSION_COOKIE, sign({ sid: s.sid, exp: Date.now() + SESSION_TTL * 1000 }), null);
+}
+async function destroySession(req, why) {
+  const s = await loadSession(req); const sid = s ? s.sid : cookieSid(req);
+  if (sid && kvConfigured()){ try { await kv(['DEL', 'sess:' + sid]); } catch (e) {} }
+  if (s && why) await sessLog(why, s, req);
+  req._sess = null;
+  return clearCookie(SESSION_COOKIE);
+}
+// sign-in / sign-out history (Admin → Settings)
+async function sessLog(event, s, req) {
+  if (!kvConfigured()) return;
+  try {
+    const h = (req && req.headers) || {};
+    const e = { t: Date.now(), event, uid: s && s.user && s.user.id, name: s && s.user && (s.user.displayName || s.user.username), ip: req ? clientIp(req) : null,
+      ua: String(h['user-agent'] || '').slice(0, 160), country: String(h['x-vercel-ip-country'] || '').slice(0, 4),
+      city: (() => { try { return decodeURIComponent(String(h['x-vercel-ip-city'] || '')).slice(0, 40); } catch (x) { return ''; } })() };
+    await kvPipeline([['LPUSH', KEY_PREFIX + 'sessions', JSON.stringify(e)], ['LTRIM', KEY_PREFIX + 'sessions', '0', '4999']]);
+  } catch (e) {}
+}
+async function loadSessLog(n) {
+  if (!kvConfigured()) return [];
+  try { const [l] = await kvPipeline([['LRANGE', KEY_PREFIX + 'sessions', '0', String((n || 100) - 1)]]); return (l || []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean); }
+  catch (e) { return []; }
+}
+// members an admin has blocked from the site
+async function isBlocked(uid) {
+  if (!kvConfigured() || !uid) return false;
+  try { const [n] = await kvPipeline([['SISMEMBER', KEY_PREFIX + 'blocked', String(uid)]]); return Number(n) === 1; } catch (e) { return false; }
+}
 /* ---------- Discord ---------- */
 function redirectUri(req) {
   const fixed = env('DISCORD_REDIRECT_URI', true).replace(/\/+$/, '');
@@ -155,9 +205,8 @@ async function rateLimit(key, limit, windowSec) {
   } catch (e) { return true; }
 }
 
-/* ---------- staff alerts: suspicious activity goes to a private Discord channel ---------- */
-// Set DISCORD_STAFF_WEBHOOK to a webhook in a staff-only channel. Every alert is also kept (last 200) for
-// Admin → Backups & safety, so nothing is lost if the webhook isn't set. One alert per person per kind
+/* ---------- staff alerts: suspicious activity is listed for admins ---------- */
+// Every alert is kept (last 200) for Admin → Settings. One alert per person per kind
 // every 30 minutes, so a spammer can't flood the channel.
 const STAFF_HOOK = /^https:\/\/(discord\.com|discordapp\.com|ptb\.discord\.com|canary\.discord\.com)\/api\/webhooks\/\d+\/[\w-]+$/;
 const ALERT_TEXT = {
@@ -170,8 +219,11 @@ const ALERT_TEXT = {
   'bad-origin': 'Request from another website was blocked',
   'test': 'Test alert from the admin panel',
   'timeout': 'Timed out for 5 minutes (automatic)',
+  'session-mismatch': 'Session cookie used from a different browser (signed out)',
+  'session-replaced': 'Old session used after a newer sign-in (signed out)',
 };
-function staffHook() { const h = String(process.env.DISCORD_STAFF_WEBHOOK || '').trim(); return STAFF_HOOK.test(h) ? h : ''; }
+// v2: alerts stay on the site (Admin → Settings → Security); nothing is posted to Discord
+function staffHook() { return ''; }
 async function staffAlert(kind, who, detail, everySec) {
   if (!kvConfigured()) return false;
   try {
@@ -239,7 +291,7 @@ async function saveProgress(userId, key, completedAt) {
 /* ---------- client IP (first address Vercel's proxy forwarded) ---------- */
 function clientIp(req) {
   const h = req.headers || {};
-  const fwd = String(h['x-forwarded-for'] || h['x-real-ip'] || h['x-vercel-forwarded-for'] || '').split(',')[0].trim();
+  const fwd = (String(h['x-vercel-forwarded-for'] || h['x-real-ip'] || '').split(',')[0].trim()) || String(h['x-forwarded-for'] || '').split(',')[0].trim();
   return /^[0-9a-fA-F:.]{3,45}$/.test(fwd) ? fwd : null;
 }
 
@@ -248,7 +300,7 @@ function clientIp(req) {
 function adminIds() {
   return (env('ADMIN_DISCORD_IDS', true) || '1313595031466021026,484654761757507584,1195730656043487295').split(',').map((x) => x.trim()).filter(Boolean);
 }
-function isAdmin(session) { return !!(session && session.user && adminIds().includes(session.user.id)); }
+function isAdmin(session) { return !!(session && session.user && adminIds().includes(session.user.id) && (session.mfa === true || process.env.REQUIRE_ADMIN_MFA === '0' || process.env.NODE_ENV === 'development')); }
 
 // Remember who has signed in, for the admin Members view.
 async function recordMember(profile, roles) {
@@ -314,19 +366,52 @@ function sameOrigin(req) {
   const own = String((req.headers['x-forwarded-host'] || req.headers.host || '')).split(',')[0].trim();
   return !!own && host === own;
 }
+// Only the real site may serve members. Preview deployments share the production secrets, so they're refused unless
+// ALLOW_PREVIEW=1 or they're the PREVIEW_BRANCH (default "v2", the mock-up branch). With SITE_HOSTS set
+// (e.g. "05project.com,www.05project.com") any other host is refused too.
+function hostOk(req) {
+  if (process.env.VERCEL_ENV === 'preview' && process.env.ALLOW_PREVIEW !== '1' && process.env.VERCEL_GIT_COMMIT_REF !== (process.env.PREVIEW_BRANCH || 'v2')) return false;
+  const hosts = String(process.env.SITE_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean);
+  if (!hosts.length) return true;
+  return hosts.includes(String((req.headers || {}).host || '').split(':')[0].toLowerCase());
+}
+// Embedded browsers (DRM downloaders, scrapers) dressed up as Chrome: real Chrome and Brave name themselves in Sec-CH-UA.
+function embeddedBrowser(req) {
+  const h = req.headers || {}, ch = String(h['sec-ch-ua'] || ''), ua = String(h['user-agent'] || '');
+  if (/HeadlessChrome|Electron\/|QtWebEngine|CefSharp/.test(ua)) return true;
+  return !!ch && /Chrome\/\d/.test(ua) && !/"Google Chrome"|"Brave"/.test(ch);
+}
+const PUBLIC_ROUTES = /^\/api\/(login|callback)\b/;   // signing in and out
 function guard(handler, kind) {
   return async (req, res) => {
     try {
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('X-Robots-Tag', 'noindex');
+      if (!hostOk(req)) return kind === 'page' ? (res.statusCode = 403, res.end('Not available here.')) : json(res, 403, { error: 'host' });
       // a form or script on another website can't make changes here using a member's sign-in
       if (req.method && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !sameOrigin(req)) {
-        const s0 = readSession(req);
-        await staffAlert('bad-origin', s0 ? { id: s0.user.id, name: s0.user.displayName || s0.user.username, ip: clientIp(req) } : { ip: clientIp(req) }, 'From ' + String(req.headers.origin).slice(0, 120) + ' to ' + String(req.url || '').split('?')[0]);
+        const s0 = await loadSession(req);
+        await staffAlert('bad-origin', s0 ? { id: s0.user.id, name: s0.user.displayName || s0.user.username, ip: clientIp(req) } : { ip: clientIp(req) }, 'From ' + String(req.headers.origin).slice(0, 120));
         return json(res, 403, { error: 'bad_origin' });
       }
-      // timed out: nothing works for a few minutes (signing in, signing out and the session check still answer, so the page can say so)
-      if (kind !== 'page' && !/^\/api\/(session|logout|login|callback)\b/.test(req.url || '')) {
-        const s1 = readSession(req);
-        if (s1 && !isAdmin(s1)) { const t = await timeoutOf(s1.user.id); if (t) return json(res, 423, Object.assign({ error: 'timeout' }, t)); }
+      // JSON only: plain HTML forms from other sites can't send this
+      if (req.method === 'POST' && kind !== 'page' && !/^application\/json\b/i.test(String(req.headers['content-type'] || ''))) return json(res, 415, { error: 'type' });
+      if (embeddedBrowser(req)) return kind === 'page' ? redirect(res, '/?error=browser') : json(res, 403, { error: 'browser' });
+      const s = await loadSession(req);
+      if (s && !PUBLIC_ROUTES.test(req.url || '')) {
+        const end = async (code, error, why) => json(res, code, { error }, [await destroySession(req, why)]);
+        if (await isBlocked(s.user.id)) return end(403, 'blocked', 'blocked');
+        if (s.fp && s.fp !== fingerprint(req)) { await staffAlert('session-mismatch', { id: s.user.id, name: s.user.displayName, ip: clientIp(req) }, 'Session cookie used from a different browser.'); return end(401, 'expired', 'mismatch'); }
+        const idle = Math.max(5, Number(process.env.SESSION_IDLE_MINUTES || 30) || 30) * 60000;
+        if (s.seen && Date.now() - s.seen > idle) return end(401, 'idle', 'idle');
+        let active = null; try { active = await kv(['GET', 'active:' + s.user.id]); } catch (e) {}
+        if (active && active !== s.sid) { await staffAlert('session-replaced', { id: s.user.id, name: s.user.displayName, ip: clientIp(req) }, 'An old session was used after a newer sign-in.'); return end(401, 'elsewhere', 'replaced'); }
+        if (!(await rateLimit('req:' + s.user.id, 600, 600))) { await staffAlert('rate-limit', { id: s.user.id, name: s.user.displayName, ip: clientIp(req) }, 'Over 600 requests in 10 minutes.'); return json(res, 429, { error: 'slow' }); }
+        if (!s.seen || Date.now() - s.seen > 60000) { s.seen = Date.now(); try { await kv(['SET', 'sess:' + s.sid, JSON.stringify(s), 'EX', String(SESSION_TTL)]); } catch (e) {} }
+        // timed out: nothing works for a few minutes (signing in, signing out and the session check still answer, so the page can say so)
+        if (kind !== 'page' && !/^\/api\/(session|logout|login|callback)\b/.test(req.url || '') && !isAdmin(s)) { const t = await timeoutOf(s.user.id); if (t) return json(res, 423, Object.assign({ error: 'timeout' }, t)); }
+      } else if (!s && cookieSid(req) && !PUBLIC_ROUTES.test(req.url || '')) {
+        res.setHeader('Set-Cookie', clearCookie(SESSION_COOKIE));   // a session that has ended (signed out, replaced or expired)
       }
       return await handler(req, res);
     } catch (e) {
@@ -338,9 +423,8 @@ function guard(handler, kind) {
     }
   };
 }
-
 module.exports = {
-  guard, timeoutOf, timeoutUser, TIMEOUT_SECS,
+  guard, hostOk, embeddedBrowser, fingerprint, loadSession, destroySession, sessLog, loadSessLog, isBlocked, SESSION_TTL, timeoutOf, timeoutUser, TIMEOUT_SECS,
   DISCORD_API, SESSION_COOKIE, STATE_COOKIE, ROLE_REFRESH_MS, SESSION_DAYS,
   env, parseCookies, cookie, clearCookie, sign, verify, readSession, writeSession, kvPipeline, KEY_PREFIX, rateLimit, staffAlert, loadAlerts, staffHook,
   redirectUri, discord, profileFrom, kvConfigured, kv, loadProgress, saveProgress, redirect, json,

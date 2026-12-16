@@ -4,7 +4,7 @@ const {
   env, parseCookies, clearCookie, verify, STATE_COOKIE, SESSION_DAYS,
   redirectUri, discord, profileFrom, writeSession, redirect, recordMember,
 } = require('./_lib');
-const { adminIds } = require('./_lib');
+const { adminIds, isBlocked, kvConfigured } = require('./_lib');
 const { signInBlock } = require('./_gate');
 
 module.exports = async (req, res) => {
@@ -53,6 +53,8 @@ module.exports = async (req, res) => {
   if (!admin && required && !(member.data.roles || []).includes(required)) return fail('no_access');
   const blockedWhy = await signInBlock(me.data.id, member.data.roles || [], admin);
   if (blockedWhy) return fail(blockedWhy);
+  if (!admin && await isBlocked(me.data.id)) return fail('blocked');
+  if (!kvConfigured()) return fail('setup');
 
   // 4. start the session (signed, HttpOnly cookie)
   const expiresMs = Math.min((token.expires_in || SESSION_DAYS * 86400) * 1000, SESSION_DAYS * 864e5);
@@ -60,11 +62,12 @@ module.exports = async (req, res) => {
     user: profileFrom(me.data, member.data, guildId),
     roles: member.data.roles || [],
     rolesAt: Date.now(),
-    at: token.access_token,
-    exp: Date.now() + expiresMs,
+    at: token.access_token,          // stays on the server (in the session record), never in the cookie
+    atExp: Date.now() + expiresMs,
+    mfa: me.data.mfa_enabled === true,   // admin tools need Discord two-factor
   };
   try { await recordMember(session.user, session.roles); } catch (e) {}
-  redirect(res, '/?signedin=1', [writeSession(res, session), clearCookie(STATE_COOKIE)]);
+  redirect(res, '/?signedin=1', [await writeSession(res, session, req), clearCookie(STATE_COOKIE)]);
 };
 
 module.exports = require('./_lib').guard(module.exports, 'page');

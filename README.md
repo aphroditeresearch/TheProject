@@ -2,9 +2,23 @@
 
 Members-only site for The Project mentorship.
 
-**v2 (branch `v2`):** Elevare's layout and Akon V2's front door, in the TPx logo's silver and slate blue. Every feature and every piece of member data from v1 is kept: v2 is the same code and the same database, restyled. Changes: no leaderboard (payouts stay under Wins and in the Discord), no automatic backups, and the diamond is gone.
+**v2 (branch `v2`):** Elevare's layout and Akon V2's front door, in the TPx logo's silver and slate blue. Member data from v1 carries over: v2 is the same database, restyled and trimmed. Gone: the leaderboard, automatic backups, the Stats tab, the coaching tools (triage, goals, account tracker, mentor assignment), saved feedback snippets and every Discord post except payouts and testimonials. Mentors comment on journal entries and daily recaps.
 
-The page opens on the front door: the TPx outline traces itself, the TP slams down and the x slashes in on top of it, sparks and a shockwave on each landing, then the tagline and the Discord button rise. A strip along the bottom scrolls approved reviews and certified payouts. After sign-in, a progress ring and a rubber stamp ("VERIFIED") play, then the member portal opens.
+The front door: TP fades in, the x lands on it, then the tagline and the Discord button. Student wins (certified payouts and reviews) scroll along the bottom and fill a wall below. After Discord sign-in the TPx mark fades in on black and fades away into the portal (like Elevare's LVR).
+
+### v2: Discord
+Discord is only used to sign in, for roles, and for two feeds: **`DISCORD_PAYOUT_WEBHOOK`** (certified payouts) and **`DISCORD_TESTIMONIAL_WEBHOOK`** (approved reviews). These are no longer used and can be deleted from Vercel: `DISCORD_RECAP_WEBHOOK`, `DISCORD_STAFF_WEBHOOK`, `JOIN_WEBHOOK`, `JOIN_CALLOUT`, `JOIN_MESSAGE`, `NUDGE_SKIP_ROLES`, `NUDGE_SKIP_USERS`, `DISCORD_BOT_TOKEN`. The 4:30 pm recap cron is gone.
+
+### v2: security (same model as Akon v2 and Elevare)
+- **Sessions live on the server.** The cookie only holds a signed session id; the Discord token never reaches the browser. The cookie ends when Chrome closes.
+- **One session per account.** A new sign-in ends the old one (it gets "You signed in somewhere else").
+- **Tied to the browser** it started in: a copied cookie used from another browser is refused and logged.
+- **Idle sign-out** after `SESSION_IDLE_MINUTES` (default 30).
+- **Admin tools need Discord two-factor** on the admin's account (`REQUIRE_ADMIN_MFA=0` turns this off). Without it they're a member and see a notice.
+- **Block a member** from Admin → Members (Block from the site); unblock in Settings → Security & backups, which also lists sign-ins (time, place, IP).
+- **Every API call**: no-store, noindex, JSON-only POSTs, same-site origin, embedded/headless browsers refused, 600 requests per 10 minutes per member, the visitor's IP read from Vercel's own header.
+- **Host lock**: preview deployments are refused unless `ALLOW_PREVIEW=1` or they're the `v2` branch (`PREVIEW_BRANCH`); set `SITE_HOSTS=05project.com,www.05project.com` to refuse any other host.
+- **Video pages** pause and show the Protected screen when the window loses focus, and every page carries the member's faint tiled watermark (Discord ID · @username), like Elevare.
 
 The page itself is plain HTML, CSS and JavaScript with no build step. Sign-in, content and admin run as Vercel functions in `api/`.
 
@@ -106,7 +120,6 @@ Sign-in runs on small Vercel functions in the `api` folder. No bot is needed.
    | `DISCORD_REDIRECT_URI` | optional: set it if sign-in says the redirect is invalid, to exactly the URL from step 1 |
    | `CRON_SECRET` | optional: lets Vercel Cron run the daily journal recap and the news refresh |
    | `DISCORD_TESTIMONIAL_WEBHOOK` / `DISCORD_PAYOUT_WEBHOOK` | optional: Wins feeds (see Wins) |
-   | `DISCORD_STAFF_WEBHOOK` | optional: security alerts to a staff channel (see Security alerts) |
 
 4. **Optional, for progress across devices:** in Vercel → **Storage** (or Marketplace) → add **Upstash Redis** and connect it to this project. It adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` automatically. Without it, sign-in and roles still work, and progress stays in each member's browser.
 
@@ -590,9 +603,8 @@ Admin → Journal → **Daily recap** (the default view). Pick a trading day (it
 - **Haven't journaled this day:** everyone with a journal who has nothing for that day;
 - **Copy summary:** a short text version to paste into Discord.
 
-## Security alerts to the staff channel
-Suspicious activity is posted to a private Discord channel and listed under Admin → **Backups & safety → Security
-alerts** (last 200 kept even without Discord):
+## Security alerts
+Suspicious activity is listed under Admin → **Settings → Security & backups → Security alerts** (last 200 kept; v2 no longer posts them to Discord):
 - dev tools opened on the site;
 - 5 or more blocked actions within 10 minutes (right-click, save, view source, print, screenshot keys…);
 - too many requests (300 actions in 10 minutes) or uploads (60 in 10 minutes);
@@ -600,10 +612,7 @@ alerts** (last 200 kept even without Discord):
 - a non-admin calling admin-only actions (e.g. trying to change their own role);
 - a request that came from another website (blocked; see below).
 
-Each alert names the member (with a Discord mention), their IP and what happened. One alert per person per kind every
-30 minutes, so nobody can flood the channel. To turn it on: in Discord, a staff-only channel → Edit Channel →
-Integrations → Webhooks → New Webhook → Copy Webhook URL; in Vercel add **`DISCORD_STAFF_WEBHOOK`** with that URL and
-redeploy; then press **Send a test alert** in Admin → Backups & safety.
+One alert per person per kind every 30 minutes.
 
 ## More security (this round)
 - **Cross-site requests are refused:** any POST/PUT/DELETE whose `Origin` is a different website gets 403 (and an

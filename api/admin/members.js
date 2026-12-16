@@ -17,7 +17,7 @@
 // POST { action:'journal-review', userId, entryId, status:'approved'|'denied'|'pending', note } → approve a journal entry for the
 //      leaderboard, deny it (0 points), or put it back to pending
 // GET  ?backup=1 → download everything in the database as one JSON file (admins)
-// GET  ?alerts=1      → recent staff alerts (suspicious activity), and whether DISCORD_STAFF_WEBHOOK is set
+// GET  ?alerts=1      → recent staff alerts (suspicious activity)
 // POST { action:'staff-test' } → post a test alert to the staff channel
 // GET  ?cron=news → once a day (Vercel Cron, needs CRON_SECRET): refresh the economic calendar so every week is kept.
 //                   (v2: there are no automatic backups any more. Admins can still download a backup by hand.)
@@ -29,7 +29,7 @@
 // Certifying a payout (cert-review approved) posts it to DISCORD_PAYOUT_WEBHOOK when the member allowed sharing (post:false skips)
 // GET  ?snippets=1 / POST { action:'snippets', snippets:[…] } → the saved feedback lines admins tap into reviews
 // POST { action:'restore', keys:{…}, mode:'missing'|'all', confirm:'RESTORE' } → put keys from a backup file back
-const { kvPipeline, KEY_PREFIX, staffAlert, clientIp, loadAlerts, staffHook } = require('../_lib');
+const { kvPipeline, KEY_PREFIX, staffAlert, clientIp, loadAlerts, staffHook, loadSessLog } = require('../_lib');
 const { newsThisWeek } = require('../_news');
 const { readSession, isAdmin, adminIds, kvConfigured, kv, listMembers, loadProgress, saveProgress, loadFlags, json } = require('../_lib');
 const { nyToday, loadActivity, saveCert, contentWithDefaults, memberState, loadSubs, saveSub, deleteSub, setOverride, loadCerts, loadPromo, savePromo, findItem, loadJournal, loadEntries, saveEntry, entryPoints, lastWorkOf, loadDayNotes, loadTestimonials, saveTestimonial, deleteTestimonial, hookReady, discordPost, testimonialPayload, payoutPayload, loadFeedSettings, entryStatus, basePoints, ROLES, chapterRoles } = require('../_gate');
@@ -144,156 +144,11 @@ async function restoreKeys(keys, mode) {
   }
   return { written, skipped };
 }
-// daily: a compressed copy goes to a private Discord channel (outside Vercel and Upstash), and the result is noted
-// End-of-day recap in Discord (DISCORD_RECAP_WEBHOOK): who journaled, the group's P&L and rules kept. No warnings or tags. Runs from Vercel Cron on weekdays, or from Admin → Coaching → "Send today's now".
-// posts one line per person, tagging them: up to 20 per Discord message, spaced out for Discord's webhook rate limit
-async function postTagged(hook, items) {
-  let chunk = [], sent = 0;
-  const flush = async () => {
-    if (!chunk.length) return;
-    const ids = chunk.map((x) => x.id);
-    const rr = await discordPost(hook, { content: chunk.map((x) => x.line).join('\n'), allowed_mentions: { parse: [], users: ids } });
-    if (rr.ok) sent += ids.length;
-    chunk = []; await new Promise((ok) => setTimeout(ok, 600));
-  };
-  for (const it of items) {
-    if (chunk.length >= 20 || chunk.reduce((t, x) => t + x.line.length + 1, 0) + it.line.length > 1900) await flush();
-    chunk.push(it);
-  }
-  await flush();
-  return sent;
-}
-
-// ---------- people in the Discord with a program role who have never signed in to the website ----------
-// Needs a bot in the server (DISCORD_BOT_TOKEN, with "Server Members Intent" on) to read the member list.
-// Japan, Bum, Hustla, Friend: never warned, never called out
-// always skipped, plus anything added in NUDGE_SKIP_ROLES / NUDGE_SKIP_USERS (adding there never drops these)
-const SKIP_ROLES = ['1569879952361529494', '1570233175882338455', '1553546449474555964', '1570237524784193667'];
-const SKIP_USERS = ['533891270771343391'];
-const idList = (v) => String(v || '').split(',').map((x) => x.trim()).filter((x) => /^\d{5,25}$/.test(x));
-const skipRolesList = () => [...new Set(SKIP_ROLES.concat(idList(process.env.NUDGE_SKIP_ROLES)))];
-// people who are never called out (daily warnings or the "not on the website" callout), whatever their roles
-const skipUsersList = () => [...new Set(SKIP_USERS.concat(idList(process.env.NUDGE_SKIP_USERS)))];
-const modIdsList = () => String(process.env.MOD_IDS || '505505326532132868').split(',').map((x) => x.trim()).filter(Boolean);
-function siteLink() {
-  const u = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : '');
-  return String(u).replace(/\/$/, '');
-}
-async function guildMembers() {
-  const token = process.env.DISCORD_BOT_TOKEN || '', guild = process.env.DISCORD_GUILD_ID || '';
-  if (!token || !guild) return { error: 'no_bot' };
-  const api = process.env.DISCORD_API_BASE || 'https://discord.com/api/v10';
-  const out = []; let after = '0';
-  for (let page = 0; page < 25; page++) {   // 1000 a page: up to 25,000 members
-    let r = await fetch(api + '/guilds/' + guild + '/members?limit=1000&after=' + after, { headers: { Authorization: 'Bot ' + token } });
-    if (r.status === 429) { const j = await r.json().catch(() => ({})); await new Promise((ok) => setTimeout(ok, Math.min(5000, (+j.retry_after || 1) * 1000))); page--; continue; }
-    if (r.status === 401) return { error: 'bad_token' };
-    if (r.status === 403) return { error: 'no_intent' };   // the bot isn't in the server, or "Server Members Intent" is off
-    if (!r.ok) return { error: 'discord_' + r.status };
-    const list = await r.json();
-    if (!Array.isArray(list) || !list.length) break;
-    out.push(...list); after = list[list.length - 1].user.id;
-    if (list.length < 1000) break;
-  }
-  return { members: out };
-}
-async function notJoined() {
-  const g = await guildMembers(); if (g.error) return g;
-  const content = await contentWithDefaults();
-  const extra = String(process.env.JOIN_ROLES || '').split(',').map((x) => x.trim()).filter(Boolean);
-  // program roles = the chapter roles only (Awakened, Illuminated, Enlightened…); the free-content role never counts
-  const program = new Set(chapterRoles(content.curriculum).concat([ROLES.awakened, ROLES.illuminated, ROLES.enlightened], extra).map(String).filter((x) => /^\d{5,25}$/.test(x)));
-  const site = new Set((await listMembers()).map((m) => m.id)), skip = skipRolesList(), staff = adminIds().concat(modIdsList(), skipUsersList());
-  const list = g.members.filter((gm) => gm && gm.user && !gm.user.bot && !site.has(gm.user.id) && !staff.includes(gm.user.id) &&
-      (gm.roles || []).some((r) => program.has(String(r))) && !(gm.roles || []).some((r) => skip.includes(String(r))))
-    .map((gm) => ({ id: gm.user.id, name: gm.nick || gm.user.global_name || gm.user.username, username: gm.user.username, joinedDiscord: gm.joined_at || null,
-      avatar: gm.user.avatar ? 'https://cdn.discordapp.com/avatars/' + gm.user.id + '/' + gm.user.avatar + '.png?size=64' : null }))
-    .sort((a, b) => String(a.joinedDiscord || '').localeCompare(String(b.joinedDiscord || '')));
-  return { list, checked: g.members.length };
-}
-async function joinCallout() {
-  const hook = process.env.JOIN_WEBHOOK || process.env.DISCORD_RECAP_WEBHOOK || '';
-  if (!hookReady(hook)) return { ok: false, error: 'no_webhook' };
-  const r = await notJoined(); if (r.error) return { ok: false, error: r.error };
-  const status = { at: new Date().toISOString(), ok: true, count: r.list.length, tagged: 0 };
-  if (r.list.length) {
-    const link = siteLink() || 'the website';
-    const tpl = String(process.env.JOIN_MESSAGE || "@member, you haven't joined the website yet. Sign in at @site with Discord to start your journal and lectures.").slice(0, 300);
-    const say = (id) => { let t = tpl.indexOf('@member') >= 0 ? tpl.split('@member').join('<@' + id + '>') : '<@' + id + '> ' + tpl; return t.split('@site').join(link); };
-    const head = await discordPost(hook, { content: '👋 **Not on the website yet** · ' + r.list.length + (r.list.length === 1 ? ' member' : ' members'), allowed_mentions: { parse: [] } });
-    status.ok = head.ok;
-    status.tagged = await postTagged(hook, r.list.slice(0, 200).map((m) => ({ id: m.id, line: say(m.id) })));
-  }
-  await kv(['SET', 'join-last', JSON.stringify(status)]);
-  return status;
-}
-// which days the callout goes out with the 4:30 pm recap: JOIN_CALLOUT = monday (default) · daily · off
-function joinDue(today) {
-  const mode = String(process.env.JOIN_CALLOUT || 'monday').toLowerCase();
-  if (mode === 'off') return false;
-  if (mode === 'daily') return true;
-  return new Date(today + 'T12:00:00Z').getUTCDay() === 1;
-}
-
-async function dailyNudge() {
-  const hook = process.env.DISCORD_RECAP_WEBHOOK || '';
-  if (!hookReady(hook)) return { ok: false, error: 'no_webhook' };
-  const today = nyToday(), wd = new Date(today + 'T12:00:00Z').getUTCDay();
-  if (wd === 0 || wd === 6) return { ok: true, skipped: 'weekend' };
-  // students only: not admins, not moderators, not the skipped roles
-  const mods = String(process.env.MOD_IDS || '505505326532132868').split(',').map((x) => x.trim());
-  // members with these Discord roles never get the daily warnings and aren't counted as students in the recap (NUDGE_SKIP_ROLES, comma-separated)
-  const skipRoles = skipRolesList(), skipUsers = skipUsersList();
-  // roles: read live from Discord when the bot is set up (a role given since their last sign-in counts straight away,
-  // and anyone who has left the server is left out); otherwise the roles from their last sign-in
-  let live = null;
-  try { const g = await guildMembers(); if (g.members) { live = {}; g.members.forEach((gm) => { if (gm && gm.user) live[gm.user.id] = (gm.roles || []).map(String); }); } } catch (e) { live = null; }
-  const rolesOf = (m) => (live ? live[m.id] : null) || (m.roles || []).map(String);
-  const admins = adminIds(), everyone = await listMembers(), members = everyone.filter((m) => !admins.includes(m.id) && !mods.includes(m.id) && !skipUsers.includes(m.id)
-    && !(live && !live[m.id]) && !rolesOf(m).some((r) => skipRoles.includes(r)));
-  let journaled = 0, total = 0, pnl = 0, followed = 0, answered = 0; const missing = [], clean = [];
-  await Promise.all(members.map(async (m) => {
-    total++;   // every student, journal set up or not: everyone is expected to journal each trading day
-    const [j, all] = await Promise.all([loadJournal(m.id), loadEntries(m.id)]);
-    const ents = j ? Object.values(all).filter((e) => e.date === today && entryStatus(e) !== 'denied') : [];
-    if (!ents.length) missing.push(m.id);
-    else {
-      journaled++;
-      ents.forEach((e) => { if (typeof e.followed === 'boolean') { answered++; if (e.followed) followed++; } });
-      if (ents.every((e) => e.followed === true)) clean.push(m.displayName || m.username || 'A student');
-    }
-  }));
-  if (!total) return { ok: true, skipped: 'no_journals' };
-  // group P&L: exactly what Stats → Everyone combined → Today shows (every journal, staff included, funded + evaluation, not denied)
-  await Promise.all(everyone.map(async (m) => {
-    Object.values(await loadEntries(m.id)).forEach((e) => {
-      if (e.kind === 'trade' && e.date === today && entryStatus(e) !== 'denied' && /^(funded|evaluation)$/i.test(String(e.account || '').trim())) pnl += +e.pnl || 0; });
-  }));
-  pnl = Math.round(pnl * 100) / 100;
-  const day = new Date(today + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-  const money = (n) => (n < 0 ? '−$' : '+$') + Math.abs(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
-  const lines = ['📊 **Daily recap · ' + day + '**',
-    '✅ ' + journaled + ' of ' + total + ' students journaled' + (answered ? ' · rules kept ' + Math.round(followed / answered * 100) + '%' : ''),
-    '💰 Group P&L (funded + evaluation): ' + money(pnl)];
-  if (clean.length) lines.push('🏆 Kept every rule today: ' + clean.slice(0, 15).map((n) => '**' + n.replace(/[*_`~|]/g, '') + '**').join(', '));
-  if (!missing.length) lines.push('🔥 Everyone journaled today. That\'s how it\'s done.');
-  else lines.push('⏰ ' + missing.length + (missing.length === 1 ? ' student still has' : ' students still have') + ' to journal today.');
-  // the recap only reports the day: no warnings or demotion tags.
-  const r = await discordPost(hook, { content: lines.join('\n').slice(0, 1990), allowed_mentions: { parse: [] } });
-  await kv(['SET', 'nudge-last', JSON.stringify({ at: new Date().toISOString(), ok: r.ok, journaled, total, tagged: 0, warned: 0 })]);
-  return Object.assign({ journaled, total, missing: missing.length, tagged: 0, warned: 0 }, r);
-}
+// v2: the only things posted to Discord are payouts (DISCORD_PAYOUT_WEBHOOK) and testimonials (DISCORD_TESTIMONIAL_WEBHOOK).
+// The journal recap, the "not on the website" callout and staff alerts no longer go to Discord.
 
 module.exports = async (req, res) => {
   // the daily journal recap and news refresh come from Vercel Cron, not a signed-in admin
-  if (/[?&]cron=nudge\b/.test(req.url || '')) {
-    const secret = process.env.CRON_SECRET || '';
-    if (!secret || (req.headers.authorization || '') !== 'Bearer ' + secret) return json(res, 401, { error: 'not_cron' });
-    if (!kvConfigured()) return json(res, 503, { error: 'no_storage' });
-    const st = await dailyNudge();
-    if (!st.skipped && joinDue(nyToday())) { try { st.join = await joinCallout(); } catch (e) { st.join = { ok: false, error: String(e.message || e).slice(0, 120) }; } }
-    return json(res, st.ok ? 200 : 500, st);
-  }
   if (/[?&]cron=news\b/.test(req.url || '')) {
     const secret = process.env.CRON_SECRET || '';
     if (!secret || (req.headers.authorization || '') !== 'Bearer ' + secret) return json(res, 401, { error: 'not_cron' });
@@ -346,12 +201,12 @@ module.exports = async (req, res) => {
       await kv(['SET', 'snippets', JSON.stringify(list)]);
       return json(res, 200, { saved: true, snippets: list });
     }
-    if (body.action === 'nudge-now') return json(res, 200, await dailyNudge());
-    if (body.action === 'join-callout') return json(res, 200, await joinCallout());
-    if (body.action === 'staff-test') {   // "send a test alert" (not throttled per kind: a fresh key each time)
-      if (!staffHook()) return json(res, 400, { error: 'no_webhook' });
-      const ok = await staffAlert('test', { id: s.user.id, name: who }, 'If you can read this in your staff channel, alerts are working.', 1);
-      return json(res, 200, { sent: ok });
+    if (body.action === 'block') {   // block (or unblock) a member from the whole site; their session ends on its next request
+      const id = String(body.userId || '');
+      if (!/^\d{5,25}$/.test(id)) return json(res, 400, { error: 'bad_user' });
+      if (body.on !== false && isAdmin({ user: { id }, mfa: true })) return json(res, 400, { error: 'admin' });
+      await kvPipeline([[body.on === false ? 'SREM' : 'SADD', KEY_PREFIX + 'blocked', id]].concat(body.on === false ? [] : [['DEL', KEY_PREFIX + 'active:' + id]]));
+      return json(res, 200, { saved: true, blocked: body.on !== false });
     }
     if (body.action === 'restore') {
       if (body.confirm !== 'RESTORE') return json(res, 400, { error: 'confirm' });
@@ -485,7 +340,11 @@ module.exports = async (req, res) => {
     let list = null; try { list = JSON.parse(await kv(['GET', 'snippets']) || 'null'); } catch (e) {}
     return json(res, 200, { snippets: Array.isArray(list) ? list : DEFAULT_SNIPPETS });
   }
-  if (/[?&]alerts=1\b/.test(req.url || '')) return json(res, 200, { alerts: await loadAlerts(60), webhook: !!staffHook() });
+  if (/[?&]alerts=1\b/.test(req.url || '')) return json(res, 200, { alerts: await loadAlerts(60), webhook: false });
+  if (/[?&]sessions=1\b/.test(req.url || '')) {
+    let blocked = []; try { [blocked] = await kvPipeline([['SMEMBERS', KEY_PREFIX + 'blocked']]); } catch (e) {}
+    return json(res, 200, { log: await loadSessLog(150), blocked: blocked || [] });
+  }
   if (/[?&]backup=1\b/.test(req.url || '')) {
     try {
       const snap = await snapshot();
@@ -494,16 +353,6 @@ module.exports = async (req, res) => {
     } catch (e) { return json(res, 502, { error: 'storage', detail: String(e.message || e).slice(0, 200) }); }
   }
   // notifications: the latest things members handed in, and how much is waiting in each admin section
-  // who's in the Discord with a program role but has never signed in (read live from Discord)
-  if (/[?&]joins=1/.test(req.url || '')) {
-    let last = null; try { last = JSON.parse(await kv(['GET', 'join-last']) || 'null'); } catch (e) {}
-    const r = await notJoined().catch((e) => ({ error: 'discord', detail: String(e.message || e).slice(0, 120) }));
-    return json(res, 200, Object.assign({ bot: !!(process.env.DISCORD_BOT_TOKEN && process.env.DISCORD_GUILD_ID), schedule: String(process.env.JOIN_CALLOUT || 'monday').toLowerCase(), last }, r));
-  }
-  if (/[?&]nudge=status/.test(req.url || '')) {
-    let last = null; try { last = JSON.parse(await kv(['GET', 'nudge-last']) || 'null'); } catch (e) {}
-    return json(res, 200, { webhook: hookReady(process.env.DISCORD_RECAP_WEBHOOK || ''), cron: !!process.env.CRON_SECRET, last });
-  }
   if (/[?&]activity=1/.test(req.url || '')) {
     try {
       const events = await loadActivity(80);

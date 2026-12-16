@@ -1674,6 +1674,42 @@ html.pfs-open,html.pfs-open body{overflow:hidden}
 }
 </style>
 <style id="tp-v2">
+[data-view="admin"] .ahead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;margin:6px 0 18px}
+[data-view="admin"] .ahead h1{margin:0;font:700 clamp(34px,4.4vw,52px)/1 var(--display,var(--sans));letter-spacing:-.02em;color:var(--silver)}
+.adm-grp{display:flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.02)}
+.adm-grp button{appearance:none;border:0;background:transparent;color:var(--muted);font:600 13px var(--sans);padding:9px 15px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center}
+.adm-grp button:hover{color:var(--silver)}
+.adm-grp button.on{background:var(--silver);color:#0B0F14}
+.adm-grp .nb{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 5px;margin-left:7px;border-radius:999px;background:#E5484D;color:#fff;font:700 10.5px var(--sans)}
+.adm-grp .nb[hidden],.adm-sub button[hidden],.adm-sub[hidden]{display:none!important}
+.adm-sub{gap:18px!important;border-bottom:1px solid var(--line);margin-bottom:22px}
+.adm-sub button{min-height:0!important;padding:0 0 12px!important;border:0!important;border-bottom:2px solid transparent!important;background:transparent!important;color:var(--muted)!important;font:600 13.5px var(--sans)!important}
+.adm-sub button[aria-pressed="true"]{color:var(--silver)!important;border-bottom-color:var(--blue-hi)!important}
+#adm-note:empty{display:none}
+@media (max-width:700px){.adm-grp{border-radius:14px}}
+
+.pc-wrap{margin:28px 0 6px;max-width:720px}
+.pc-cv{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.pc-bar{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.dr-mc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dr-mc span{font:600 12px/1 var(--sans);padding:6px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.dr-mc .dr-m{background:rgba(97,125,157,.18);border-color:rgba(157,179,206,.4);color:var(--silver)}
+.dr-pics{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dr-pics img{width:132px;height:82px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:#0b0f14}
+.dr-pics img:hover{border-color:var(--blue-hi)}
+.dr-pics img.broken{display:none}
+.snip-off{display:none}
+
+#wmark{inset:0!important;animation:none!important}
+/* after Discord: TPx fades in on black, then fades away into the portal */
+.tpin{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:#05070A;opacity:1;transition:opacity .65s ease}
+.tpin[hidden]{display:none}
+.tpin img{width:min(460px,64vw);height:auto;opacity:0;filter:blur(6px) drop-shadow(0 0 30px rgba(97,125,157,.35));transform:scale(1.04)}
+.tpin.in img{animation:tpin 1.3s cubic-bezier(.2,.7,.2,1) forwards}
+.tpin.out{opacity:0;pointer-events:none}
+@keyframes tpin{to{opacity:1;filter:blur(0) drop-shadow(0 0 30px rgba(97,125,157,.35));transform:none}}
+@media (prefers-reduced-motion:reduce){.tpin img{animation:none!important;opacity:1;filter:none;transform:none}}
+
 /* ===================================================================
    THE PROJECT v2: Elevare's layout and Akon V2's front door, in the
    TPx logo's silver and slate blue. Everything below overrides the
@@ -2138,7 +2174,6 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
           <a class="tab" href="#breakdowns" data-tab="breakdowns">Breakdowns</a>
           <a class="tab" href="#journal" data-tab="journal">Journal</a>
           <a class="tab" href="#watcher" data-tab="watcher">Watcher</a>
-          <a class="tab" href="#stats" data-tab="stats">Stats</a>
           <a class="tab" href="#wins" data-tab="wins">Wins</a>
           <a class="tab" href="#profile" data-tab="profile">Profile</a>
           <a class="tab" href="#admin" data-tab="admin" id="admin-tab" hidden>Admin</a>
@@ -2235,13 +2270,6 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     </main>
 
     <!-- STATS -->
-    <main class="main" data-view="stats" hidden>
-      <div class="view-h">
-        <h2>stats</h2>
-        <p id="stx-intro">How every student is doing, combined. Your own full stats are in <a href="#journal" class="lnk" data-jstats>Journal &#x2192; Stats</a>.</p>
-      </div>
-      <div id="stx"></div>
-    </main>
 
     <!-- BREAKDOWNS -->
     <main class="main wide" data-view="breakdowns" hidden>
@@ -2292,26 +2320,32 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
 
     <!-- ADMIN -->
     <main class="main wide" data-view="admin" hidden>
-      <div class="view-h">
-        <h2>admin</h2>
-        <p>Post announcements, assign homework, and manage lectures and breakdowns. Only admins can see this tab.</p>
+      <div class="ahead">
+        <h1 class="display">Admin</h1>
+        <nav class="seg adm-grp" id="adm-grp" aria-label="Admin">
+          <button type="button" data-g="review">Hand-ins<span class="nb" data-w="handins" hidden></span></button>
+          <button type="button" data-g="journal">Journal<span class="nb" data-w="journal" hidden></span></button>
+          <button type="button" data-g="content">Content</button>
+          <button type="button" data-g="wins">Wins<span class="nb" data-w="payouts,testimonials" hidden></span></button>
+          <button type="button" data-g="members">Members</button>
+          <button type="button" data-g="settings">Settings</button>
+        </nav>
         <span class="adm-note" id="adm-note"></span>
       </div>
-      <nav class="adm-nav" id="adm-nav" aria-label="Admin sections">
-        <button type="button" data-sec="coach" aria-pressed="true">Coaching</button>
-        <button type="button" data-sec="announcements" aria-pressed="false">Announcements</button>
-        <button type="button" data-sec="homework" aria-pressed="false">Homework</button>
-        <button type="button" data-sec="lectures" aria-pressed="false">Lectures</button>
-        <button type="button" data-sec="breakdowns" aria-pressed="false">Breakdowns</button>
-        <button type="button" data-sec="advanced" aria-pressed="false">Advanced</button>
-        <button type="button" data-sec="review" aria-pressed="false">Hand-ins<span class="nb" data-w="handins" hidden></span></button>
-        <button type="button" data-sec="journal" aria-pressed="false">Journal<span class="nb" data-w="journal" hidden></span></button>
-        <button type="button" data-sec="payouts" aria-pressed="false">Payouts<span class="nb" data-w="payouts" hidden></span></button>
-        <button type="button" data-sec="testimonials" aria-pressed="false">Testimonials<span class="nb" data-w="testimonials" hidden></span></button>
-        <button type="button" data-sec="progress" aria-pressed="false">Progress</button>
-        <button type="button" data-sec="members" aria-pressed="false">Members</button>
-        <button type="button" data-sec="watcher" aria-pressed="false">Watcher</button>
-        <button type="button" data-sec="backups" aria-pressed="false">Backups &amp; safety</button>
+      <nav class="adm-nav adm-sub" id="adm-nav" aria-label="Section">
+        <button type="button" data-g="review" data-sec="review" aria-pressed="false">Hand-ins</button>
+        <button type="button" data-g="journal" data-sec="journal" aria-pressed="true">Journal</button>
+        <button type="button" data-g="content" data-sec="announcements" aria-pressed="false">Announcements</button>
+        <button type="button" data-g="content" data-sec="lectures" aria-pressed="false">Lectures</button>
+        <button type="button" data-g="content" data-sec="breakdowns" aria-pressed="false">Breakdowns</button>
+        <button type="button" data-g="content" data-sec="advanced" aria-pressed="false">Advanced</button>
+        <button type="button" data-g="content" data-sec="homework" aria-pressed="false">Homework</button>
+        <button type="button" data-g="wins" data-sec="payouts" aria-pressed="false">Payouts<span class="nb" data-w="payouts" hidden></span></button>
+        <button type="button" data-g="wins" data-sec="testimonials" aria-pressed="false">Testimonials<span class="nb" data-w="testimonials" hidden></span></button>
+        <button type="button" data-g="members" data-sec="members" aria-pressed="false">Members</button>
+        <button type="button" data-g="members" data-sec="progress" aria-pressed="false">Progress</button>
+        <button type="button" data-g="settings" data-sec="watcher" aria-pressed="false">Watcher</button>
+        <button type="button" data-g="settings" data-sec="backups" aria-pressed="false">Security &amp; backups</button>
       </nav>
       <div id="adm-body"></div>
     </main>
@@ -2380,6 +2414,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
 </div>
 
 <!-- SIGN-IN INTRO: the wordmark signs itself on, then the member's picture, name (role colour) and role appear -->
+<div class="tpin" id="tpin" aria-hidden="true" hidden><img src="tpx.png" alt="" width="1120" height="335"></div>
 <div class="sig" id="sig" role="status" aria-live="polite" hidden>
   <div class="sig-in">
     <div class="sig-lock" id="sig-lock" aria-hidden="true">
@@ -2611,12 +2646,12 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   function inPortal(){ var pv = document.getElementById('portal-view'); return !!(pv && !pv.hidden); }
   function isAdminViewer(){ return !!(typeof SESSION !== 'undefined' && SESSION && SESSION.isAdmin); }
   function paintWatermark(){
-    var d = warnDetails(); if (!d || !inPortal() || isAdminViewer()){ wmEl.hidden = true; return; }   // admins see no watermark
-    var line = (d.username + (d.id ? ' \u00b7 ' + d.id : '') + ' \u00b7 ' + new Date().toLocaleDateString('en-GB',{ day:'numeric', month:'short', year:'numeric' })).replace(/[<&>"']/g,'');
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="380"><g transform="rotate(-22 320 190)" font-family="monospace" font-size="14" fill="rgba(255,255,255,0.032)">'
-      + '<text x="40" y="140">' + line + '</text><text x="220" y="300">' + line + '</text></g></svg>';
-    wmEl.style.backgroundImage = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
-    wmEl.hidden = false;
+    // same faint tiled mark as Elevare: Discord ID · @username, on every page but Admin
+    var d = warnDetails(); if (!d || !inPortal() || (location.hash || '') === '#admin'){ wmEl.hidden = true; return; }
+    var line = ((d.id || '') + '  \u00b7  @' + String(d.username || '').replace(/^@+/, '')).replace(/[<&>"']/g,'');
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="170"><text x="10" y="110" transform="rotate(-22 150 85)" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="1" fill="#ffffff" fill-opacity="0.055">' + line + '</text></svg>';
+    wmEl.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+    wmEl.style.backgroundRepeat = 'repeat'; wmEl.hidden = false;
   }
   var snapT = 0;
   function snapMarks(ms){ if (isAdminViewer()) return; document.documentElement.classList.add('snap'); clearTimeout(snapT); snapT = setTimeout(function(){ if (document.hasFocus()) document.documentElement.classList.remove('snap'); }, ms || 6000); }
@@ -2632,6 +2667,12 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   // Videos keep playing when the window loses focus or the tab is in the background (members take notes elsewhere).
   // Screenshots are allowed: the screenshot keys and losing focus make the video watermarks much stronger (snapMarks) instead.
   window.addEventListener('focus', function(){ shieldOff(); });
+  // like Elevare: on the video pages, losing focus (a snipping tool, a recorder's controls, another window) shows the
+  // "Protected" screen and pauses the video; clicking into the player itself doesn't count. Admins are exempt.
+  var VIDEO_VIEWS = { lectures:1, breakdowns:1, advanced:1, homework:1 };
+  function onVideoPage(){ return !!VIDEO_VIEWS[(location.hash || '#lectures').slice(1)]; }
+  window.addEventListener('blur', function(){ setTimeout(function(){ var a = document.activeElement; if (a && a.tagName === 'IFRAME') return; if (onVideoPage()) shieldOn(); }, 0); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden && onVideoPage()) shieldOn(); });
   shieldEl.addEventListener('click', function(){ shieldT = 0; shieldOff(); });
   window.addEventListener('beforeprint', function(){ document.body.style.visibility = 'hidden'; });
   window.addEventListener('afterprint', function(){ document.body.style.visibility = ''; });
@@ -3418,7 +3459,6 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (sub && sub.offsite && st === 'approved') line = 'Marked done by ' + (sub.reviewer || 'an admin') + ' on ' + fmtDay(sub.reviewedAt) + '.';
     box.appendChild(el('p','hi-state',line));
     if (sub && sub.feedback){ var fb = el('div','hi-fb'); fb.appendChild(el('b',null,'Feedback from your mentor')); fb.appendChild(document.createTextNode(sub.feedback)); box.appendChild(fb); }
-    if (sub && sub.submittedAt && !DEMO_MODE && !adminView()) box.appendChild(threadToggle(uid(), 'h:' + key, (COACH.meta || {})['h:' + key], { shots: sub.files || [] }));
     if (l.homework){ var tk = el('div','hi-task'); tk.appendChild(el('b',null, bd ? 'Mark-ups' : 'Homework')); tk.appendChild(document.createTextNode(l.homework)); box.appendChild(tk); }
     var draft = {}; try { draft = JSON.parse(localStorage.getItem(draftKey(key)) || '{}') || {}; } catch(e) {}
     var src = sub || draft;
@@ -4413,42 +4453,6 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       host.textContent = ''; var rows = COACH.rows || [];
       if (TRI.who){ var m = rows.filter(function(x){ return x.id === TRI.who; })[0]; if (m) return drawStudent(m); TRI.who = null; }
       var bar = el('div','rv-bar'); bar.appendChild(seg([['all','All students'],['mine','My students']], TRI.mine ? 'mine' : 'all', function(v){ TRI.mine = v === 'mine'; draw(); })); host.appendChild(bar);
-      // the end-of-day Discord nudge
-      var nd = el('div','tri-nudge'); host.appendChild(nd);
-      if (!DEMO_MODE) fetch('/api/admin/members?nudge=status', { credentials:'same-origin' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if (!j) return;
-        nd.appendChild(el('span',null, j.webhook ? '\ud83d\udce3 Discord daily recap: on, weekdays ~4:30 pm New York' + alsoMine('16:30') + (j.last ? ' \u00b7 last sent ' + ago(j.last.at) : '') : '\ud83d\udce3 Discord daily recap: off. Add DISCORD_RECAP_WEBHOOK in Vercel to post an end-of-day recap that tags students with a warning (no journal today, breakdown notes overdue, no reply to their mentor, or inactive).'));
-        if (j.webhook){ var sn = el('button','btn-s','Send today\u2019s now'); sn.type = 'button'; sn.addEventListener('click', function(){ if (!confirmInline(sn, 'Sure? Send')) return; sn.disabled = true;
-          adminPost({ action:'nudge-now' }).then(function(r){ toast(r.ok ? 'Recap posted: ' + r.journaled + ' of ' + r.total + ' journaled.' : r.skipped ? 'Nothing sent (' + r.skipped.replace('_',' ') + ').' : 'Didn\u2019t send: ' + (r.error || 'unknown')); }).catch(function(e){ toast(admFail(e)); }).then(function(){ sn.disabled = false; }); }); nd.appendChild(sn); } });
-      // Discord members with a program role who have never signed in (read live from Discord when opened)
-      if (!DEMO_MODE){
-        var jb = el('details','join-box'), js = el('summary',null,'\ud83d\udc4b In the Discord but not on the website'), jbody = el('div','join-body'); jb.appendChild(js); jb.appendChild(jbody); host.appendChild(jb);
-        var ERR = { no_bot:'Not set up yet. Add DISCORD_BOT_TOKEN in Vercel (see the README, \u201cNot on the website yet\u201d), then redeploy.', bad_token:'Discord rejected the bot token. Copy a fresh one from the Developer Portal (Bot \u2192 Reset Token) into DISCORD_BOT_TOKEN.',
-          no_intent:'Discord won\u2019t share the member list. Check the bot is in your server and \u201cServer Members Intent\u201d is on (Developer Portal \u2192 Bot).', no_webhook:'No Discord webhook. Add DISCORD_RECAP_WEBHOOK (or JOIN_WEBHOOK) in Vercel.' };
-        var showJoins = function(j){
-          jbody.textContent = '';
-          if (j.error){ jbody.appendChild(el('p','adm-note', ERR[j.error] || ('Couldn\u2019t read the Discord member list (' + j.error + ').'))); return; }
-          var n = (j.list || []).length;
-          js.textContent = '\ud83d\udc4b In the Discord but not on the website (' + n + ')';
-          jbody.appendChild(el('p','adm-note', (n ? n + (n === 1 ? ' member has a program role in Discord but has never signed in. ' : ' members have a program role in Discord but have never signed in. ') : 'Everyone with a program role has signed in. ') +
-            (j.schedule === 'off' ? 'The automatic callout is off.' : 'They\u2019re tagged automatically ' + (j.schedule === 'daily' ? 'every weekday' : 'on Mondays') + ' with the 4:30 pm New York' + alsoMine('16:30') + ' recap.') + (j.last ? ' Last callout ' + ago(j.last.at) + '.' : '')));
-          if (!n) return;
-          var ul = el('div','join-list');
-          j.list.forEach(function(m){ var c = el('span','join-p'); var av = el('span','av'); setAvatar(av, { avatar: m.avatar, displayName: m.name }); c.appendChild(av); c.appendChild(el('b',null, m.name)); if (m.username && m.username !== m.name) c.appendChild(el('small',null,'@' + m.username)); ul.appendChild(c); });
-          jbody.appendChild(ul);
-          var cb = el('button','btn-s pri','Call them out now'); cb.type = 'button';
-          cb.addEventListener('click', function(){ if (!confirmInline(cb, 'Sure? Tag ' + n + ' in Discord')) return; cb.disabled = true;
-            adminPost({ action:'join-callout' }).then(function(r){ toast(r.ok ? 'Posted: ' + (r.tagged || 0) + ' tagged in Discord.' : (ERR[r.error] || 'Didn\u2019t send: ' + (r.error || 'unknown'))); if (r.ok){ TRI.joins = null; } })
-              .catch(function(e){ toast(admFail(e)); }).then(function(){ cb.disabled = false; }); });
-          jbody.appendChild(cb);
-        };
-        var loadJoins = function(){
-          if (TRI.joins && Date.now() - TRI.joins.at < 120000) return showJoins(TRI.joins.j);
-          jbody.textContent = ''; jbody.appendChild(el('p','adm-note','Checking the Discord member list\u2026'));
-          fetch('/api/admin/members?joins=1', { credentials:'same-origin', cache:'no-store' }).then(function(r){ return r.ok ? r.json() : { error:'http_' + r.status }; })
-            .then(function(j){ if (!j.error) TRI.joins = { at: Date.now(), j: j }; showJoins(j); }, function(){ showJoins({ error:'network' }); });
-        };
-        jb.addEventListener('toggle', function(){ if (jb.open) loadJoins(); });
-      }
       host.appendChild(el('p','co-note','Who needs you today, most urgent first: messages waiting for a reply, broken rules, big losses, overtrading, accounts near their drawdown limit, students gone quiet, and reviews waiting.'));
       var studs = rows.filter(function(m){ return !m.isAdmin && (!TRI.mine || m.mentor === uid()); }).map(function(m){ var f = triageOf(m); return { m:m, f:f, w:f.reduce(function(t, x){ return t + x.w; }, 0) }; })
         .sort(function(a, b){ return b.w - a.w || String(b.m.lastSeen || '').localeCompare(String(a.m.lastSeen || '')); });
@@ -4797,9 +4801,11 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (D.me){ t = inputEl('textarea', note.recap || '', 'What went well? What will you do differently tomorrow?'); t.rows = 4; t.className = 'j2-ta'; box.appendChild(t); }
     var acts = el('div','j2-bar');
     if (D.me) acts.appendChild(j2Btn('Save recap','pri', function(){ j2SaveNote(d.date, note.plan || '', t.value, note.mood || '').then(function(){ J2.recap = false; j2Draw(host); toast('Recap saved to ' + j2Short(d.date) + '.'); }); }));
-    acts.appendChild(j2Btn('Copy for Discord','', function(){ j2Copy(j2RecapText(D.name, j2Short(d.date), d.sum, d.entries, D.me ? t.value : note.recap)); }));
     if (D.me && d.sum.trades && typeof openShareCard === 'function') acts.appendChild(j2Btn('P&L card','', function(){ SHC.per = 'day'; openShareCard('me'); }));
     box.appendChild(acts);
+    // the mentor's comments on this day's recap
+    if (!DEMO_MODE && (D.me || canAdmin()) && (d.entries.length || note.recap)){ var ow = D.me ? user().id : D.member.id, mt = D.me ? (COACH.meta || {}) : (D.member.tmeta || {});
+      var th = threadToggle(ow, 'd:' + d.date, mt['d:' + d.date], { staffView: !D.me }); th.classList.add('j2-th'); box.appendChild(th); }
     main.appendChild(box);
   }
   function j2MemberRecap(main, D, host){
@@ -4830,7 +4836,6 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (recaps.length){ main.appendChild(el('h4','j2-h4','Their recaps'));
       recaps.slice(0, 14).forEach(function(k){ var p = el('div','j2-rc'); p.appendChild(el('small',null, j2Short(k))); p.appendChild(el('p',null, D.notes[k].recap)); main.appendChild(p); }); }
     var label = { day:'today', week:'last 7 days', month:'last 30 days', all:'all time' }[J2.range];
-    main.appendChild(el('div','j2-bar')).appendChild(j2Btn('Copy recap for Discord','', function(){ j2Copy(j2RecapText(D.name, label, s, J2.range === 'day' ? ents : [], '')); }));
   }
   // v1's journal (Today / Trades / Notes / Group / Calendar / Stats / Accounts / News / Cards) is kept below but no longer opened
   function renderJournalV1(){
@@ -7491,7 +7496,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     var bell = document.getElementById('bell'), n = document.getElementById('bell-n'), list = ntfUnread();
     var unseen = list.length;
     n.textContent = unseen > 99 ? '99+' : unseen; n.hidden = !unseen;
-    document.querySelectorAll('#adm-nav .nb').forEach(function(b){ var c = NTF.waiting[b.dataset.w] || 0; if (b.dataset.w === 'handins') c += NTF.waiting.promotions || 0; b.textContent = c; b.hidden = !c; });
+    document.querySelectorAll('#adm-nav .nb, #adm-grp .nb').forEach(function(b){ var c = b.dataset.w.split(',').reduce(function(t, k){ return t + (NTF.waiting[k] || 0); }, 0); if (b.dataset.w === 'handins') c += NTF.waiting.promotions || 0; b.textContent = c; b.hidden = !c; });
     if (!NTF.open) return;
     var box = document.getElementById('ntf'); box.textContent = '';
     var h = el('div','ntf-h'); h.appendChild(el('b',null,'Activity'));
@@ -8035,7 +8040,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     c1.appendChild(dl); wrap.appendChild(c1);
     // 3. restore
     var c3 = el('section','adm-card'); c3.appendChild(el('h3',null,'Restore from a backup'));
-    c3.appendChild(el('p','adm-note','Use this only if something was lost. Pick a backup file (.json from the download button, or .json.gz from the Discord channel). A fresh backup of the site as it is now downloads first, so a restore can always be undone.'));
+    c3.appendChild(el('p','adm-note','Use this only if something was lost. Pick a backup file (the .json from the download button). A fresh backup of the site as it is now downloads first, so a restore can always be undone.'));
     var B = { file:null, mode:'missing' };
     var pick = el('label','btn-s up-file','Choose backup file'), fi = el('input'); fi.type = 'file'; fi.accept = '.json,.gz,application/json,application/gzip'; pick.appendChild(fi); c3.appendChild(pick);
     var info = el('div','bk-info'); c3.appendChild(info);
@@ -8067,34 +8072,48 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       });
     }
     wrap.appendChild(c3);
-    // 4. security alerts to the staff channel
+    // sign-in history and blocked members (same as Akon v2 / Elevare)
+    var c5 = el('section','adm-card'); c5.appendChild(el('h3',null,'Sign-ins'));
+    c5.appendChild(el('p','adm-note','One active session per account, signed out after 30 minutes idle, tied to the browser it started in. Admin tools need Discord two-factor.'));
+    var sl = el('div','al-list'); c5.appendChild(sl); wrap.appendChild(c5);
+    if (!DEMO_MODE) fetch('/api/admin/members?sessions=1', { credentials:'same-origin', cache:'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      if (!j) return; var EV = { signin:'Signed in', signout:'Signed out', idle:'Idle sign-out', replaced:'Replaced by a new sign-in', mismatch:'Different browser', blocked:'Blocked', no_access:'No access', not_member:'Left the server' };
+      if ((j.blocked || []).length){ sl.appendChild(el('h4',null,'Blocked'));
+        j.blocked.forEach(function(id){ var r = el('div','al-r'), mm = (adm.members || []).filter(function(x){ return x.id === id; })[0];
+          r.appendChild(el('span','chip warn','Blocked')); var tx = el('div'); tx.appendChild(el('b',null, mm ? (mm.displayName || mm.username) : id)); r.appendChild(tx);
+          var ub = el('button','btn-s','Unblock'); ub.type = 'button'; ub.addEventListener('click', function(){ ub.disabled = true; adminPost({ action:'block', userId:id, on:false }).then(function(){ toast('Unblocked.'); admRender(); }).catch(function(e){ ub.disabled = false; toast(admFail(e)); }); });
+          r.appendChild(ub); sl.appendChild(r); }); }
+      var lg = j.log || []; if (!lg.length){ sl.appendChild(el('p','adm-note','No sign-ins recorded yet.')); return; }
+      sl.appendChild(el('h4',null,'Recent'));
+      lg.slice(0, 60).forEach(function(e){ var r = el('div','al-r'); r.appendChild(el('span','chip' + (e.event === 'signin' || e.event === 'signout' ? '' : ' warn'), EV[e.event] || e.event));
+        var tx = el('div'); tx.appendChild(el('b',null, e.name || e.uid || 'Unknown'));
+        tx.appendChild(el('span','adm-note', fmtDay(new Date(e.t).toISOString()) + ' ' + new Date(e.t).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }) + [e.city, e.country, e.ip].filter(Boolean).map(function(x){ return ' \u00b7 ' + x; }).join('')));
+        r.appendChild(tx); sl.appendChild(r); });
+    });
+    // 4. security alerts
     var c4 = el('section','adm-card'); c4.appendChild(el('h3',null,'Security alerts'));
-    c4.appendChild(el('p','adm-note','When someone looks like they\'re trying to mess with the site, staff get pinged: dev tools opened, 5+ blocked actions in 10 minutes (right-click, save, view source, screenshot keys\u2026), too many requests or uploads, too many sign-in attempts, a non-admin calling admin actions, or a request from another website. One alert per person per kind every 30 minutes.'));
+    c4.appendChild(el('p','adm-note','Dev tools, repeated blocked actions, too many requests or uploads, and admin probes from the last while.'));
     var ast = el('div','bk-st','Checking\u2026'); c4.appendChild(ast);
     var al = el('div','al-list'); c4.appendChild(al); wrap.appendChild(c4);
-    var AK = { flags:'Blocked actions', devtools:'Dev tools', 'rate-limit':'Too many requests', 'upload-limit':'Too many uploads', 'login-limit':'Sign-in attempts', 'admin-probe':'Admin probe', 'bad-origin':'Other website', test:'Test' };
+    var AK = { flags:'Blocked actions', devtools:'Dev tools', 'rate-limit':'Too many requests', 'upload-limit':'Too many uploads', 'login-limit':'Sign-in attempts', 'admin-probe':'Admin probe', 'bad-origin':'Other website', 'session-mismatch':'Different browser', 'session-replaced':'Old session', timeout:'Timed out', test:'Test' };
     fetch('/api/admin/members?alerts=1', { credentials:'same-origin', cache:'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
       ast.textContent = ''; if (!j){ ast.textContent = 'Couldn\'t check. Refresh to try again.'; return; }
-      if (j.webhook){ ast.appendChild(el('p','bk-ok','\u2713 Staff channel connected (DISCORD_STAFF_WEBHOOK).'));
-        var tb = el('button','btn-s','Send a test alert'); tb.type = 'button';
-        tb.addEventListener('click', function(){ tb.disabled = true; adminPost({ action:'staff-test' }).then(function(){ toast('Test alert sent. Check the staff channel.'); admRender(); }).catch(function(e){ tb.disabled = false; toast(admFail(e)); }); });
-        ast.appendChild(tb); }
-      else { ast.appendChild(el('p','bk-warn','Not connected yet: alerts are only listed here. To get them in Discord:'));
-        var ol = el('ol','bk-steps'); ['In Discord, open a staff-only channel \u2192 Edit Channel \u2192 Integrations \u2192 Webhooks \u2192 New Webhook \u2192 Copy Webhook URL.','In Vercel \u2192 your project \u2192 Settings \u2192 Environment Variables, add DISCORD_STAFF_WEBHOOK with that URL.','Deployments \u2192 \u22ef on the latest \u2192 Redeploy. Then come back here and send a test alert.']
-          .forEach(function(t){ ol.appendChild(el('li',null,t)); }); ast.appendChild(ol); }
       var xs = j.alerts || [];
       if (!xs.length){ al.appendChild(el('p','adm-note','No alerts yet.')); return; }
       al.appendChild(el('h4',null,'Recent alerts'));
-      xs.forEach(function(a){ var r = el('div','al-r');
+      var all = xs; xs = xs.slice(0, 12);
+      if (all.length > 12) setTimeout(function(){ var mb = el('button','btn-s','Show all ' + all.length); mb.type = 'button'; mb.addEventListener('click', function(){ mb.remove(); all.slice(12).forEach(row); }); c4.appendChild(mb); });
+      var row = function(a){ var r = el('div','al-r');
         r.appendChild(el('span','chip' + (a.kind === 'test' ? '' : ' warn'), AK[a.kind] || a.kind));
         var tx = el('div'); tx.appendChild(el('b',null, a.name || a.ip || 'Unknown')); tx.appendChild(el('span','adm-note', fmtDay(a.at) + ' ' + new Date(a.at).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }) + (a.ip ? ' \u00b7 ' + a.ip : '') + (a.detail ? ' \u00b7 ' + a.detail : '')));
-        r.appendChild(tx); al.appendChild(r); });
+        r.appendChild(tx); al.appendChild(r); };
+      xs.forEach(row);
     });
     return wrap;
   }
   /* ---------- admin panel ---------- */
   function canAdmin(){ return !!(SESSION && SESSION.isAdmin) || DEMO_MODE; }
-  var adm = { content:null, sec:'coach', dirty:false, members:null };
+  var adm = { content:null, sec:'journal', dirty:false, members:null };
   function rid(prefix){ return prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
   function currentContent(){ return { curriculum: clone(CURRICULUM), homework: clone(HOMEWORK), breakdowns: clone(BREAKDOWNS), announcements: clone(ANNOUNCEMENTS), settings: clone(SETTINGS) }; }
@@ -8264,6 +8283,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
             requestAnimationFrame(function(){ stage.scrollLeft = fx * stage.scrollWidth - stage.clientWidth / 2; stage.scrollTop = fy * stage.scrollHeight - stage.clientHeight / 2; }); } });
         var want = i, put = function(){ if (want !== i) return; stage.textContent = ''; stage.appendChild(im); lb.classList.remove('busy'); };
         var old = stage.querySelector('.lb-i'); if (old) old.style.opacity = '.35'; else stage.textContent = '';
+        im.addEventListener('error', function(){ if (!im.dataset.ph && window.IMG_PH){ im.dataset.ph = '1'; im.src = window.IMG_PH; put(); } });
         lb.classList.add('busy'); im.src = viewUrl(f);
         if (im.decode) im.decode().then(put, put); else { im.onload = put; im.onerror = put; } }
       else { stage.textContent = ''; var pc = el('div','lb-pdf'); pc.appendChild(el('b',null,'PDF')); pc.appendChild(el('span',null, f.name || 'Document'));
@@ -8714,7 +8734,6 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (x.sb.files && x.sb.files.length) c.appendChild(fileChips(x.sb.files));
     if (x.sb.link){ var a = el('a','lnk', x.sb.link); a.href = x.sb.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; c.appendChild(a); }
     if (x.sb.feedback && !open){ var fb = el('div','hi-fb'); fb.appendChild(el('b',null,'Your feedback')); fb.appendChild(document.createTextNode(x.sb.feedback)); c.appendChild(fb); }
-    c.appendChild(threadToggle(x.m.id, 'h:' + x.k, (x.m.tmeta || {})['h:' + x.k], { staffView:true, shots: x.sb.files || [] }));
     var fbI = inputEl('textarea', open ? '' : x.sb.feedback, 'Feedback for the member (needed to send it back)'); fbI.rows = 3;
     var acts = el('div','rv-acts'), ok = el('button','btn-s pri','Approve'), back = el('button','btn-s warn','Send back');
     ok.type = back.type = 'button';
@@ -8812,7 +8831,8 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       var all = []; rows.forEach(function(m){ (m.entries || []).forEach(function(e){ all.push({ m:m, e:e, st: entryStatus(e) }); }); });
       var cnt = { pending:0, approved:0, denied:0 }; all.forEach(function(x){ cnt[x.st]++; });
       var top = el('div','rv-bar');
-      top.appendChild(seg([['recap','Daily recap'],['day','By day'],['list','All entries'],['stats','Stats']], JRV.mode, function(v){ JRV.mode = v; admRender(); }));
+      if (JRV.mode === 'day' || JRV.mode === 'stats') JRV.mode = 'recap';
+      top.appendChild(seg([['recap','Daily recap'],['list','All entries']], JRV.mode, function(v){ JRV.mode = v; admRender(); }));
       host.appendChild(top);
       if (JRV.mode === 'day') return drawByDay();
       if (JRV.mode === 'recap'){ JRV.redraw = JRV.openMember = JRV.onRows = null; return host.appendChild(dailyRecap(rows, all)); }
@@ -8894,7 +8914,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
 
   // Daily recap refreshes itself every 30 seconds while it's open, so journals show up during the call as students post.
   // It only redraws when something changed, and waits while you're typing or walking through entries.
-  var recapPoll = null;
+  var recapPoll = null, DAYPICS = [];
   function startRecapPoll(sigOf){
     if (recapPoll || DEMO_MODE) return;
     recapPoll = setInterval(function(){
@@ -8920,7 +8940,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     var isNew = function(k){ return prevSeen && !prevSeen[k]; };
     JRV.sig = sigOf(rows); JRV.at = new Date();
     startRecapPoll(sigOf);
-    var D = JRV.rday;
+    var D = JRV.rday; DAYPICS = [];
     var bar = el('div','rv-bar dr-bar');
     var pv = el('button','btn-s','\u2039 Previous day'), nx = el('button','btn-s','Next day \u203a'), td = el('button','btn-s','Today'); pv.type = nx.type = td.type = 'button';
     var step = function(n){ var d = addDays(D, n); if (wday(d) === 0) d = addDays(d, n); return d; };   // Sunday is part of Monday
@@ -8953,15 +8973,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     head.appendChild(ht);
     var hb = el('div','dr-hb');
     if (allEs.length){ var go = el('button','btn-s pri','\u25b6 Walk through everyone'); go.type = 'button'; go.addEventListener('click', function(){ openWalk(allEs, 0); }); hb.appendChild(go); }
-    var cp = el('button','btn-s','Copy summary'); cp.type = 'button';
-    cp.addEventListener('click', function(){
-      var lines = ['**Daily recap \u00b7 ' + new Date(D + 'T12:00:00').toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'short' }) + '**',
-        did.length + '/' + (did.length + missing.length) + ' journaled \u00b7 ' + c.tp + ' TP \u00b7 ' + c.sl + ' SL \u00b7 ' + c.be + ' BE \u00b7 ' + nt + ' no-trade' + (allTr.length ? ' \u00b7 net ' + money(net) : '') + (foll !== null ? ' \u00b7 rules followed ' + foll + '%' : '')];
-      did.forEach(function(x){ lines.push('\u2022 ' + (x.m.displayName || x.m.username) + ': ' + (x.tr.length ? x.tr.map(function(e){ return (e.pair || 'trade') + ' ' + (OUT[e.outcome] || ''); }).join(', ') + (x.tr.some(function(e){ return !e.noPnl; }) ? ' (' + money(x.pnl) + ')' : '') : x.es.length ? 'no trade' : 'notes only')); });
-      var txt = lines.join('\n');
-      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function(){ toast('Summary copied. Paste it in Discord.'); }, function(){ window.prompt('Copy the summary:', txt); });
-    });
-    hb.appendChild(cp); head.appendChild(hb); box.appendChild(head);
+    head.appendChild(hb); box.appendChild(head);
     var sm = el('div','jr-stats dr-sum');
     [[did.length + '/' + (did.length + missing.length), 'Journaled'], [c.tp + ' \u00b7 ' + c.sl + ' \u00b7 ' + c.be, 'TP \u00b7 SL \u00b7 BE'], [String(nt), 'No-trade days'], [allTr.length ? money(net) : '\u2014', 'Net P&L'], [foll === null ? '\u2014' : foll + '%', 'Rules followed']]
       .forEach(function(x){ var d = el('div'); d.appendChild(el('b',null,x[0])); d.appendChild(el('span',null,x[1])); sm.appendChild(d); });
@@ -8981,7 +8993,8 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       if (x.note && (x.note.plan || x.note.recap || x.note.planShots || x.note.recapShots)){ var dn = el('div','dr-note');
         if (x.note.plan || x.note.planShots){ dn.appendChild(el('h6',null,'Plan')); if (x.note.plan) dn.appendChild(el('p',null,x.note.plan)); if ((x.note.planShots || []).length) dn.appendChild(fileChips(x.note.planShots)); }
         if (x.note.recap || x.note.recapShots){ dn.appendChild(el('h6',null,'Recap')); if (x.note.recap) dn.appendChild(el('p',null,x.note.recap)); if ((x.note.recapShots || []).length) dn.appendChild(fileChips(x.note.recapShots)); }
-        card.appendChild(dn); }
+        card.appendChild(dn);
+        if (!DEMO_MODE && x.note.recap){ var dth = threadToggle(x.m.id, 'd:' + D, (x.m.tmeta || {})['d:' + D], { staffView:true }); card.appendChild(dth); } }
       x.es.forEach(function(e){
         var r = el('button','dr-e' + (isNew(keyOf(x.m, e)) ? ' dr-new' : '')); r.type = 'button';
         var top = el('div','dr-et');
@@ -8997,19 +9010,68 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         if (e.sunday) top.appendChild(el('span','chip', shiftLabel(e)));
         else if (e.createdAt && localDay(e.createdAt) !== e.date) top.appendChild(el('span','chip','Posted ' + new Date(e.createdAt).toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' })));
         r.appendChild(top);
-        var meta = [e.model, e.session, e.account, (e.tags || []).map(function(t){ return '#' + t; }).join(' '), (e.files || []).length ? (e.files.length + (e.files.length === 1 ? ' screenshot' : ' screenshots')) : ''].filter(Boolean).join(' \u00b7 ');
-        if (meta) r.appendChild(el('span','adm-note', meta));
+        var mc = el('div','dr-mc');
+        if (e.model) mc.appendChild(el('span','dr-m', e.model));
+        if (e.session) mc.appendChild(el('span','dr-s', e.session));
+        if (e.entryType) mc.appendChild(el('span','dr-s', e.entryType));
+        if (e.contracts) mc.appendChild(el('span','dr-s', e.contracts + (+e.contracts === 1 ? ' contract' : ' contracts')));
+        if (e.account) mc.appendChild(el('span','dr-s', e.account));
+        if (mc.firstChild) r.appendChild(mc);
         if (e.overview) r.appendChild(el('p','dr-ov', e.overview.length > 260 ? e.overview.slice(0, 260) + '\u2026' : e.overview));
-        var pics = (e.files || []).filter(function(f){ return /^image\//.test(f.type || '') || /\.(png|jpe?g|webp|gif)$/i.test(f.name || f.url || ''); });
-        if (pics.length){ var ps = el('span','dr-pics'); pics.slice(0, 4).forEach(function(f){ var im = el('img'); im.src = viewUrl(f); im.alt = 'Execution screenshot'; im.loading = 'lazy'; ps.appendChild(im); });
-          if (pics.length > 4) ps.appendChild(el('span','dr-pics-n','+' + (pics.length - 4))); r.appendChild(ps); }
+        var pics = (e.files || []).filter(isImg);
+        if (pics.length){ var ps = el('span','dr-pics');
+          pics.forEach(function(f, k){ var at = DAYPICS.length; DAYPICS.push(Object.assign({}, f, { name: (x.m.displayName || x.m.username) + ' \u00b7 ' + [e.pair, e.dir ? cap(e.dir) : '', OUT[e.outcome] || ''].filter(Boolean).join(' ') + (pics.length > 1 ? ' \u00b7 ' + (k + 1) + '/' + pics.length : '') }));
+            var im = el('img'); im.src = viewUrl(f); im.alt = 'Screenshot ' + (k + 1); im.loading = 'lazy'; im.tabIndex = 0; im.setAttribute('role','button');
+            var openIt = function(ev){ ev.stopPropagation(); ev.preventDefault(); lightbox(DAYPICS, at); };
+            im.addEventListener('click', openIt); im.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' || ev.key === ' ') openIt(ev); });
+            ps.appendChild(im); });
+          r.appendChild(ps); }
         r.addEventListener('click', function(){ var i = 0; allEs.forEach(function(y, k){ if (y.e === e) i = k; }); openWalk(allEs, i); });
         card.appendChild(r);
         if (!DEMO_MODE){ var th = threadToggle(x.m.id, 'j:' + e.id, (x.m.tmeta || {})['j:' + e.id], { staffView:true, shots: e.files || [] }); th.classList.add('dr-th'); card.appendChild(th); }
       });
       list.appendChild(card);
     });
+    if (allTr.length) box.appendChild(pnlCard(D, allTr, did.filter(function(x){ return x.tr.length; }).length));
     return box;
+  }
+  // the day's P&L as a trade-copier style card (drawn on a canvas so it downloads as a PNG)
+  function pnlCard(D, trs, people){
+    var c = { tp:0, sl:0, be:0 }; trs.forEach(function(e){ if (c[e.outcome] !== undefined) c[e.outcome]++; });
+    var net = trs.reduce(function(t, e){ return t + (+e.pnl || 0); }, 0), wr = c.tp + c.sl ? Math.round(c.tp / (c.tp + c.sl) * 100) : 0;
+    var best = trs.reduce(function(m, e){ return Math.max(m, +e.pnl || 0); }, 0);
+    var wrap = el('div','pc-wrap'), cv = document.createElement('canvas'), W = 1080, H = 600; cv.width = W; cv.height = H; cv.className = 'pc-cv';
+    cv.setAttribute('role','img'); cv.setAttribute('aria-label','Day P&L ' + money(net) + ', ' + c.tp + ' wins, ' + c.sl + ' losses');
+    var x = cv.getContext('2d'), F = 'Inter, "Helvetica Neue", Arial, sans-serif', up = net >= 0, accent = up ? '#3DD68C' : '#F2555A';
+    function draw(logo){
+      var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0E141C'); g.addColorStop(1, '#070A0F');
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      var rg = x.createRadialGradient(W * .82, H * .1, 0, W * .82, H * .1, 520); rg.addColorStop(0, up ? 'rgba(61,214,140,.16)' : 'rgba(242,85,90,.16)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = rg; x.fillRect(0, 0, W, H);
+      x.strokeStyle = 'rgba(157,179,206,.18)'; x.lineWidth = 2; x.strokeRect(1, 1, W - 2, H - 2);
+      if (logo) x.drawImage(logo, 64, 56, 150, 150 * 335 / 1120); else { x.fillStyle = '#E7EBF0'; x.font = '700 30px ' + F; x.fillText('TPx', 64, 92); }
+      x.textAlign = 'right'; x.fillStyle = '#8B97A8'; x.font = '600 22px ' + F;
+      x.fillText(new Date(D + 'T12:00:00').toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short', year:'numeric' }).toUpperCase(), W - 64, 88);
+      x.textAlign = 'left'; x.fillStyle = '#8B97A8'; x.font = '600 20px ' + F; x.fillText('GROUP P&L', 64, 232);
+      x.fillStyle = accent; x.font = '800 112px ' + F; x.fillText((net > 0 ? '+' : net < 0 ? '\u2212' : '') + '$' + Math.abs(net).toLocaleString('en-US', { minimumFractionDigits: net % 1 ? 2 : 0, maximumFractionDigits: 2 }), 58, 342);
+      var cols = [['TRADES', String(trs.length)], ['WINS', String(c.tp)], ['LOSSES', String(c.sl)], ['BREAKEVEN', String(c.be)], ['WIN RATE', wr + '%']];
+      x.fillStyle = 'rgba(157,179,206,.14)'; x.fillRect(64, 396, W - 128, 2);
+      cols.forEach(function(k, i){ var cx = 64 + i * (W - 128) / cols.length;
+        x.fillStyle = '#8B97A8'; x.font = '600 17px ' + F; x.fillText(k[0], cx, 446);
+        x.fillStyle = i === 1 ? '#3DD68C' : i === 2 ? '#F2555A' : '#E7EBF0'; x.font = '700 40px ' + F; x.fillText(k[1], cx, 496); });
+      // win / loss bar
+      var bw = W - 128, tot = c.tp + c.sl + c.be || 1, a1 = bw * c.tp / tot, a2 = bw * c.be / tot;
+      x.fillStyle = '#F2555A'; x.fillRect(64, 530, bw, 8); x.fillStyle = '#5B6573'; x.fillRect(64, 530, a1 + a2, 8); x.fillStyle = '#3DD68C'; x.fillRect(64, 530, a1, 8);
+      x.fillStyle = '#5B6573'; x.font = '500 16px ' + F; x.fillText(people + (people === 1 ? ' trader' : ' traders') + (best ? '  \u00b7  best trade ' + money(best) : ''), 64, 572);
+      x.textAlign = 'right'; x.fillText('THE PROJECT', W - 64, 572); x.textAlign = 'left';
+    }
+    draw(null);
+    var im = new Image(); im.onload = function(){ draw(im); }; im.src = 'tpx.png';
+    wrap.appendChild(cv);
+    var dl = el('button','btn-s','Download card'); dl.type = 'button';
+    dl.addEventListener('click', function(){ var a = document.createElement('a'); a.download = 'the-project-pnl-' + D + '.png'; try { a.href = cv.toDataURL('image/png'); a.click(); } catch (e) { toast('Couldn\u2019t save the card.'); } });
+    var bar = el('div','pc-bar'); bar.appendChild(el('span','adm-note','Funded and evaluation trades')); bar.appendChild(dl); wrap.appendChild(bar);
+    return wrap;
   }
   function reviewEntry(x, status, note, points){
     return memberAction({ action:'journal-review', userId:x.m.id, entryId:x.e.id, status:status, note: note || '', points: status === 'approved' ? points : undefined })
@@ -9257,7 +9319,8 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     return SNIPS.loading || (SNIPS.loading = fetch('/api/admin/members?snippets=1', { credentials:'same-origin' }).then(function(r){ return r.ok ? r.json() : { snippets: [] }; })
       .then(function(j){ SNIPS.list = j.snippets || []; SNIPS.loading = null; return SNIPS.list; }).catch(function(){ SNIPS.loading = null; SNIPS.list = []; return []; }));
   }
-  function snippetBar(input){
+  function snippetBar(input){ return el('span','snip-off'); }
+  function snippetBarV1(input){
     var bar = el('div','snips');
     function draw(){
       bar.textContent = '';
@@ -9476,6 +9539,10 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
             var gp = el('button','btn-s pri','Unlock or mark done for ' + (m.displayName || m.username)); gp.type = 'button';
             gp.addEventListener('click', function(){ adm.picked = {}; adm.picked[m.id] = true; adm.sec = 'progress'; admRender(); window.scrollTo(0, 0); });
             var gpw = el('div','acc-promo'); gpw.appendChild(el('b',null,'Progress \u00b7 ' + (m.isAdmin ? 'Admin' : levelName(m.level)))); gpw.appendChild(gp); dc.appendChild(gpw);
+            if (!m.isAdmin){ var bk = el('button','btn-s warn','Block from the site'); bk.type = 'button';
+              bk.addEventListener('click', function(){ if (!confirmInline(bk, 'Sure? Block ' + (m.displayName || m.username))) return; bk.disabled = true;
+                adminPost({ action:'block', userId: m.id, on: true }).then(function(){ toast((m.displayName || m.username) + ' is blocked. Unblock them in Settings \u2192 Security & backups.'); }).catch(function(e){ bk.disabled = false; toast(admFail(e)); }); });
+              gpw.appendChild(bk); }
             if (!keys.length){ dc.appendChild(el('span','adm-note','No videos finished yet.')); return; }
             dc.appendChild(el('b','acc-sub','Videos finished'));
             var ul = el('ul'); keys.forEach(function(k){ var li = el('li'); li.appendChild(el('span',null, titles[k] || k)); var tm = el('time',null, fmtDay(prog[k])); tm.dateTime = prog[k]; li.appendChild(tm); ul.appendChild(li); });
@@ -9493,6 +9560,10 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   function admRender(){
     if (!adm.content) return;
     document.querySelectorAll('#adm-nav button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.sec === adm.sec ? 'true' : 'false'); });
+    var gb = document.querySelector('#adm-nav button[data-sec="' + adm.sec + '"]'), g = gb ? gb.dataset.g : 'coach', subs = 0;
+    document.querySelectorAll('#adm-grp button').forEach(function(b){ b.classList.toggle('on', b.dataset.g === g); b.setAttribute('aria-pressed', b.dataset.g === g ? 'true' : 'false'); });
+    document.querySelectorAll('#adm-nav button').forEach(function(b){ var on = b.dataset.g === g; b.hidden = !on; if (on) subs++; });
+    document.getElementById('adm-nav').hidden = subs < 2;
     var body = document.getElementById('adm-body'); body.textContent = '';
     if (adm.sec === 'announcements') body.appendChild(crud({ key:'announcements', noun:'announcement', addTitle:'New announcement', addLabel:'Post announcement', savedMsg:'Announcement posted.', idPrefix:'an', bodyField:'body',
       emptyLine:'Announcements show as a banner at the top of every member\'s portal.',
@@ -9536,7 +9607,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       sort: function(a,b){ return bdOrderKey(a).localeCompare(bdOrderKey(b)); },
       meta:function(b){ return (b.section || 'Advanced') + ' \u00b7 added ' + fmtDay(b.createdAt) + (b.video ? ' \u00b7 video' : ''); } }));
     else if (adm.sec === 'lectures') body.appendChild(lecturesEditor());
-    else if (adm.sec === 'coach'){ body.appendChild(planQsEditor()); body.appendChild(coachSection()); }
+    else if (adm.sec === 'coach'){ adm.sec = 'journal'; return admRender(); }
     else if (adm.sec === 'review') body.appendChild(reviewView());
     else if (adm.sec === 'progress') body.appendChild(progressView());
     else if (adm.sec === 'journal') body.appendChild(journalReview());
@@ -9546,15 +9617,25 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     else if (adm.sec === 'testimonials') body.appendChild(testimonialsAdmin());
     else body.appendChild(membersView());
   }
+  var ADM_LAST = {};
+  document.querySelectorAll('#adm-grp button').forEach(function(b){
+    b.addEventListener('click', function(){
+      var first = document.querySelector('#adm-nav button[data-g="' + b.dataset.g + '"]'), sec = ADM_LAST[b.dataset.g] || (first && first.dataset.sec);
+      if (!sec || sec === adm.sec) return;
+      if (adm.dirty && adm.sec === 'lectures'){ toast('Save or reload to leave Lectures. You have unsaved changes.'); return; }
+      adm.sec = sec; admRender();
+    });
+  });
   document.querySelectorAll('#adm-nav button').forEach(function(b){
     b.addEventListener('click', function(){
+      ADM_LAST[b.dataset.g] = b.dataset.sec;
       if (adm.dirty && adm.sec === 'lectures' && b.dataset.sec !== 'lectures'){ toast('Save or reload to leave Lectures. You have unsaved changes.'); return; }
       adm.sec = b.dataset.sec; admRender();
     });
   });
 
   /* ---------- tabs (hash routes) ---------- */
-  var VIEWS = ['lectures','homework','breakdowns','advanced','journal','watcher','stats','wins','profile','admin'];
+  var VIEWS = ['lectures','homework','breakdowns','advanced','journal','watcher','wins','profile','admin'];
   /* ---------- the Watcher (from Elevare): a live Telegram feed, e.g. the WatcherGuru channel ---------- */
   function tgCall(body){
     if (!BACKEND) return Promise.reject(new Error('offline'));
@@ -9718,7 +9799,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (v === 'admin' && !adm.content) admLoad();
     if (v === 'journal') renderJournal();
     if (v === 'watcher') renderWatcher();
-    if (v === 'stats') renderStatsTab();
+    try { paintWatermark(); } catch (e) {}
     if (v === 'wins') renderWins();
     if (v === 'homework' || v === 'admin') hidePop(); else if (typeof showPop === 'function') setTimeout(showPop, 300);
     document.querySelectorAll('[data-view]').forEach(function(m){
@@ -9814,28 +9895,18 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   var SIG = { on:false };
   function sigWho(){ var u = user(), roles = (SESSION && SESSION.roles) || [];
     return { name: String(u.displayName || u.username || 'Member').trim(), avatar: u.avatar || '', color: nameColor(u.id, canAdmin(), roles), role: roleTitle(u.id, roles) }; }
+  // After Discord: a black screen, the TPx mark fades in, then fades away into the portal (like Elevare's LVR)
   function startSignature(){
     if (SIG.on) return;
-    var o = document.getElementById('sig'), hi = document.getElementById('sig-hi'), role = document.getElementById('sig-role');
-    var img = document.getElementById('sig-img'), ini = document.getElementById('sig-ini');
-    SIG = { on:true, timers:[], iv:0 };
-    o.className = 'sig'; o.style.removeProperty('--rc'); o.hidden = false; hi.textContent = ''; role.textContent = ''; img.hidden = true; ini.textContent = '';
-    requestAnimationFrame(function(){ o.classList.add('in'); requestAnimationFrame(function(){ o.classList.add('draw'); }); });
-    var t0 = Date.now(), shown = false;
-    function ready(){ return booted && (SESSION || !BACKEND); }
+    var o = document.getElementById('tpin'); SIG = { on:true, timers:[], iv:0 };
+    o.hidden = false; o.className = 'tpin';
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ o.classList.add('in'); }); });
+    var t0 = Date.now();
     SIG.iv = setInterval(function(){
-      var t = Date.now() - t0;
-      if (!shown && t > (reduce ? 100 : 2050)){
-        if (!ready()){ o.classList.add('wait'); return; }
-        shown = true; clearInterval(SIG.iv); o.classList.remove('wait');
-        var who = sigWho(); o.style.setProperty('--rc', who.color); ini.textContent = who.name.charAt(0).toUpperCase();
-        if (who.avatar){ img.onload = function(){ img.hidden = false; }; img.onerror = function(){ img.hidden = true; }; img.src = who.avatar; }
-        hi.textContent = 'Welcome back, '; var b = document.createElement('b'); b.textContent = who.name; hi.appendChild(b);
-        role.textContent = 'VERIFIED MEMBER \u00b7 ' + who.role.toUpperCase();
-        requestAnimationFrame(function(){ o.classList.add('who'); });
-        SIG.timers.push(setTimeout(function(){ enterPortal(); sigDock(o); }, reduce ? 600 : 1700));
-        SIG.timers.push(setTimeout(function(){ closeSignature(); }, reduce ? 800 : 2600));
-      }
+      if (Date.now() - t0 < (reduce ? 150 : 1500) || !(booted && (SESSION || !BACKEND))) return;
+      clearInterval(SIG.iv); enterPortal(); o.classList.add('out');
+      var first = String(user().displayName || user().username || '').split(' ')[0];
+      SIG.timers.push(setTimeout(function(){ closeSignature(); if (first) toast('Welcome back, ' + first + '.'); }, reduce ? 50 : 700));
     }, 50);
   }
   // the lockup flies from the middle of the screen into its place in the top bar while the portal fades up under it
@@ -9876,7 +9947,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     SIG.timers.push(setTimeout(finish, D + 400));
     SIG.ghost = g; SIG.bar = bar;
   }
-  function closeSignature(){ var o = document.getElementById('sig'); if (!SIG.on) return; if (SIG.ghost && SIG.ghost.parentNode){ SIG.ghost.remove(); } if (SIG.bar) SIG.bar.style.visibility = ''; var lk = document.getElementById('sig-lock'); if (lk) lk.style.visibility = ''; clearInterval(SIG.iv); (SIG.timers || []).forEach(clearTimeout); o.hidden = true; o.className = 'sig'; SIG.on = false; }
+  function closeSignature(){ var o = document.getElementById('sig'), tp = document.getElementById('tpin'); if (tp){ tp.hidden = true; tp.className = 'tpin'; } if (!SIG.on) return; if (SIG.ghost && SIG.ghost.parentNode){ SIG.ghost.remove(); } if (SIG.bar) SIG.bar.style.visibility = ''; var lk = document.getElementById('sig-lock'); if (lk) lk.style.visibility = ''; clearInterval(SIG.iv); (SIG.timers || []).forEach(clearTimeout); o.hidden = true; o.className = 'sig'; SIG.on = false; }
 
   var booted = false, pendingEnter = false;
   function enterPortal(){
@@ -9906,7 +9977,6 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (DEMO_MODE){ try { applyContent(JSON.parse(localStorage.getItem('theproject.demoContent') || 'null')); } catch(e) {} }
     renderUser(); renderContentViews(); wireDemo();
     document.getElementById('admin-tab').hidden = !canAdmin();
-    var statsTab = document.querySelector('.tab[data-tab="stats"]'); if (statsTab) statsTab.hidden = !canAdmin();
     var btn = document.getElementById('discord-btn');
     // sign-in problems show inside the card (a floating message covered the card on phones)
     function signinErr(m){ var e = document.getElementById('signin-err'); if (!e) { toast(m); return; } e.textContent = m; e.hidden = false; }
@@ -9922,7 +9992,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         not_member:'That Discord account isn\'t in The Project server.',
         no_access:'Your Discord account doesn\'t have member access yet.',
         discord:'Discord didn\'t respond. Try again in a moment.',
-        browser:'Sign in from Google Chrome.',
+        browser:'Sign in from Google Chrome.', idle:ENDED.idle, elsewhere:ENDED.elsewhere, expired:ENDED.expired, blocked:ENDED.blocked,
         server:'Something went wrong on our side. Try again in a moment.',
         setup:'Sign-in isn\'t set up yet. Add the missing setting in Vercel, then redeploy.'
       };
@@ -9943,12 +10013,20 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     try { history.replaceState(null,'',location.pathname + location.hash); } catch(e) {}
     if (CHROME) startSignature();
   }
+  var ENDED = { idle:'You were signed out after 30 minutes without activity.', elsewhere:'You signed in somewhere else, so this window was signed out.',
+    expired:'Your session ended. Sign in again.', blocked:'This account can\u2019t use the site.', browser:'Sign in from Google Chrome.' };
+  (function(){ var f0 = window.fetch; if (!f0) return;
+    window.fetch = function(u, o){ return f0.apply(this, arguments).then(function(r){
+      try { if ((r.status === 401 || r.status === 403) && /^\/api\//.test(String(u)) && !/\/api\/session\b/.test(String(u)) && SESSION){
+        r.clone().json().then(function(j){ var k = (j || {}).error; if (ENDED[k]) location.replace('/?error=' + k); }, function(){}); } } catch (e) {}
+      return r; }); };
+  })();
   if (window.PROJECT_SESSION && window.PROJECT_SESSION.user){ SESSION = window.PROJECT_SESSION; BACKEND = true; boot(); }
   else if (location.protocol === 'file:'){ boot(); }
   else {
     fetch('/api/session', { credentials:'same-origin', headers:{ 'Accept':'application/json' } })
       .then(function(r){
-        if (r.status === 401){ BACKEND = true; return null; }
+        if (r.status === 401 || r.status === 403){ BACKEND = true; r.json().then(function(j){ var m = ENDED[(j || {}).error]; if (m){ var e = document.getElementById('signin-err'); if (e){ e.textContent = m; e.hidden = false; } } }, function(){}); return null; }
         if (!r.ok) return null;
         var ct = r.headers.get('content-type') || '';
         return ct.indexOf('application/json') !== -1 ? r.json().then(function(j){ BACKEND = true; return j; }) : null;
@@ -9956,6 +10034,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       .then(function(j){
         if (!(j && j.user)) return;
         SESSION = j; loadPreview();
+        if (j.needsMfa) setTimeout(function(){ toast('Admin tools are off: turn on two-factor authentication in Discord (User Settings \u2192 My Account), then sign in again.'); }, 1500);
         if (j.timeout){ showTimeout(j.timeout); return; }
         // developer tools already open (e.g. opened, then the page refreshed): don't load any lesson data until they're closed
         var touchDev = /Android|iPhone|iPad|iPod|Mobile|CriOS/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -9986,6 +10065,18 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     door.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
     door.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
   });
+})();
+</script>
+
+<script>
+/* no broken-image icons: a screenshot that can't load becomes a quiet placeholder tile */
+(function(){
+  var PH = window.IMG_PH = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200"><rect width="320" height="200" fill="#0E141C"/><g fill="none" stroke="#5B6573" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><rect x="128" y="72" width="64" height="50" rx="6"/><path d="M134 116l17-18 13 12 9-8 13 14"/><circle cx="176" cy="87" r="5"/></g><text x="160" y="152" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" fill="#5B6573">Screenshot</text></svg>');
+  document.addEventListener('error', function(ev){
+    var t = ev.target; if (!t || t.tagName !== 'IMG' || t.dataset.ph) return;
+    if (t.closest && t.closest('.d2-frame,.bar,.av,.ww,.wins2,.tg-av,.wt-av')) return;   // avatars and logos have their own fallbacks
+    t.dataset.ph = '1'; t.classList.add('img-ph'); t.src = PH;
+  }, true);
 })();
 </script>
 </body>

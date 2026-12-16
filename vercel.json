@@ -3,10 +3,6 @@
     {
       "path": "/api/admin/members?cron=news",
       "schedule": "0 8 * * *"
-    },
-    {
-      "path": "/api/admin/members?cron=nudge",
-      "schedule": "30 21 * * 1-5"
     }
   ],
   "headers": [
