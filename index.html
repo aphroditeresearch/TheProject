@@ -1918,6 +1918,53 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   .j2-grid,.j2-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.j2-th{flex-basis:110px}.j2-tr{grid-template-columns:1.4fr .6fr .7fr .7fr 1fr;font-size:12.5px}}
 /* ---------------- v2 menu: Elevare's set ---------------- */
 .tab[data-tab="homework"]:not(:has(.badge:not([hidden]))){display:none}
+
+/* ---------------- group daily recap, Elevare style ---------------- */
+.j2-page.j2-wide{max-width:none}
+.j2-wide .dr{margin-top:6px}
+.dr .rv-bar.dr-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 22px}
+.dr .dr-bar .btn-s,.dr .dr-bar input{min-height:36px}
+.dr .dr-live{margin-left:auto;font-size:12px;color:#7FD6A8}
+.dr .jd-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.dr .jd-h h3{margin:0 0 4px;font:700 clamp(24px,2.4vw,32px)/1.15 var(--sans);letter-spacing:-.015em}
+.dr .dr-hb{display:flex;gap:8px}
+.dr .dr-sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;margin:18px 0;background:var(--line);border:1px solid var(--line)}
+.dr .dr-sum>div{background:#080C11;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.dr .dr-sum b{font:700 24px/1.1 var(--sans)}.dr .dr-sum span{font:600 10px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.dr .dr-attn{margin:0 0 22px;padding:16px 18px;border:1px solid var(--line-2);border-left:2px solid #E5C77A;background:#0A0D10;display:flex;flex-direction:column;gap:10px}
+.dr .dr-attn>.adm-note{font:600 10.5px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#E5C77A}
+.dr .dr-ag{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}
+.dr .dr-ag>b{flex:0 0 160px;font-size:13px}
+.dr .dr-an{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.dr .dr-an .chip{border-radius:0;border:1px solid var(--line-2);background:none;color:#C3CAD3;font:500 12px var(--sans);letter-spacing:0;text-transform:none;padding:3px 9px;cursor:pointer}
+.dr .dr-an .chip:hover{border-color:var(--blue-hi);color:#fff}
+.dr .dr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px;align-items:start}
+.dr .dr-p{border:1px solid var(--line-2);background:#070A0E;padding:0}
+.dr .dr-ph{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dr .dr-ph b{font-size:15px}.dr .dr-ph .adm-note{display:block;margin-top:2px;font-size:12px;letter-spacing:0;text-transform:none}
+.dr .dr-oj{margin-left:auto;font-size:12px;color:var(--blue-hi);background:none;border:0;cursor:pointer}
+.dr .dr-note{padding:12px 16px;border-bottom:1px solid var(--line)}
+.dr .dr-note h6{margin:6px 0 2px;font:600 10px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.dr .dr-note p{margin:0;font-size:13.5px;line-height:1.6;color:#BAC2CC;white-space:pre-wrap}
+.dr .dr-e{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:12px 16px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font:inherit}
+.dr .dr-e:first-of-type{border-top:0}.dr .dr-e:hover{background:rgba(157,179,206,.04)}
+.dr .dr-et{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.dr .dr-tm{font-size:12px;color:var(--muted);min-width:40px}
+.dr .dr-et b{font-size:14.5px}
+.dr .je-out{padding:1px 7px;border:1px solid var(--line-2);font:600 10.5px var(--sans);letter-spacing:.1em}
+.dr .je-out.o-tp{color:#5FD39A;border-color:rgba(95,211,154,.35)}.dr .je-out.o-sl{color:#F08A8A;border-color:rgba(240,138,138,.35)}
+.dr .dr-pl{font-weight:700;font-size:15px}.dr .dr-pl.win{color:#5FD39A}.dr .dr-pl.loss{color:#F08A8A}
+.dr .dr-et .chip{border-radius:0;font:500 11px var(--sans);letter-spacing:0;text-transform:none;padding:2px 7px}
+.dr .dr-e .adm-note{font-size:11.5px;letter-spacing:.06em}
+.dr .dr-ov{margin:0;font-size:13.5px;line-height:1.6;color:#B4BCC6}
+.dr-pics{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.dr-pics img{width:112px;height:70px;object-fit:cover;border:1px solid var(--line-2);display:block}
+.dr-pics-n{align-self:center;font-size:12px;color:var(--muted)}
+.dr .dr-miss{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.dr .dr-miss h4{margin:0 0 10px;font:600 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.dr .dr-ml{display:flex;flex-wrap:wrap;gap:8px}.dr .dr-who{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border:1px solid var(--line);font-size:12.5px;color:#AEB7C2}
+.dr .dr-who .av{width:22px;height:22px;font-size:10px}
+@media (max-width:900px){.dr .dr-sum{grid-template-columns:repeat(2,minmax(0,1fr))}.dr .dr-list{grid-template-columns:minmax(0,1fr)}.dr .dr-ag>b{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -4319,7 +4366,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   /* ---------- v2 journal: one page per trading day (Notion style), a short trade form, a daily recap,
      and for admins, any member's journal with a recap over a day, week, month or all time.
      Reads and writes the same records as before (entries, day notes, rules): nothing is converted. ---------- */
-  var J2 = { who:'me', day:null, form:false, recap:false, none:false, range:'week', members:null, busy:false, q:'' };
+  var J2 = { view:'day', all:null, who:'me', day:null, form:false, recap:false, none:false, range:'week', members:null, busy:false, q:'' };
   var J2_ACCTS = ['Funded','Evaluation','Personal / live','Paper','Demo'];
   function j2Pref(k, v){ try { if (v === undefined) return localStorage.getItem('theproject.j2.' + k) || ''; localStorage.setItem('theproject.j2.' + k, v); } catch (e) { return ''; } }
   function j2Data(){
@@ -4376,17 +4423,24 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       var pick = el('select','j2-who'); pick.setAttribute('aria-label','Whose journal');
       var o0 = el('option',null,'My journal'); o0.value = 'me'; pick.appendChild(o0);
       if (!J2.members){ var ol = el('option',null,'Loading members…'); ol.disabled = true; pick.appendChild(ol);
-        loadMembers(function(list){ J2.members = list.filter(function(m){ return (m.entries || []).length || m.journal || (m.dayNotes && Object.keys(m.dayNotes).length); })
+        loadMembers(function(list){ J2.all = list; J2.members = list.filter(function(m){ return (m.entries || []).length || m.journal || (m.dayNotes && Object.keys(m.dayNotes).length); })
           .sort(function(a, b){ return String(a.displayName || a.username).localeCompare(String(b.displayName || b.username)); }); j2Draw(host); }, function(){ J2.members = []; }); }
       else J2.members.forEach(function(m){ var o = el('option',null, (m.displayName || m.username) + ' · ' + (m.entries || []).length + ' trades'); o.value = m.id; pick.appendChild(o); });
       pick.value = J2.who;
-      pick.addEventListener('change', function(){ J2.who = pick.value; J2.day = null; J2.form = J2.recap = J2.none = false; j2Draw(host); });
+      pick.addEventListener('change', function(){ J2.who = pick.value; J2.day = null; J2.view = 'day'; J2.form = J2.recap = J2.none = false; j2Draw(host); });
       side.appendChild(pick);
-      if (!D.me) side.appendChild(j2Btn('Member recap', 'pri j2-mr', function(){ J2.recap = 'member'; J2.form = false; j2Draw(host); }));
+      if (!D.me) side.appendChild(j2Btn('Member recap', 'pri j2-mr', function(){ J2.recap = 'member'; J2.view = 'day'; J2.form = false; j2Draw(host); }));
     }
     var q = el('input','j2-q'); q.type = 'search'; q.placeholder = 'Search trades and notes'; q.value = J2.q; q.setAttribute('aria-label','Search the journal');
     q.addEventListener('input', function(){ J2.q = q.value; drawList(); });
     side.appendChild(q);
+    if (canAdmin() && BACKEND){
+      side.appendChild(el('div','j2-cat','Group'));
+      var gr = el('a','j2-day' + (J2.view === 'group' ? ' on' : '')); gr.href = '#journal';
+      gr.appendChild(el('span','j2-h','#')); gr.appendChild(el('span','j2-dn','daily-recap')); gr.appendChild(el('small',null,'everyone'));
+      gr.addEventListener('click', function(ev){ ev.preventDefault(); J2.view = 'group'; J2.form = J2.recap = J2.none = false; j2Draw(host); });
+      side.appendChild(gr);
+    }
     side.appendChild(el('div','j2-cat','Trading days'));
     var list = el('nav','j2-days'); list.setAttribute('aria-label','Trading days'); side.appendChild(list);
     function drawList(){
@@ -4396,11 +4450,11 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
           d.entries.some(function(e){ return [e.pair, e.overview, e.account].join(' ').toLowerCase().indexOf(needle) !== -1; }) ||
           (d.note && [d.note.plan, d.note.recap].join(' ').toLowerCase().indexOf(needle) !== -1); })
       .forEach(function(d){
-        var a = el('a','j2-day' + (d.date === J2.day ? ' on' : '')); a.href = '#journal';
+        var a = el('a','j2-day' + (d.date === J2.day && J2.view !== 'group' ? ' on' : '')); a.href = '#journal';
         a.appendChild(el('span','j2-h','#'));
         a.appendChild(el('span','j2-dn', d.date === todayYmd() ? 'today' : j2Short(d.date).toLowerCase().replace(/,/g,'').replace(/ /g,'-')));
         if (d.sum.trades) j2Pnl(d.sum.net, a); else if (d.sum.none) a.appendChild(el('small',null,'no trades'));
-        a.addEventListener('click', function(ev){ ev.preventDefault(); J2.day = d.date; J2.form = J2.recap = J2.none = false; j2Draw(host); });
+        a.addEventListener('click', function(ev){ ev.preventDefault(); J2.day = d.date; J2.view = 'day'; J2.form = J2.recap = J2.none = false; j2Draw(host); });
         list.appendChild(a);
       });
       if (!list.firstChild) list.appendChild(el('p','j2-empty','Nothing matches.'));
@@ -4413,11 +4467,23 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     wrap.appendChild(side);
     // ---- right: the page ----
     var main = el('article','j2-page');
-    if (J2.recap === 'member' && !D.me) j2MemberRecap(main, D, host);
+    if (J2.view === 'group' && canAdmin() && BACKEND){ main.classList.add('j2-wide'); j2Group(main, host); }
+    else if (J2.recap === 'member' && !D.me) j2MemberRecap(main, D, host);
     else if (D.me && !D.journal) j2Setup(main, host);
     else j2Page(main, D, days.filter(function(x){ return x.date === J2.day; })[0] || { date:J2.day, entries:[], sum:j2Sum([]), note:null }, host);
     wrap.appendChild(main);
     host.appendChild(wrap);
+  }
+  // the group's day for the recap call: the same recap as Admin \u2192 Journal, in the journal
+  function j2Group(main, host){
+    main.appendChild(el('div','j2-eyebrow','# daily-recap \u00b7 everyone'));
+    if (!J2.members){ main.appendChild(el('p','j2-txt j2-dim','Loading everyone\u2019s journals\u2026')); return; }
+    JRV.redraw = function(){ j2Draw(host); };
+    JRV.onRows = function(rows){ J2.all = rows; };
+    JRV.openMember = function(id, day){ J2.view = 'day'; J2.who = id; J2.day = day; J2.recap = false; j2Draw(host); window.scrollTo(0, 0); };
+    var rows = J2.all || J2.members, all = [];
+    rows.forEach(function(m){ (m.entries || []).forEach(function(e){ all.push({ m:m, e:e, st: entryStatus(e) }); }); });
+    main.appendChild(dailyRecap(rows, all));
   }
   function j2Setup(main, host){
     main.appendChild(el('div','j2-eyebrow','# start-here'));
@@ -8529,7 +8595,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       top.appendChild(seg([['recap','Daily recap'],['day','By day'],['list','All entries'],['stats','Stats']], JRV.mode, function(v){ JRV.mode = v; admRender(); }));
       host.appendChild(top);
       if (JRV.mode === 'day') return drawByDay();
-      if (JRV.mode === 'recap') return host.appendChild(dailyRecap(rows, all));
+      if (JRV.mode === 'recap'){ JRV.redraw = JRV.openMember = JRV.onRows = null; return host.appendChild(dailyRecap(rows, all)); }
       if (JRV.mode === 'stats'){
         JRV.per = JRV.per || '30';
         var sb = el('div','rv-bar');
@@ -8612,14 +8678,14 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   function startRecapPoll(sigOf){
     if (recapPoll || DEMO_MODE) return;
     recapPoll = setInterval(function(){
-      var open = adm.sec === 'journal' && JRV.mode === 'recap' && document.querySelector('.dr') && document.querySelector('.tab[data-tab=admin]') && document.querySelector('.dr').offsetParent !== null;
+      var drn = document.querySelector('.dr'), open = drn && drn.offsetParent !== null;
       if (!open){ clearInterval(recapPoll); recapPoll = null; return; }
       if (document.hidden || document.querySelector('.jw') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return;
       fetch('/api/admin/members', { credentials:'same-origin', cache:'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
-        if (!j || !(adm.sec === 'journal' && JRV.mode === 'recap')) return;
+        if (!j) return;
         var rows = j.members || [], lv = document.querySelector('.dr-live');
         if (sigOf(rows) === JRV.sig){ JRV.at = new Date(); if (lv) lv.textContent = '\u25cf Live \u00b7 checked ' + JRV.at.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); return; }
-        var y = window.scrollY; JRV.fresh = rows; JRV.live = true; admRender(); window.scrollTo(0, y);
+        var y = window.scrollY; JRV.fresh = rows; JRV.live = true; if (JRV.onRows) JRV.onRows(rows); (JRV.redraw || admRender)(); window.scrollTo(0, y);
       }).catch(function(){});
     }, 30000);
   }
@@ -8638,10 +8704,10 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     var bar = el('div','rv-bar dr-bar');
     var pv = el('button','btn-s','\u2039 Previous day'), nx = el('button','btn-s','Next day \u203a'), td = el('button','btn-s','Today'); pv.type = nx.type = td.type = 'button';
     var step = function(n){ var d = addDays(D, n); if (wday(d) === 0) d = addDays(d, n); return d; };   // Sunday is part of Monday
-    pv.addEventListener('click', function(){ JRV.rday = step(-1); admRender(); });
-    nx.addEventListener('click', function(){ JRV.rday = step(1); admRender(); }); nx.disabled = D >= today;
-    td.addEventListener('click', function(){ JRV.rday = null; admRender(); });
-    var pick = inputEl('date', D); pick.max = today; pick.setAttribute('aria-label','Pick a day'); pick.addEventListener('change', function(){ if (pick.value){ JRV.rday = tradeDay(pick.value); admRender(); } });
+    pv.addEventListener('click', function(){ JRV.rday = step(-1); (JRV.redraw || admRender)(); });
+    nx.addEventListener('click', function(){ JRV.rday = step(1); (JRV.redraw || admRender)(); }); nx.disabled = D >= today;
+    td.addEventListener('click', function(){ JRV.rday = null; (JRV.redraw || admRender)(); });
+    var pick = inputEl('date', D); pick.max = today; pick.setAttribute('aria-label','Pick a day'); pick.addEventListener('change', function(){ if (pick.value){ JRV.rday = tradeDay(pick.value); (JRV.redraw || admRender)(); } });
     bar.appendChild(pv); bar.appendChild(pick); bar.appendChild(nx); bar.appendChild(td); box.appendChild(bar);
     bar.appendChild(el('span','dr-live', '\u25cf Live \u00b7 checked ' + JRV.at.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' })));
     // who's in it: everyone with a journal (students, not admins)
@@ -8703,6 +8769,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       var nm = el('div'); nm.appendChild(el('b',null, x.m.displayName || x.m.username));
       var sub = x.tr.length ? x.tr.length + (x.tr.length === 1 ? ' trade' : ' trades') + (x.tr.some(function(e){ return !e.noPnl; }) ? ' \u00b7 ' + money(x.pnl) : '') : x.es.length ? 'No-trade day' : 'Day notes only';
       nm.appendChild(el('span','adm-note', sub)); hd.appendChild(nm);
+      if (JRV.openMember){ var oj = el('button','lnk dr-oj','Open journal \u2192'); oj.type = 'button'; oj.addEventListener('click', function(){ JRV.openMember(x.m.id, D); }); hd.appendChild(oj); }
       if (x.note && x.note.mood){ var mo = MOODS.filter(function(z){ return z[0] === x.note.mood; })[0]; if (mo) hd.appendChild(el('span','chip dr-mood', mo[1])); }
       card.appendChild(hd);
       if (x.note && (x.note.plan || x.note.recap || x.note.planShots || x.note.recapShots)){ var dn = el('div','dr-note');
@@ -8727,6 +8794,9 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         var meta = [e.model, e.session, e.account, (e.tags || []).map(function(t){ return '#' + t; }).join(' '), (e.files || []).length ? (e.files.length + (e.files.length === 1 ? ' screenshot' : ' screenshots')) : ''].filter(Boolean).join(' \u00b7 ');
         if (meta) r.appendChild(el('span','adm-note', meta));
         if (e.overview) r.appendChild(el('p','dr-ov', e.overview.length > 260 ? e.overview.slice(0, 260) + '\u2026' : e.overview));
+        var pics = (e.files || []).filter(function(f){ return /^image\//.test(f.type || '') || /\.(png|jpe?g|webp|gif)$/i.test(f.name || f.url || ''); });
+        if (pics.length){ var ps = el('span','dr-pics'); pics.slice(0, 4).forEach(function(f){ var im = el('img'); im.src = viewUrl(f); im.alt = 'Execution screenshot'; im.loading = 'lazy'; ps.appendChild(im); });
+          if (pics.length > 4) ps.appendChild(el('span','dr-pics-n','+' + (pics.length - 4))); r.appendChild(ps); }
         r.addEventListener('click', function(){ var i = 0; allEs.forEach(function(y, k){ if (y.e === e) i = k; }); openWalk(allEs, i); });
         card.appendChild(r);
       });
