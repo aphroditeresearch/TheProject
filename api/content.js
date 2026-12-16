@@ -16,14 +16,14 @@ module.exports = async (req, res) => {
   // certified payouts members chose to share. Only name, picture and what they wrote / the amount. Cached 5 minutes.
   if (/[?&]testimonials=front\b/.test(req.url || '')) {
     let out = null;
-    try { const c = await kv(['GET', 'front-cache']); if (c) out = JSON.parse(c); } catch (e) {}
+    try { const c = await kv(['GET', 'front-cache-v2']); if (c) out = JSON.parse(c); } catch (e) {}
     if (!out) {
       out = { testimonials: [], payouts: [] };
       const pic = (a) => (/^https:\/\/cdn\.discordapp\.com\//.test(a || '') ? a : null);
       try {
         out.testimonials = Object.values(await loadTestimonials()).filter((t) => t.status === 'approved' && t.front !== false)
-          .sort((a, b) => String(b.reviewedAt || '').localeCompare(String(a.reviewedAt || ''))).slice(0, 24)
-          .map((t) => ({ name: String(t.name || 'Member').slice(0, 40), avatar: pic(t.avatar), rating: Math.max(1, Math.min(5, +t.rating || 5)), text: String(t.text || '').slice(0, 320), result: String(t.result || '').slice(0, 80) }));
+          .sort((a, b) => String(b.reviewedAt || '').localeCompare(String(a.reviewedAt || ''))).slice(0, 60)
+          .map((t) => ({ name: String(t.name || 'Member').slice(0, 40), avatar: pic(t.avatar), rating: Math.max(1, Math.min(5, +t.rating || 5)), text: String(t.text || '').slice(0, 2000), result: String(t.result || '').slice(0, 80) }));
       } catch (e) {}
       try {
         const pays = [];
@@ -34,9 +34,9 @@ module.exports = async (req, res) => {
             pays.push({ name: String(m.displayName || m.username || 'Member').slice(0, 40), avatar: pic(m.avatar), amount, firm: String(c.note || '').slice(0, 40), paidAt: String(c.paidAt || c.uploadedAt || '').slice(0, 10) });
           });
         }));
-        out.payouts = pays.sort((a, b) => String(b.paidAt).localeCompare(String(a.paidAt))).slice(0, 24);
+        out.payouts = pays.sort((a, b) => String(b.paidAt).localeCompare(String(a.paidAt))).slice(0, 60);
       } catch (e) {}
-      try { await kv(['SET', 'front-cache', JSON.stringify(out), 'EX', 300]); } catch (e) {}
+      try { await kv(['SET', 'front-cache-v2', JSON.stringify(out), 'EX', 300]); } catch (e) {}
     }
     res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
     return json(res, 200, out);

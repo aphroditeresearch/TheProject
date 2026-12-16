@@ -2022,6 +2022,57 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
 .tga-steps{margin:6px 0;padding-left:20px;font-size:13.5px;line-height:1.7;color:#BAC2CC}
 .tga-code code{padding:3px 8px;border:1px solid var(--line-2);background:var(--bg)}
 @media (max-width:700px){.wt-head{flex-direction:column;align-items:flex-start}.wt-cn{font-size:24px}.tg-av.lg{width:58px;height:58px}}
+
+/* ---------------- front page: Student wins wall (as on Akon V2) ---------------- */
+#gate-view[hidden] ~ .wins2{display:none!important}
+.tst-go{flex:none;display:flex;align-items:center;gap:8px;padding:0 22px;height:100%;font:600 10px var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--ink);text-decoration:none;transition:color .2s}
+.tst-go svg{width:14px;height:14px;animation:wwBob 2.4s ease-in-out infinite}.tst-go:hover{color:var(--blue-hi)}
+@keyframes wwBob{50%{transform:translateY(3px)}}
+.wins2{position:relative;padding:120px 4vw 110px;background:radial-gradient(70% 40% at 50% 0%,rgba(97,125,157,.10),transparent 70%),#05070A;border-top:1px solid rgba(231,234,238,.05);color:var(--ink);font-family:var(--sans)}
+.wins2-in{max-width:1420px;margin:0 auto}
+.wins2-top{text-align:center;margin-bottom:40px}
+.wins2-k{display:inline-flex;align-items:center;gap:12px;margin:0;font:600 10px var(--sans);letter-spacing:.36em;text-transform:uppercase;color:var(--muted)}
+.wins2-k b{width:6px;height:6px;background:var(--blue);transform:rotate(45deg)}
+.wins2-h{margin:18px 0 0;font:800 clamp(52px,8.4vw,118px)/.92 var(--sans);letter-spacing:-.035em;text-transform:uppercase;color:var(--silver)}
+.wins2-h span{color:transparent;-webkit-text-stroke:1.5px var(--blue-hi)}
+.wins2-sub{display:flex;justify-content:center;flex-wrap:wrap;margin:28px 0 0}
+.ww-s{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 34px;border-left:1px solid rgba(231,234,238,.08)}
+.ww-s:first-child{border-left:0}
+.ww-s b{font:800 38px/1 var(--sans);letter-spacing:-.02em;color:var(--silver)}
+.ww-s span{font:600 10px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.wins2-f{display:flex;justify-content:center;gap:8px;margin:0 0 30px;flex-wrap:wrap}
+.ww-fb{padding:9px 18px;border:1px solid rgba(231,234,238,.12);background:none;color:#B9C2CC;font:600 10px var(--sans);letter-spacing:.22em;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.ww-fb:hover{color:var(--ink);border-color:rgba(231,234,238,.3)}.ww-fb.on{background:var(--silver);color:#06080B;border-color:var(--silver)}
+.wins2-wall{display:flex;gap:16px;align-items:flex-start}
+.ww-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
+.ww-c{position:relative;display:flex;flex-direction:column;gap:14px;padding:22px 20px 18px;cursor:zoom-in;background:linear-gradient(170deg,#0C1117,#07090C);border:1px solid rgba(231,234,238,.07);
+  opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1),border-color .25s,box-shadow .25s}
+.ww-c.in{opacity:1;transform:none}
+.ww-c:hover,.ww-c:focus-visible{border-color:rgba(157,179,206,.5);box-shadow:0 20px 50px -22px rgba(97,125,157,.55);outline:0}
+.ww-c.pay{background:radial-gradient(120% 70% at 0% 0%,rgba(97,125,157,.16),transparent 60%),linear-gradient(170deg,#0C1117,#07090C)}
+.ww-tag{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;padding:4px 9px;font:600 9px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--ink);border:1px solid rgba(231,234,238,.16);white-space:pre}
+.ww-tag.k-pay::before{content:"";width:6px;height:6px;border-radius:50%;background:#5FD39A}
+.ww-tag.k-rev{color:#E5C77A}
+.ww-amt{font:800 44px/1 var(--sans);letter-spacing:-.02em;color:var(--silver);text-shadow:0 0 30px rgba(157,179,206,.35)}
+.ww-amt.big{font-size:64px}
+.ww-note{margin:0;font-size:13.5px;line-height:1.55;color:#AEB7C2}
+.ww-q{margin:0;font-size:15px;line-height:1.65;color:#D3DAE2;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}
+.ww-q.full{display:block;-webkit-line-clamp:unset;font-size:17px;line-height:1.7}
+.ww-res{align-self:flex-start;padding:3px 9px;border:1px solid rgba(95,211,154,.3);color:#7FD6A8;font-size:12px}
+.ww-who{display:flex;align-items:center;gap:11px;padding-top:12px;border-top:1px solid rgba(231,234,238,.06)}
+.ww-av{width:32px;height:32px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#1E2835;color:var(--ink);font-weight:700;font-size:13px}
+.ww-av img{width:100%;height:100%;object-fit:cover}
+.ww-who b{display:block;font-size:13.5px}.ww-who small{display:block;margin-top:1px;font-size:11.5px;color:var(--muted)}
+.wins2-cta{display:flex;width:max-content;max-width:100%;margin:56px auto 0;padding:0 34px}
+.ww-lb{position:fixed;inset:0;z-index:900;overflow-y:auto;padding:12vh 90px;background:rgba(4,5,7,.95);display:flex;justify-content:center;align-items:flex-start}
+.ww-lb-c{width:min(760px,100%);display:flex;flex-direction:column;gap:18px;padding:34px;border:1px solid rgba(231,234,238,.1);background:#080B0F;color:var(--ink);font-family:var(--sans)}
+.ww-lb-top{display:flex;align-items:center}.ww-lb-n{margin-left:auto;font:600 10px var(--sans);letter-spacing:.18em;color:var(--muted)}
+.ww-lb-x{position:fixed;top:18px;right:22px;width:44px;height:44px;border:1px solid rgba(231,234,238,.2);background:rgba(5,7,10,.8);color:var(--ink);font-size:22px;cursor:pointer}
+.ww-lb-nav{position:fixed;top:50%;width:48px;height:64px;margin-top:-32px;border:1px solid rgba(231,234,238,.16);background:rgba(5,7,10,.7);color:var(--ink);font-size:30px;cursor:pointer}
+.ww-lb-nav:hover{border-color:var(--blue-hi)}.ww-lb-nav.prev{left:18px}.ww-lb-nav.next{right:18px}
+@media (max-width:720px){.wins2{padding:90px 12px 80px}.wins2-sub{flex-wrap:nowrap}.ww-s{padding:0 10px}.ww-s b{font-size:24px}.ww-s span{font-size:8.5px;letter-spacing:.14em;text-align:center}.wins2-cta{width:100%;padding:0 14px;font-size:11px;letter-spacing:.12em}
+  .ww-lb{padding:70px 12px}.ww-lb-nav{top:auto;bottom:14px;margin:0}.tst-go{padding:0 12px;font-size:0;gap:0}}
+@media (prefers-reduced-motion:reduce){.ww-c{opacity:1;transform:none;transition:none}.tst-go svg{animation:none}}
 </style>
 </head>
 <body>
@@ -2056,8 +2107,22 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     <section class="tst in-scene d2-tick" id="tst" aria-labelledby="tst-h" hidden>
       <div class="tst-head"><span class="tst-kick">From the Discord</span><h2 id="tst-h">Real members. Real payouts.</h2></div>
       <div class="tst-vp"><div class="tst-track"></div></div>
+      <a class="tst-go" id="tst-go" href="#wins2">See all<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
     </section>
   </main>
+  <!-- the wall of reviews and certified payouts, below the first screen (as on Akon V2) -->
+  <section class="wins2" id="wins2" hidden aria-labelledby="wins2-h">
+    <div class="wins2-in">
+      <header class="wins2-top">
+        <p class="wins2-k"><b></b>Proof, not promises</p>
+        <h2 class="wins2-h" id="wins2-h">Student <span>wins</span></h2>
+        <div class="wins2-sub" id="wins2-sub"></div>
+      </header>
+      <div class="wins2-f" id="wins2-f" role="group" aria-label="Show"></div>
+      <div class="wins2-wall" id="wins2-wall"></div>
+      <button class="d2-btn wins2-cta" id="wins2-cta" type="button">Members: continue with Discord</button>
+    </div>
+  </section>
 
 
 
@@ -7732,10 +7797,90 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       track.appendChild(row); var rowB = row.cloneNode(true); rowB.setAttribute('aria-hidden','true'); track.appendChild(rowB);
       sec.classList.add('moving'); track.style.setProperty('--tst-dur', Math.max(36, row.children.length * 8) + 's');
       var h2 = document.getElementById('tst-h'); if (h2) h2.textContent = P.length ? 'Real members. Real payouts.' : 'What members say';
-      var h = sec.querySelector('.tst-kick'); if (h) h.textContent = T.length && P.length ? 'From the Discord \u00b7 reviews and certified payouts' : P.length ? 'From the Discord \u00b7 certified payouts' : 'From the Discord';
+      var h = sec.querySelector('.tst-kick'); if (h) h.textContent = 'Student wins';
       sec.hidden = false; if (cue) cue.hidden = false;
+      winsWall(T, P);
     }).catch(function(){});
+    var go = document.getElementById('tst-go');
+    if (go) go.addEventListener('click', function(ev){ ev.preventDefault(); var w = document.getElementById('wins2'); if (w && !w.hidden) w.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block:'start' }); });
+    var cta = document.getElementById('wins2-cta');
+    if (cta) cta.addEventListener('click', function(){ window.scrollTo({ top:0, behavior: reduce ? 'auto' : 'smooth' }); setTimeout(function(){ var b = document.getElementById('discord-btn'); if (b) b.click(); }, reduce ? 0 : 450); });
   })();
+  // Student wins wall: every approved review and shared certified payout, newest across the top
+  var WW = { f:'all', T:[], P:[], lay:null };
+  function wwDate(d){ return d ? new Date(d + 'T12:00:00').toLocaleDateString([], { month:'short', day:'numeric', year:'numeric' }) : ''; }
+  function wwWho(o, sub){ var by = el('div','ww-who'), av = el('span','ww-av');
+    if (o.avatar){ var im = el('img'); im.src = o.avatar; im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; av.appendChild(im); } else av.textContent = String(o.name || '?').charAt(0).toUpperCase();
+    by.appendChild(av); var nm = el('span'); nm.appendChild(el('b', null, o.name || 'Member')); if (sub) nm.appendChild(el('small', null, sub)); by.appendChild(nm); return by; }
+  function wwClean(t){ return String(t || '').replace(/^[\s\u2b50\u2605*]+/, '').trim(); }
+  function winsWall(T, P){
+    var sec = document.getElementById('wins2'); if (!sec) return;
+    WW.T = T || []; WW.P = P || []; if (!WW.T.length && !WW.P.length) return;
+    var sub = document.getElementById('wins2-sub'); sub.textContent = '';
+    function stat(n, l){ var x = el('span','ww-s'); x.appendChild(el('b', null, n)); x.appendChild(el('span', null, l)); sub.appendChild(x); }
+    var sum = WW.P.reduce(function(a, p){ return a + (+p.amount || 0); }, 0);
+    if (sum > 0) stat('$' + Math.round(sum).toLocaleString('en-US'), 'paid out');
+    if (WW.P.length) stat(String(WW.P.length), WW.P.length === 1 ? 'certified payout' : 'certified payouts');
+    if (WW.T.length) stat(String(WW.T.length), WW.T.length === 1 ? 'review' : 'reviews');
+    var fb = document.getElementById('wins2-f'); fb.textContent = '';
+    if (WW.T.length && WW.P.length) [['all','All'],['pay','Payouts'],['rev','Reviews']].forEach(function(g){
+      var b = el('button','ww-fb' + (WW.f === g[0] ? ' on' : ''), g[1]); b.type = 'button'; b.setAttribute('aria-pressed', WW.f === g[0]);
+      b.addEventListener('click', function(){ WW.f = g[0]; winsWall(WW.T, WW.P); }); fb.appendChild(b); });
+    // payouts and reviews take turns, as on the strip
+    var items = [], i = 0;
+    while (i < Math.max(WW.T.length, WW.P.length)){ if (WW.P[i] && WW.f !== 'rev') items.push({ k:'pay', o:WW.P[i] }); if (WW.T[i] && WW.f !== 'pay') items.push({ k:'rev', o:WW.T[i] }); i++; }
+    var cards = items.map(function(x, n){
+      var c = el('div','ww-c ' + (x.k === 'pay' ? 'pay' : 'rev')); c.tabIndex = 0; c.setAttribute('role','button');
+      if (x.k === 'pay'){
+        c.setAttribute('aria-label', 'Certified payout of $' + Math.round(x.o.amount).toLocaleString('en-US') + ' by ' + x.o.name);
+        c.appendChild(el('span','ww-tag k-pay', 'Certified payout'));
+        c.appendChild(el('b','ww-amt', '+$' + Math.round(x.o.amount).toLocaleString('en-US')));
+        if (x.o.firm) c.appendChild(el('p','ww-note', x.o.firm));
+        c.appendChild(wwWho(x.o, wwDate(x.o.paidAt)));
+      } else {
+        var txt = wwClean(x.o.text);
+        c.setAttribute('aria-label', 'Review by ' + x.o.name);
+        c.appendChild(el('span','ww-tag k-rev', '\u2605\u2605\u2605\u2605\u2605'.slice(0, x.o.rating || 5) + '  Review'));
+        var q = el('blockquote','ww-q'); q.textContent = '\u201c' + txt + '\u201d'; c.appendChild(q);
+        if (x.o.result) c.appendChild(el('span','ww-res', x.o.result));
+        c.appendChild(wwWho(x.o, 'Member \u00b7 The Project Discord'));
+      }
+      function open(){ wwOpen(items, n); }
+      c.addEventListener('click', open);
+      c.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); open(); } });
+      return c;
+    });
+    var wall = document.getElementById('wins2-wall');
+    function lay(){ var W = wall.clientWidth || window.innerWidth, n = W >= 1150 ? 4 : W >= 820 ? 3 : W >= 520 ? 2 : 1;
+      if (wall.getAttribute('data-n') === String(n)) return; wall.setAttribute('data-n', n); wall.textContent = '';
+      var cols = []; for (var k = 0; k < n; k++){ cols.push(el('div','ww-col')); wall.appendChild(cols[k]); }
+      cards.forEach(function(c, k){ cols[k % n].appendChild(c); }); }
+    sec.hidden = false; wall.removeAttribute('data-n'); lay();
+    if (!WW.lay) window.addEventListener('resize', function(){ if (WW.lay) WW.lay(); }); WW.lay = lay;
+    if (window.IntersectionObserver && !reduce){
+      var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (!e.isIntersecting) return; var k = cards.indexOf(e.target) % 4;
+        setTimeout(function(){ e.target.classList.add('in'); }, k * 80); io.unobserve(e.target); }); }, { rootMargin:'0px 0px -6% 0px' });
+      cards.forEach(function(c){ io.observe(c); });
+    } else cards.forEach(function(c){ c.classList.add('in'); });
+  }
+  // full view: one at a time, arrows and keys to move through them
+  function wwOpen(list, at){
+    var lb = el('div','ww-lb'); lb.setAttribute('role','dialog'); lb.setAttribute('aria-modal','true'); lb.setAttribute('aria-label','Student win');
+    var box = el('div','ww-lb-c'), x = el('button','ww-lb-x','\u00d7'), pv = el('button','ww-lb-nav prev','\u2039'), nx = el('button','ww-lb-nav next','\u203a');
+    x.type = pv.type = nx.type = 'button'; x.setAttribute('aria-label','Close'); pv.setAttribute('aria-label','Previous'); nx.setAttribute('aria-label','Next');
+    function draw(){ box.textContent = ''; var it = list[at], o = it.o;
+      var top = el('div','ww-lb-top'); top.appendChild(el('span','ww-tag ' + (it.k === 'pay' ? 'k-pay' : 'k-rev'), it.k === 'pay' ? 'Certified payout' : '\u2605\u2605\u2605\u2605\u2605'.slice(0, o.rating || 5) + '  Review'));
+      top.appendChild(el('span','ww-lb-n', (at + 1) + ' / ' + list.length)); box.appendChild(top);
+      if (it.k === 'pay'){ box.appendChild(el('b','ww-amt big', '+$' + Math.round(o.amount).toLocaleString('en-US'))); if (o.firm) box.appendChild(el('p','ww-note', o.firm)); box.appendChild(wwWho(o, wwDate(o.paidAt))); }
+      else { var q = el('blockquote','ww-q full'); q.textContent = '\u201c' + wwClean(o.text) + '\u201d'; box.appendChild(q); if (o.result) box.appendChild(el('span','ww-res', o.result)); box.appendChild(wwWho(o, 'Member \u00b7 The Project Discord')); } }
+    function go(d){ at = (at + d + list.length) % list.length; draw(); }
+    function close(){ lb.remove(); document.removeEventListener('keydown', key, true); }
+    function key(e){ if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); }
+    pv.addEventListener('click', function(e){ e.stopPropagation(); go(-1); }); nx.addEventListener('click', function(e){ e.stopPropagation(); go(1); });
+    x.addEventListener('click', close); lb.addEventListener('click', function(e){ if (e.target === lb) close(); });
+    document.addEventListener('keydown', key, true);
+    lb.appendChild(box); lb.appendChild(x); lb.appendChild(pv); lb.appendChild(nx); document.body.appendChild(lb); draw(); x.focus();
+  }
   /* ---------- Wins: student testimonials + certified payouts ---------- */
   var WINS = { tab:'payouts', data:null, at:0, draft:{ rating:0, text:'', result:'' } };
   var starStr = function(n){ return '\u2605\u2605\u2605\u2605\u2605'.slice(0, n) + '\u2606\u2606\u2606\u2606\u2606'.slice(0, 5 - n); };

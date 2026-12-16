@@ -322,7 +322,7 @@ module.exports = async (req, res) => {
         discord = await discordPost(process.env.DISCORD_TESTIMONIAL_WEBHOOK, testimonialPayload(t, (await loadFeedSettings()).testimonials));
         if (discord.ok) { t.posted = true; t.postedAt = new Date().toISOString(); }
       }
-      await saveTestimonial(t); try { await kv(['DEL', 'front-cache']); } catch (e) {}   // the front page picks it up right away
+      await saveTestimonial(t); try { await kv(['DEL', 'front-cache-v2']); } catch (e) {}   // the front page picks it up right away
       return json(res, 200, { saved: true, testimonial: t, discord });
     }
     if (body.action === 'feed-settings') {   // who the Discord feeds tag
@@ -337,7 +337,7 @@ module.exports = async (req, res) => {
       if (!t) return json(res, 404, { error: 'not_found' });
       if (t.status !== 'approved' && body.front) return json(res, 400, { error: 'not_approved' });
       t.front = !!body.front; t.frontAt = new Date().toISOString(); t.frontBy = who;
-      await saveTestimonial(t); try { await kv(['DEL', 'front-cache']); } catch (e) {}
+      await saveTestimonial(t); try { await kv(['DEL', 'front-cache-v2']); } catch (e) {}
       return json(res, 200, { saved: true, testimonial: t });
     }
     if (body.action === 'testimonial-remove') { await deleteTestimonial(String(body.id || '')); return json(res, 200, { saved: true }); }
@@ -416,7 +416,7 @@ module.exports = async (req, res) => {
       }
       await saveCert(userId, c);
       try { await kv(['DEL', 'wins-cache']); } catch (e) {}
-      try { await kv(['DEL', 'front-cache']); } catch (e) {}
+      try { await kv(['DEL', 'front-cache-v2']); } catch (e) {}
       return json(res, 200, { saved: true, cert: c, discord });
     }
     if (body.action === 'journal-review' || body.action === 'journal-void') {
