@@ -382,6 +382,9 @@ function hostOk(req) {
 function embeddedBrowser(req) {
   const h = req.headers || {}, ch = String(h['sec-ch-ua'] || ''), ua = String(h['user-agent'] || '');
   if (/HeadlessChrome|Electron\/|QtWebEngine|CefSharp/.test(ua)) return true;
+  // Akon's stricter rule (refuse any Chromium that doesn't name itself Google Chrome or Brave) is on with STRICT_BROWSER=1.
+  // Off by default: Chrome-based browsers like Arc, Dia or Comet name themselves "Chromium" and would be locked out mid sign-in.
+  if (process.env.STRICT_BROWSER !== '1') return false;
   return !!ch && /Chrome\/\d/.test(ua) && !/"Google Chrome"|"Brave"/.test(ch);
 }
 const PUBLIC_ROUTES = /^\/api\/(login|callback)\b/;   // signing in and out
