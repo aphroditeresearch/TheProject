@@ -347,7 +347,10 @@ function redirect(res, location, cookies) {
   res.end();
 }
 
+// the live deployment: open pages compare it on every answer and move onto a new one by themselves
+const PAGE_V = String(process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 40);
 function json(res, status, body, cookies) {
+  if (PAGE_V) res.setHeader('X-Page-V', PAGE_V);
   if (cookies && cookies.length) res.setHeader('Set-Cookie', cookies);
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');

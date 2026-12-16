@@ -58,6 +58,34 @@ module.exports = async (req, res) => {
     } catch (e) { return json(res, 502, { error: 'fetch_failed' }); }
   }
 
+  // GET /api/content?news=ff → the News tab: this week and next week from Forex Factory's public feed (same as Elevare).
+  // One copy for the whole site, refreshed at most every 30 minutes; if the feed is down the last good copy is served.
+  if (/[?&]news=ff\b/.test(req.url || '')) {
+    if (!s) return json(res, 401, { error: 'signed_out' });
+    const KEYN = 'news:ff';
+    let have = null; try { have = JSON.parse((await kv(['GET', KEYN])) || 'null'); } catch (e) { have = null; }
+    if (!have || Date.now() - (have.t || 0) > 30 * 60 * 1000) {
+      const mine = await kv(['SET', 'news:ff:lock', '1', 'NX', 'EX', '20']).catch(() => null);
+      if (mine === 'OK' || !have) {
+        const grab = async (name) => {
+          const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
+          try {
+            const r = await fetch((process.env.NEWS_API || 'https://nfs.faireconomy.media') + '/' + name, { signal: ctl.signal, headers: { 'User-Agent': 'The Project calendar (members site)', Accept: 'application/json' } });
+            if (!r.ok) return null; const list = await r.json(); if (!Array.isArray(list)) return null;
+            const IMP = ['High', 'Medium', 'Low', 'Holiday'], cs = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
+            return list.slice(0, 600).map((x) => { const at = Date.parse(String((x || {}).date || '')); if (!isFinite(at)) return null; const c = cs(x.country, 4).toUpperCase();
+              return { at, title: cs(x.title, 120), cur: /^[A-Z]{3,4}$/.test(c) ? c : '', impact: IMP.indexOf(x.impact) >= 0 ? x.impact : 'Low', forecast: cs(x.forecast, 24), previous: cs(x.previous, 24) }; })
+              .filter(Boolean).sort((a, b) => a.at - b.at);
+          } catch (e) { return null; } finally { clearTimeout(tm); }
+        };
+        const week = await grab('ff_calendar_thisweek.json');
+        if (week) { const next = await grab('ff_calendar_nextweek.json'); have = { t: Date.now(), items: week, next: next || [] }; await kv(['SET', KEYN, JSON.stringify(have)]).catch(() => {}); }
+      }
+    }
+    if (!have) return json(res, 503, { error: 'feed' });
+    return json(res, 200, { t: have.t, items: have.items, next: have.next || [], source: 'Forex Factory' });
+  }
+
   // GET /api/content?news=week|history → the economic calendar (see _news.js)
   const nq = (/[?&]news=(week|history)\b/.exec(req.url || '') || [])[1];
   if (nq) {

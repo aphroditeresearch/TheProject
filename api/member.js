@@ -150,14 +150,15 @@ function buildEntry(e, uid, old) {
   const rawDate = str(e.date, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate) || isNaN(Date.parse(rawDate)) || Date.parse(rawDate) > Date.now() + 36 * 3600 * 1000) return { error: 'bad_date' };
   const date = tradeDay(rawDate);   // the day picked; only a Sunday date counts as Monday
-  if (typeof e.followed !== 'boolean') return { error: 'missing', fields: ['followed'] };
+  // v2: rules kept is no longer asked; older entries keep what they had
   const files = (Array.isArray(e.files) ? e.files : []).slice(0, MAX_FILES).map((f) => cleanFile(f, uid, 'journal'));
   if (files.some((f) => !f)) return { error: 'bad_file' };
   const tags = [...new Set((Array.isArray(e.tags) ? e.tags : []).map((t) => str(t, 24).replace(/[^\w\s+&/.#-]/g, '').trim()).filter(Boolean))].slice(0, 8);
-  const entry = { id: old ? old.id : 'j' + crypto.randomBytes(6).toString('hex'), kind, date, followed: e.followed, overview: str(e.overview, 4000), session: str(e.session, 40),
+  const entry = { id: old ? old.id : 'j' + crypto.randomBytes(6).toString('hex'), kind, date, followed: typeof e.followed === 'boolean' ? e.followed : (old && typeof old.followed === 'boolean' ? old.followed : null), overview: str(e.overview, 4000), session: str(e.session, 40),
     createdAt: new Date().toISOString(), void: false, status: 'pending', files,
     news: ['yes', 'no'].includes(e.news) ? e.news : '', newsWhat: e.news === 'yes' ? str(e.newsWhat, 60) : '' };
   if (tags.length) entry.tags = tags;
+  const htf = str(e.htf, 3000); if (htf) entry.htf = htf;   // v2: analysis / higher-timeframe narrative
   if (typeof e.goalKept === 'boolean') entry.goalKept = e.goalKept;   // did they keep this week's focus goal
   if (date !== rawDate) entry.sunday = rawDate;   // the Sunday it was logged on
   if (kind === 'none') return { entry };
@@ -340,7 +341,7 @@ module.exports = async (req, res) => {
   /* ---------- journal ---------- */
   if (action === 'journal-create' || action === 'journal-rules') {
     const rules = (Array.isArray(body.rules) ? body.rules : []).map((r) => str(r, 300)).filter((r) => r.length >= 3).slice(0, 25);
-    if (!rules.length) return json(res, 400, { error: 'need_rules' });
+    if (!rules.length && action === 'journal-rules') return json(res, 400, { error: 'need_rules' });   // v2: a journal can start with no rules
     const prev = await loadJournal(uid);
     if (action === 'journal-create' && prev) return json(res, 409, { error: 'already_created' });
     if (action === 'journal-rules' && !prev) return json(res, 404, { error: 'no_journal' });

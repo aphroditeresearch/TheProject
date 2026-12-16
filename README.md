@@ -6,6 +6,15 @@ Members-only site for The Project mentorship.
 
 The front door: TP fades in, the x lands on it, then the tagline and the Discord button. Student wins (certified payouts and reviews) scroll along the bottom and fill a wall below. After Discord sign-in the TPx mark fades in on black and fades away into the portal (like Elevare's LVR).
 
+### v2: this round
+- **News tab**: Forex Factory's calendar for this week and next, in New York and London time, filter by impact and currency; the next high-impact release counts down in the top bar. One copy for the whole site, refreshed every 30 minutes (`/api/content?news=ff`).
+- **Watcher pings**: a new post pops up in the corner with a soft chime (Sound on/off on the Watcher tab) and the Watcher tab shows how many are unread.
+- **Notifications clear themselves**: opening the bell marks everything in it as seen, and opening an admin section clears its notifications.
+- **One P&L card** for everyone (personal and group): TPx logo, the trader's name in their role colour, net P&L, curve, trades, win rate, W/L, best trade. 1080 × 1350.
+- **No rules tracking**: the "kept your rules" question, chips, stats and rules list are gone. A trade asks for entry model (required), session, an HTF narrative and execution notes.
+- **Automatic updates**: every API answer carries the deployment id (`X-Page-V`); open pages reload onto a new deployment by themselves, or show "Update now" if someone is mid-form or mid-video.
+- **Advanced** sits under Breakdowns (Weekly · Advanced).
+
 ### v2: Discord
 Discord is only used to sign in, for roles, and for two feeds: **`DISCORD_PAYOUT_WEBHOOK`** (certified payouts) and **`DISCORD_TESTIMONIAL_WEBHOOK`** (approved reviews). These are no longer used and can be deleted from Vercel: `DISCORD_RECAP_WEBHOOK`, `DISCORD_STAFF_WEBHOOK`, `JOIN_WEBHOOK`, `JOIN_CALLOUT`, `JOIN_MESSAGE`, `NUDGE_SKIP_ROLES`, `NUDGE_SKIP_USERS`, `DISCORD_BOT_TOKEN`. The 4:30 pm recap cron is gone.
 
