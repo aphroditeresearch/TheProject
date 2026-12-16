@@ -28,7 +28,7 @@ Discord is only used to sign in, for roles, and for two feeds: **`DISCORD_PAYOUT
 - **One session per account.** A new sign-in ends the old one (it gets "You signed in somewhere else").
 - **Tied to the browser** it started in: a copied cookie used from another browser is refused and logged.
 - **Idle sign-out** after `SESSION_IDLE_MINUTES` (default 30).
-- **Admin tools need Discord two-factor** on the admin's account (`REQUIRE_ADMIN_MFA=0` turns this off). Without it they're a member and see a notice.
+- **Admin accounts always sign in.** Requiring Discord two-factor for admin tools (as on Akon v2 / Elevare) is opt-in: set `REQUIRE_ADMIN_MFA=1`. Without it on their Discord account, an admin then signs in as a member and sees a notice.
 - **Block a member** from Admin → Members (Block from the site); unblock in Settings → Security & backups, which also lists sign-ins (time, place, IP).
 - **Every API call**: no-store, noindex, JSON-only POSTs, same-site origin, embedded/headless browsers refused, 600 requests per 10 minutes per member, the visitor's IP read from Vercel's own header.
 - **Host lock**: preview deployments are refused unless `ALLOW_PREVIEW=1` or they're the `v2` branch (`PREVIEW_BRANCH`); set `SITE_HOSTS=05project.com,www.05project.com` to refuse any other host.

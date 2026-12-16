@@ -12,7 +12,8 @@ module.exports = async (req, res) => {
   if (!s) return json(res, 401, { error: 'signed_out' });
 
   // sessions from before a role change: Grounded-only accounts can't use the site
-  const early = await signInBlock(s.user.id, s.roles || [], isAdmin(s));
+  const staff = require('./_lib').isStaff(s);   // admin accounts always get in (admin tools may still need two-factor)
+  const early = await signInBlock(s.user.id, s.roles || [], staff);
   if (early) return json(res, 401, { error: early }, [await destroySession(req, 'no_access')]);
 
   const cookies = [];
@@ -24,10 +25,10 @@ module.exports = async (req, res) => {
     }
     if (member.status === 200) {
       const required = env('MEMBER_ROLE_ID', true);
-      if (!isAdmin(s) && required && !(member.data.roles || []).includes(required)) {
+      if (!staff && required && !(member.data.roles || []).includes(required)) {
         return json(res, 401, { error: 'no_access' }, [await destroySession(req, 'no_access')]);
       }
-      const blockedWhy = await signInBlock(s.user.id, member.data.roles || [], isAdmin(s));
+      const blockedWhy = await signInBlock(s.user.id, member.data.roles || [], staff);
       if (blockedWhy) return json(res, 401, { error: blockedWhy }, [await destroySession(req, blockedWhy)]);
       const me = await discord('/users/@me', s.at);
       if (me.status === 200){ s.user = profileFrom(me.data, member.data, guildId); if (typeof me.data.mfa_enabled === 'boolean') s.mfa = me.data.mfa_enabled; }
@@ -42,9 +43,9 @@ module.exports = async (req, res) => {
   let progress = {};
   try { progress = await loadProgress(s.user.id); } catch (e) { progress = {}; }
 
-  const timeout = isAdmin(s) ? null : await timeoutOf(s.user.id);   // automatic 5-minute timeout, if they're in one
+  const timeout = staff ? null : await timeoutOf(s.user.id);   // automatic 5-minute timeout, if they're in one
   const adminNoMfa = !isAdmin(s) && require('./_lib').adminIds().includes(s.user.id);   // an admin account without Discord two-factor
-  const L2 = require('./_lib'), agreed = isAdmin(s) || !!(await L2.agreement(s.user.id));
+  const L2 = require('./_lib'), agreed = staff || !!(await L2.agreement(s.user.id));
   json(res, 200, { user: s.user, roles: s.roles, progress, isAdmin: isAdmin(s), needsMfa: adminNoMfa, ip: clientIp(req), timeout, agreed, rules: agreed ? undefined : { v: L2.RULES_V, text: L2.RULES_TEXT } }, cookies);
 };
 

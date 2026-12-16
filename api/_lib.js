@@ -314,7 +314,10 @@ function clientIp(req) {
 function adminIds() {
   return (env('ADMIN_DISCORD_IDS', true) || '1313595031466021026,484654761757507584,1195730656043487295').split(',').map((x) => x.trim()).filter(Boolean);
 }
-function isAdmin(session) { return !!(session && session.user && adminIds().includes(session.user.id) && (session.mfa === true || process.env.REQUIRE_ADMIN_MFA === '0' || process.env.NODE_ENV === 'development')); }
+// an admin account (by Discord ID): always lets them sign in, skips the rules gate and timeouts
+function isStaff(session) { return !!(session && session.user && adminIds().includes(session.user.id)); }
+// admin tools: an admin account, and, when REQUIRE_ADMIN_MFA=1 (as on Akon v2 / Elevare), Discord two-factor turned on
+function isAdmin(session) { return isStaff(session) && (process.env.REQUIRE_ADMIN_MFA !== '1' || session.mfa === true || process.env.NODE_ENV === 'development'); }
 
 // Remember who has signed in, for the admin Members view.
 async function recordMember(profile, roles) {
@@ -429,10 +432,10 @@ function guard(handler, kind) {
         if (!(await rateLimit('req:' + s.user.id, 600, 600))) { await staffAlert('rate-limit', { id: s.user.id, name: s.user.displayName, ip: clientIp(req) }, 'Over 600 requests in 10 minutes.'); return json(res, 429, { error: 'slow' }); }
         // not agreed to the rules yet: only the session check, the agreement itself and signing out answer
         const ROUTE = String(req.url || '');
-        if (!isAdmin(s) && !/^\/api\/(session|login|callback)\b/.test(ROUTE) && !(/^\/api\/member\b/.test(ROUTE) && req.body && req.body.action === 'agree') && !(await agreement(s.user.id))) return json(res, 403, { error: 'agree' });
+        if (!isStaff(s) && !/^\/api\/(session|login|callback)\b/.test(ROUTE) && !(/^\/api\/member\b/.test(ROUTE) && req.body && req.body.action === 'agree') && !(await agreement(s.user.id))) return json(res, 403, { error: 'agree' });
         if (!s.seen || Date.now() - s.seen > 60000) { s.seen = Date.now(); try { await kv(['SET', 'sess:' + s.sid, JSON.stringify(s), 'EX', String(SESSION_TTL)]); } catch (e) {} }
         // timed out: nothing works for a few minutes (signing in, signing out and the session check still answer, so the page can say so)
-        if (kind !== 'page' && !/^\/api\/(session|logout|login|callback)\b/.test(req.url || '') && !isAdmin(s)) { const t = await timeoutOf(s.user.id); if (t) return json(res, 423, Object.assign({ error: 'timeout' }, t)); }
+        if (kind !== 'page' && !/^\/api\/(session|logout|login|callback)\b/.test(req.url || '') && !isStaff(s)) { const t = await timeoutOf(s.user.id); if (t) return json(res, 423, Object.assign({ error: 'timeout' }, t)); }
       } else if (!s && cookieSid(req) && !PUBLIC_ROUTES.test(req.url || '')) {
         res.setHeader('Set-Cookie', clearCookie(SESSION_COOKIE));   // a session that has ended (signed out, replaced or expired)
       }
@@ -451,5 +454,5 @@ module.exports = {
   DISCORD_API, SESSION_COOKIE, STATE_COOKIE, ROLE_REFRESH_MS, SESSION_DAYS,
   env, parseCookies, cookie, clearCookie, sign, verify, readSession, writeSession, kvPipeline, KEY_PREFIX, rateLimit, staffAlert, loadAlerts, staffHook,
   redirectUri, discord, profileFrom, kvConfigured, kv, loadProgress, saveProgress, redirect, json,
-  adminIds, isAdmin, recordMember, listMembers, CHAPTER_ROLES, loadContent, saveContent, clientIp, loadFlags,
+  adminIds, isAdmin, isStaff, recordMember, listMembers, CHAPTER_ROLES, loadContent, saveContent, clientIp, loadFlags,
 };
