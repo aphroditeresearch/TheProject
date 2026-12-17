@@ -1674,6 +1674,10 @@ html.pfs-open,html.pfs-open body{overflow:hidden}
 }
 </style>
 <style id="tp-v2">
+.j2-keep{position:relative;display:inline-block}
+.j2-kx{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(5,7,10,.85);color:#fff;font:15px/22px var(--sans);text-align:center;cursor:pointer;padding:0}
+.j2-kx:hover{background:#E5484D}
+
 .j2-rl{margin:18px 0 0;padding:0 0 0 22px;color:var(--silver);font-size:15px;line-height:1.6}
 .j2-rl li{padding:8px 0 8px 6px;border-bottom:1px solid var(--line)}
 .j2-rl li::marker{color:var(--blue-hi);font-weight:600}
@@ -4902,13 +4906,13 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     // actions
     var bar = el('div','j2-bar');
     if (mine){
-      bar.appendChild(j2Btn(J2.form ? 'Close' : '+ Log trade', J2.form ? '' : 'pri', function(){ J2.form = !J2.form; J2.recap = false; J2.none = false; j2Draw(host); }));
+      bar.appendChild(j2Btn(J2.form ? 'Close' : '+ Log trade', J2.form ? '' : 'pri', function(){ J2.form = !J2.form; J2.edit = null; J2.recap = false; J2.none = false; j2Draw(host); }));
       if (!d.entries.some(function(e){ return e.kind === 'none'; }) && !s.trades) bar.appendChild(j2Btn('No trades today', '', function(){ J2.none = !J2.none; J2.form = false; j2Draw(host); }));
     }
     bar.appendChild(j2Btn(J2.recap === 'day' ? 'Close recap' : 'Daily recap', mine && !J2.form ? '' : 'pri', function(){ J2.recap = J2.recap === 'day' ? false : 'day'; J2.form = false; j2Draw(host); }));
     main.appendChild(bar);
-    if (mine && J2.form) j2Form(main, d.date, host);
-    if (mine && J2.none) j2None(main, d.date, host);
+    if (mine && J2.form) j2Form(main, d.date, host, J2.edit && J2.edit.kind !== 'none' ? J2.edit : null);
+    if (mine && J2.none) j2None(main, d.date, host, J2.edit && J2.edit.kind === 'none' ? J2.edit : null);
     if (J2.recap === 'day') j2DayRecap(main, D, d, host);
     // the plan
     var note = d.note || {};
@@ -4950,6 +4954,8 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (e.time) chips.appendChild(el('span','j2-chip', e.time));
     if (e.src === 'csv') chips.appendChild(el('span','j2-chip ok','✓ Verified'));
     var st = entryStatus(e); chips.appendChild(el('span','j2-chip st-' + st, st === 'pending' ? 'In review' : st === 'approved' ? 'Approved' : 'Denied' + (e.reviewNote ? ': ' + e.reviewNote : '')));
+    if (mine){ chips.appendChild(j2Btn('Edit','j2-del', function(){ J2.edit = e; J2.recap = false; if (e.kind === 'none'){ J2.none = true; J2.form = false; } else { J2.form = true; J2.none = false; } j2Draw(host);
+      var f = document.querySelector('.j2-form'); if (f) f.scrollIntoView({ behavior:'smooth', block:'start' }); })); }
     if (mine && st !== 'approved' && Date.now() - Date.parse(e.createdAt || 0) < 7 * 864e5){
       var del = j2Btn('Delete','j2-del', function(){ if (!confirm('Delete this ' + (e.kind === 'none' ? 'entry' : 'trade') + '?')) return;
         memberPost({ action:'journal-delete', id:e.id }).then(function(){ return loadMe(); }).then(function(){ j2Draw(host); toast('Deleted.'); }).catch(function(x){ toast(String(x.message || x)); }); });
@@ -4965,27 +4971,31 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     opts.forEach(function(o){ var b = j2Btn(o[1], o[0] === val ? 'on' : '', function(){ on(o[0]); Array.prototype.forEach.call(g.children, function(x){ x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); });
       b.setAttribute('aria-pressed', o[0] === val); g.appendChild(b); }); return g; }
   function j2Field(label, ctrl){ var f = el('label','j2-f'); f.appendChild(el('span',null,label)); f.appendChild(ctrl); return f; }
-  function j2Form(main, date, host){
-    var F = { pair: j2Pref('pair') || '', dir:'', outcome:'', pnl:'', account: j2Pref('acct') || 'Funded', model:'', session:'', note:'', files:[] };
-    var box = el('div','j2-form'); box.appendChild(el('div','j2-k','New trade · ' + j2Short(date)));
+  function j2Form(main, date, host, E){
+    var F = E ? { pair: E.pair || '', dir: E.dir || '', outcome: E.outcome || '', pnl: E.noPnl || E.pnl === undefined || E.pnl === null ? '' : String(E.pnl), account: E.account || 'Funded', model: E.model || '', session: E.session || '', htf: E.htf || '', note: E.overview || '', files:[], keep:(E.files || []).slice() }
+              : { pair: j2Pref('pair') || '', dir:'', outcome:'', pnl:'', account: j2Pref('acct') || 'Funded', model:'', session:'', note:'', files:[], keep:[] };
+    var box = el('div','j2-form'); box.appendChild(el('div','j2-k', (E ? 'Edit trade · ' : 'New trade · ') + j2Short(date)));
     var g = el('div','j2-grid');
     var pair = inputEl('text', F.pair, 'NQ, ES, MNQ…'); pair.maxLength = 40; pair.addEventListener('input', function(){ F.pair = pair.value.trim().toUpperCase(); });
     g.appendChild(j2Field('Instrument', pair));
-    g.appendChild(j2Field('Direction', j2Seg('Direction', [['long','Long'],['short','Short']], '', function(v){ F.dir = v; })));
-    g.appendChild(j2Field('Result', j2Seg('Result', [['tp','Win'],['sl','Loss'],['be','Breakeven']], '', function(v){ F.outcome = v; })));
-    var pnl = inputEl('number', '', 'e.g. 450 or -200'); pnl.step = '0.01'; pnl.addEventListener('input', function(){ F.pnl = pnl.value; });
+    g.appendChild(j2Field('Direction', j2Seg('Direction', [['long','Long'],['short','Short']], F.dir, function(v){ F.dir = v; })));
+    g.appendChild(j2Field('Result', j2Seg('Result', [['tp','Win'],['sl','Loss'],['be','Breakeven']], F.outcome, function(v){ F.outcome = v; })));
+    var pnl = inputEl('number', F.pnl, 'e.g. 450 or -200'); pnl.step = '0.01'; pnl.addEventListener('input', function(){ F.pnl = pnl.value; });
     g.appendChild(j2Field('P&L ($)', pnl));
-    var acct = el('select'); J2_ACCTS.forEach(function(a){ var o = el('option',null,a); o.value = a; acct.appendChild(o); }); acct.value = F.account; acct.addEventListener('change', function(){ F.account = acct.value; });
+    var acct = el('select'); J2_ACCTS.concat(J2_ACCTS.indexOf(F.account) < 0 ? [F.account] : []).forEach(function(a){ var o = el('option',null,a); o.value = a; acct.appendChild(o); }); acct.value = F.account; acct.addEventListener('change', function(){ F.account = acct.value; });
     g.appendChild(j2Field('Account', acct));
-    g.appendChild(j2Field('Entry model', j2Seg('Entry model', [['BOS','BOS'],['MITIGATION','Mitigation'],['Chained OBs','Chained OBs'],['DIV + OB','DIV + OB']], '', function(v){ F.model = v; })));
-    g.appendChild(j2Field('Session', j2Seg('Session', [['Asia','Asia'],['London','London'],['New York AM','NY AM'],['New York PM','NY PM']], '', function(v){ F.session = v; })));
+    g.appendChild(j2Field('Entry model', j2Seg('Entry model', [['BOS','BOS'],['MITIGATION','Mitigation'],['Chained OBs','Chained OBs'],['DIV + OB','DIV + OB']], F.model, function(v){ F.model = v; })));
+    g.appendChild(j2Field('Session', j2Seg('Session', [['Asia','Asia'],['London','London'],['New York AM','NY AM'],['New York PM','NY PM']], F.session, function(v){ F.session = v; })));
     box.appendChild(g);
     // screenshots: choose, drop or paste
     var drop = el('div','j2-drop'); drop.tabIndex = 0;
     var fi = el('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.multiple = true; fi.hidden = true;
     var lab = el('span',null,'Drop, paste or choose chart screenshots'); var pickB = j2Btn('Choose files','', function(){ fi.click(); });
     var strip = el('div','j2-strip'); drop.appendChild(lab); drop.appendChild(pickB); drop.appendChild(fi); drop.appendChild(strip);
-    function add(files){ Array.prototype.forEach.call(files || [], function(f){ if (!/^image\//.test(f.type) || F.files.length >= MAX_FILES) return; F.files.push(f);
+    F.keep.forEach(function(f){ if (!/^image\//.test(f.type || 'image/')) return; var w = el('span','j2-keep'), im = el('img'); im.alt = f.name || 'Screenshot'; im.src = viewUrl(f); w.appendChild(im);
+      var x = el('button','j2-kx','\u00d7'); x.type = 'button'; x.setAttribute('aria-label','Remove screenshot'); x.addEventListener('click', function(ev){ ev.stopPropagation(); F.keep = F.keep.filter(function(k){ return k !== f; }); w.remove(); });
+      w.appendChild(x); strip.appendChild(w); });
+    function add(files){ Array.prototype.forEach.call(files || [], function(f){ if (!/^image\//.test(f.type) || F.files.length + F.keep.length >= MAX_FILES) return; F.files.push(f);
       var im = el('img'); im.alt = f.name; im.src = URL.createObjectURL(f); strip.appendChild(im); }); }
     fi.addEventListener('change', function(){ add(fi.files); fi.value = ''; });
     drop.addEventListener('dragover', function(ev){ ev.preventDefault(); drop.classList.add('over'); });
@@ -4993,34 +5003,44 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     drop.addEventListener('drop', function(ev){ ev.preventDefault(); drop.classList.remove('over'); add(ev.dataTransfer.files); });
     box.addEventListener('paste', function(ev){ var it = (ev.clipboardData && ev.clipboardData.files) || []; if (it.length){ add(it); ev.preventDefault(); } });
     box.appendChild(drop);
-    var htf = inputEl('textarea','', 'Higher-timeframe bias and narrative: where price is, what it\u2019s drawing to, key levels'); htf.rows = 3; htf.className = 'j2-ta'; htf.addEventListener('input', function(){ F.htf = htf.value; });
+    var htf = inputEl('textarea', F.htf || '', 'Higher-timeframe bias and narrative: where price is, what it\u2019s drawing to, key levels'); htf.rows = 3; htf.className = 'j2-ta'; htf.addEventListener('input', function(){ F.htf = htf.value; });
     box.appendChild(j2Field('Analysis \u00b7 HTF narrative', htf));
-    var note = inputEl('textarea','', 'The execution: why you took it, how you managed it'); note.rows = 3; note.className = 'j2-ta'; note.addEventListener('input', function(){ F.note = note.value; });
+    var note = inputEl('textarea', F.note || '', 'The execution: why you took it, how you managed it'); note.rows = 3; note.className = 'j2-ta'; note.addEventListener('input', function(){ F.note = note.value; });
     box.appendChild(j2Field('Execution notes', note));
-    var go = j2Btn('Add to journal','pri', function(){
+    var go = j2Btn(E ? 'Save changes' : 'Add to journal','pri', function(){
       var miss = []; if (!F.pair) miss.push('instrument'); if (!F.outcome) miss.push('result'); if (F.pnl === '') miss.push('P&L'); if (!F.model) miss.push('entry model');
       if (miss.length){ toast('Add the ' + miss.join(', ') + '.'); return; }
       if (J2.busy) return; J2.busy = true; go.disabled = true; go.textContent = F.files.length ? 'Uploading…' : 'Saving…';
       var uid = user().id || 'me';
       Promise.all(F.files.map(function(f){ return uploadFile(f, 'members/' + uid + '/journal/' + Date.now() + '-' + safeName(f.name)); }))
-        .then(function(up){ return memberPost({ action:'journal-add', entry:{ kind:'trade', date:date, pair:F.pair, dir:F.dir || undefined, outcome:F.outcome, pnl:F.pnl, account:F.account, model:F.model || undefined, session:F.session || undefined, htf:(F.htf || '').trim() || undefined, overview:F.note,
+        .then(function(up){ if (E) return memberPost({ action:'journal-edit', id:E.id, entry: j2Merge(E, { pair:F.pair, dir:F.dir || undefined, outcome:F.outcome, pnl:F.pnl, account:F.account, model:F.model || undefined, session:F.session || undefined, htf:(F.htf || '').trim() || undefined, overview:(F.note || '').trim() || undefined, files: F.keep.concat(up) }) });
+          return memberPost({ action:'journal-add', entry:{ kind:'trade', date:date, pair:F.pair, dir:F.dir || undefined, outcome:F.outcome, pnl:F.pnl, account:F.account, model:F.model || undefined, session:F.session || undefined, htf:(F.htf || '').trim() || undefined, overview:F.note,
           files: up, tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || undefined) } }); })
-        .then(function(){ j2Pref('pair', F.pair); j2Pref('acct', F.account); J2.form = false; return loadMe(); })
-        .then(function(){ J2.busy = false; j2Draw(host); toast('Trade added to ' + j2Short(date) + '. A mentor reviews it next.'); })
-        .catch(function(x){ J2.busy = false; go.disabled = false; go.textContent = 'Add to journal'; toast(String((x && x.message) || x)); });
+        .then(function(){ j2Pref('pair', F.pair); j2Pref('acct', F.account); J2.form = false; J2.edit = null; return loadMe(); })
+        .then(function(){ J2.busy = false; j2Draw(host); toast(E ? 'Trade updated.' : 'Trade added to ' + j2Short(date) + '. A mentor reviews it next.'); })
+        .catch(function(x){ J2.busy = false; go.disabled = false; go.textContent = E ? 'Save changes' : 'Add to journal'; toast(String((x && x.message) || x)); });
     });
-    box.appendChild(go);
+    var acts = el('div','j2-bar'); acts.appendChild(go);
+    if (E) acts.appendChild(j2Btn('Cancel','', function(){ J2.form = false; J2.edit = null; j2Draw(host); }));
+    box.appendChild(acts);
     main.appendChild(box);
-    setTimeout(function(){ try { pair.focus(); } catch (e) {} }, 30);
+    setTimeout(function(){ try { if (!E) pair.focus(); } catch (e) {} }, 30);
   }
-  function j2None(main, date, host){
+  // an edit keeps everything already on the entry (older detail fields too) and changes only what the form shows
+  function j2Merge(E, ch){
+    var d = Object.assign({}, E, ch);
+    ['status','points','worth','awarded','reviewNote','reviewedAt','reviewedBy','createdAt','editedAt','void','reopened','importKey','src','noPnl','id','copies','copyTotal','verifiedAt','movedFrom','extId'].forEach(function(k){ delete d[k]; });
+    Object.keys(d).forEach(function(k){ if (d[k] === undefined) delete d[k]; });
+    return d;
+  }
+  function j2None(main, date, host, E){
     var box = el('div','j2-form'); box.appendChild(el('div','j2-k','No trades · ' + j2Short(date)));
-    var F = { followed:null };
-    var why = inputEl('textarea','', 'Why you sat out (no setup, news, max loss hit…)'); why.rows = 2; why.className = 'j2-ta';
+    var why = inputEl('textarea', E ? (E.overview || '') : '', 'Why you sat out (no setup, news, max loss hit…)'); why.rows = 2; why.className = 'j2-ta';
     box.appendChild(j2Field('Note', why));
-    box.appendChild(j2Btn('Save no-trade day','pri', function(){
-      memberPost({ action:'journal-add', entry:{ kind:'none', date:date, overview: why.value.trim() || 'No trades today.' } })
-        .then(function(){ J2.none = false; return loadMe(); }).then(function(){ j2Draw(host); toast('Saved.'); }).catch(function(x){ toast(String(x.message || x)); });
+    box.appendChild(j2Btn(E ? 'Save changes' : 'Save no-trade day','pri', function(){
+      (E ? memberPost({ action:'journal-edit', id:E.id, entry: j2Merge(E, { overview: why.value.trim() || 'No trades today.' }) })
+         : memberPost({ action:'journal-add', entry:{ kind:'none', date:date, overview: why.value.trim() || 'No trades today.' } }))
+        .then(function(){ J2.none = false; J2.edit = null; return loadMe(); }).then(function(){ j2Draw(host); toast('Saved.'); }).catch(function(x){ toast(String(x.message || x)); });
     }));
     main.appendChild(box);
   }

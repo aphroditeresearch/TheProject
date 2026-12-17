@@ -380,9 +380,17 @@ module.exports = async (req, res) => {
     const old = action === 'journal-edit' ? entries[String(body.id || '')] : null;
     if (action === 'journal-edit' && !old) return json(res, 404, { error: 'not_found' });   // only your own entries
     if (!old && Object.keys(entries).length >= MAX_ENTRIES) return json(res, 409, { error: 'journal_full' });
-    const built = buildEntry(body.entry || {}, uid, old);
+    // an edit can keep screenshots already on the entry (they come back as signed links): match them to the stored ones
+    const inEntry = Object.assign({}, body.entry || {}), kept = [];
+    if (old && Array.isArray(inEntry.files)) {
+      const base = (u) => String(u || '').split('?')[0];
+      const had = {}; (old.files || []).forEach((f) => { if (f && f.url) had[base(f.url)] = f; });
+      inEntry.files = inEntry.files.filter((f) => { const k = f && had[base(f.url)]; if (k) { kept.push(k); return false; } return true; });
+    }
+    const built = buildEntry(inEntry, uid, old);
     if (built.error) return json(res, 400, built);
     const entry = built.entry;
+    if (kept.length) entry.files = kept.concat(entry.files || []).slice(0, MAX_FILES);
     // a CSV trade's numbers came from the broker, so they stay as imported: that's what ✓ Verified means
     if (old && old.src === 'csv') CSV_LOCKED.forEach((k) => { if (old[k] !== undefined && old[k] !== null && old[k] !== '') entry[k] = old[k]; });
     if (entry.kind === 'none' && Object.values(entries).some((x) => x.kind === 'none' && x.date === entry.date && x.id !== entry.id)) return json(res, 409, { error: 'none_exists' });
