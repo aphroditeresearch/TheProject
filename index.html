@@ -10397,7 +10397,9 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     fetch('/api/member', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ action:'agree', v: SESSION.rules.v }) })
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, j: j }; }); })
       .then(function(x){
-        if (x.ok){ SESSION.agreed = true; document.getElementById('agree-v').hidden = true; enterPortal(); return; }
+        // reload once agreed: everything the page asked for before (lessons, journal, progress) was refused until now,
+        // so a fresh load brings the member's real content instead of the sample lessons
+        if (x.ok){ SESSION.agreed = true; b.textContent = 'Entering\u2026'; location.replace('/?signedin=1'); return; }
         if (x.j && x.j.error === 'rules_changed'){ toast('The rules were just updated. Please read them again.'); location.reload(); return; }
         b.disabled = false; toast('Couldn\u2019t save that. Try again.');
       }, function(){ b.disabled = false; toast('Couldn\u2019t save that. Try again.'); });
