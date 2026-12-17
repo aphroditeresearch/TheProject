@@ -1674,6 +1674,16 @@ html.pfs-open,html.pfs-open body{overflow:hidden}
 }
 </style>
 <style id="tp-v2">
+.j2-rl{margin:18px 0 0;padding:0 0 0 22px;color:var(--silver);font-size:15px;line-height:1.6}
+.j2-rl li{padding:8px 0 8px 6px;border-bottom:1px solid var(--line)}
+.j2-rl li::marker{color:var(--blue-hi);font-weight:600}
+.j2-rl.edit li{display:flex;align-items:flex-start;gap:8px;padding:4px 0 4px 6px}
+.j2-rl.edit .j2-in{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px solid transparent;color:var(--silver);font:15px/1.5 var(--sans);padding:8px 2px;outline:none;resize:none;overflow:hidden;display:block;box-sizing:border-box}
+.j2-rl.edit .j2-in:focus{border-bottom-color:var(--blue-hi)}
+.j2-rx{appearance:none;border:0;background:none;color:var(--muted);font:18px/1 var(--sans);cursor:pointer;padding:4px 6px}
+.j2-rx:hover{color:var(--silver)}
+.pts-off{display:none}
+
 /* v2: notes under a lecture */
 .ln{margin-top:26px;border:1px solid var(--line);background:rgba(255,255,255,.015)}
 .ln-h{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -4813,6 +4823,13 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       gr.addEventListener('click', function(ev){ ev.preventDefault(); J2.view = 'group'; J2.form = J2.recap = J2.none = false; j2Draw(host); });
       side.appendChild(gr);
     }
+    if (D.journal){
+      side.appendChild(el('div','j2-cat', D.me ? 'Your journal' : 'Their journal'));
+      var rl = el('a','j2-day' + (J2.view === 'rules' ? ' on' : '')); rl.href = '#journal';
+      rl.appendChild(el('span','j2-h','#')); rl.appendChild(el('span','j2-dn','rules')); rl.appendChild(el('small',null, String((D.journal.rules || []).length)));
+      rl.addEventListener('click', function(ev){ ev.preventDefault(); J2.view = 'rules'; J2.form = J2.recap = J2.none = false; j2Draw(host); });
+      side.appendChild(rl);
+    }
     side.appendChild(el('div','j2-cat','Trading days'));
     var list = el('nav','j2-days'); list.setAttribute('aria-label','Trading days'); side.appendChild(list);
     function drawList(){
@@ -4850,6 +4867,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (J2.view === 'group' && canAdmin() && BACKEND){ main.classList.add('j2-wide'); j2Group(main, host); }
     else if (J2.recap === 'member' && !D.me) j2MemberRecap(main, D, host);
     else if (D.me && !D.journal) j2Setup(main, host);
+    else if (J2.view === 'rules') j2Rules(main, D, host);
     else j2Page(main, D, days.filter(function(x){ return x.date === J2.day; })[0] || { date:J2.day, entries:[], sum:j2Sum([]), note:null }, host);
     wrap.appendChild(main);
     host.appendChild(wrap);
@@ -5044,6 +5062,33 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (!DEMO_MODE && (D.me || canAdmin()) && (d.entries.length || note.recap)){ var ow = D.me ? user().id : D.member.id, mt = D.me ? (COACH.meta || {}) : (D.member.tmeta || {});
       var th = threadToggle(ow, 'd:' + d.date, mt['d:' + d.date], { staffView: !D.me }); th.classList.add('j2-th'); box.appendChild(th); }
     main.appendChild(box);
+  }
+
+  // the member's trading rules: a page to write them down and read them before trading (nothing is scored)
+  function j2Rules(main, D, host){
+    main.appendChild(el('div','j2-eyebrow','# rules'));
+    main.appendChild(el('h3','j2-title', D.me ? 'My trading rules' : (D.name + '\u2019s trading rules')));
+    var rules = (D.journal.rules || []).map(function(x){ return x.text; });
+    if (!D.me){
+      if (!rules.length){ main.appendChild(el('p','j2-txt j2-dim','No rules written yet.')); return; }
+      var ol0 = el('ol','j2-rl'); rules.forEach(function(t){ ol0.appendChild(el('li',null,t)); }); main.appendChild(ol0); return;
+    }
+    main.appendChild(el('p','j2-lead','Write the rules you trade by. Read them before every session.'));
+    var ol = el('ol','j2-rl edit'); main.appendChild(ol);
+    function fit(inp){ inp.style.height = 'auto'; inp.style.height = inp.scrollHeight + 'px'; }
+    function row(t){ var li = el('li'), inp = inputEl('textarea', t || '', 'e.g. Only trade my A+ setup in the NY session'); inp.rows = 1; inp.maxLength = 300; inp.className = 'j2-in'; inp.addEventListener('input', function(){ fit(inp); }); setTimeout(function(){ fit(inp); }, 0);
+      var x = el('button','j2-rx','\u00d7'); x.type = 'button'; x.setAttribute('aria-label','Remove rule'); x.addEventListener('click', function(){ li.remove(); });
+      inp.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); var n = row(''); li.after(n); n.querySelector('.j2-in').focus(); } });
+      li.appendChild(inp); li.appendChild(x); return li; }
+    (rules.length ? rules : ['']).forEach(function(t){ ol.appendChild(row(t)); });
+    var acts = el('div','j2-bar');
+    acts.appendChild(j2Btn('+ Add rule','', function(){ if (ol.children.length >= 25){ toast('25 rules is the most.'); return; } var n = row(''); ol.appendChild(n); n.querySelector('.j2-in').focus(); }));
+    acts.appendChild(j2Btn('Save rules','pri', function(){
+      var list = Array.prototype.map.call(ol.querySelectorAll('.j2-in'), function(i){ return i.value.replace(/\s+/g, ' ').trim(); }).filter(function(t){ return t.length >= 3; });
+      memberPost({ action:'journal-rules', rules:list }).then(function(){ return loadMe(); }).then(function(){ toast('Rules saved.'); j2Draw(host); })
+        .catch(function(e){ toast(String(e.message || e)); });
+    }));
+    main.appendChild(acts);
   }
   function j2MemberRecap(main, D, host){
     var m = D.member;
@@ -6317,7 +6362,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (e.files && e.files.length){ var sh = fileChips(e.files); sh.classList.add('je-shots'); card.appendChild(sh); }
     var ft = el('div','je-foot');
     ft.appendChild(el('span','je-rule' + (e.followed ? ' ok' : ' no'), e.followed ? '\u2713 Rules followed' : '\u2715 Rules broken'));
-    ft.appendChild(el('span','je-st st-' + stt, stt === 'approved' ? 'Approved \u00b7 ' + entryPoints(e) + (entryPoints(e) === 1 ? ' pt' : ' pts') : stt === 'pending' ? 'Waiting for review \u00b7 ' + entryWorth(e) + (entryWorth(e) === 1 ? ' pt' : ' pts') : 'Not counted'));
+    ft.appendChild(el('span','je-st st-' + stt, stt === 'approved' ? 'Approved' : stt === 'pending' ? 'Waiting for review \u00b7 ' + entryWorth(e) + (entryWorth(e) === 1 ? ' pt' : ' pts') : 'Not counted'));
     if (onChange && !adminView()){ var ed = el('button','je-del je-edit','Edit'); ed.type = 'button'; ed.addEventListener('click', function(){ editEntry(e); }); ft.appendChild(ed); }
     if (onChange && stt !== 'approved' && Date.now() - Date.parse(e.createdAt) < 7 * 864e5){
       var del = el('button','je-del','Remove'); del.type = 'button';
@@ -6572,13 +6617,13 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     // admins: one row per student
     if (opts.byMember && opts.byMember.length){
       var mb = el('section','st-card wide'); mb.appendChild(el('h4',null,'By student'));
-      var tw = el('div','tbl-wrap'), t2 = el('table','st-t'), h2 = el('tr'); ['Student','Days','Trade days','No-trade','Trades','Win rate','Rules','Net P&L','Points'].forEach(function(h){ h2.appendChild(el('th',null,h)); }); t2.appendChild(h2);
+      var tw = el('div','tbl-wrap'), t2 = el('table','st-t'), h2 = el('tr'); ['Student','Days','Trade days','No-trade','Trades','Win rate','Rules','Net P&L'].forEach(function(h){ h2.appendChild(el('th',null,h)); }); t2.appendChild(h2);
       opts.byMember.map(function(x){ var q = journalStats(x.ents); return { m:x.m, q:q, ents:x.ents }; }).sort(function(a, b){ return b.ents.length - a.ents.length; }).forEach(function(x){
         var q = x.q, tdd = Object.keys(q.tradeDays).length, ndd = Object.keys(q.noneDays).length, w = q.trades.filter(function(e){ return e.outcome === 'tp'; }).length, tr = el('tr');
         var nmc = el('td'); var lk = el('button','lnk', x.m.displayName || x.m.username); lk.type = 'button'; lk.addEventListener('click', function(){ opts.pick(x.m.id); }); nmc.appendChild(lk); tr.appendChild(nmc);
         [tdd + ndd, tdd, ndd, q.trades.length, pct(w, q.trades.length) + '%', pct(q.followed, q.entries) + '%'].forEach(function(v){ tr.appendChild(el('td',null,String(v))); });
         tr.appendChild(el('td', q.pnl > 0 ? 'win' : q.pnl < 0 ? 'loss' : '', money(q.pnl)));
-        tr.appendChild(el('td',null, String(x.ents.reduce(function(t, e){ return t + entryPoints(e); }, 0)))); t2.appendChild(tr); });
+        t2.appendChild(tr); });
       tw.appendChild(t2); mb.appendChild(tw); dst.appendChild(mb);
     }
     if (!ents.length) wrap.insertBefore(el('p','pf-none','No journal entries in this period yet.'), wrap.firstChild);
@@ -7574,15 +7619,15 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       ['Session','s',14],['Instrument','s',11],['Direction','s',10],['Account','s',14],['Paper / demo','s',12],['Contracts','n',10],['Entry model','s',14],['Entry type','s',10],
       ['Bias timeframe','s',14],['HTF bias','s',10],['Bias vs direction','s',16],['Entry timeframe','s',14],['Liquidity swept','s',28],['Confluence','s',28],['Setup grade','s',11],['Emotion','s',11],
       ['Entry price','n',12],['Stop price','n',12],['Target price','n',12],['Exit price','n',12],['Risk ($)','$',11],['Planned R','r',10],['R multiple','r',11],['Max against (pts)','n',15],['Max in favour (pts)','n',16],
-      ['Outcome','s',9],['Win','n',6],['P&L','$',12],['Trade management','s',26],['Mistakes','s',26],['News day','s',9],['Which news','s',14],['Rules followed','s',13],['Status','s',10],['Points','n',8],['Overview','s',60],['Screenshots','n',11],['Counted in stats','s',15]];
+      ['Outcome','s',9],['Win','n',6],['P&L','$',12],['Trade management','s',26],['Mistakes','s',26],['News day','s',9],['Which news','s',14],['Rules followed','s',13],['Status','s',10],['Overview','s',60],['Screenshots','n',11],['Counted in stats','s',15]];
     var tRows = trades.map(function(e){ return [e._who, e.date, /^\d{4}-\d{2}-\d{2}$/.test(e.date) ? DOW[new Date(e.date + 'T12:00:00').getDay()] : '', e.time, e.exitTime, e.tz, nyTime(e), holdMin(e), e._n,
       e.session, e.pair, cap(e.dir), e.account, isPaper(e) ? 'Yes' : 'No', +e.contracts, e.model, e.entryType,
       e.htf, cap(e.bias), alignOf(e), e.ltf, join(e.swept), join(e.confl), e.grade, e.emotion,
       e.pEntry, e.pStop, e.pTarget, e.pExit, e.risk, plannedR(e), rOf(e), e.mae, e.mfe,
       (e.outcome || '').toUpperCase(), e.outcome === 'tp' ? 1 : 0, +e.pnl || 0, join(e.manage), join(e.mistakes), e.news === 'yes' ? 'Yes' : e.news === 'no' ? 'No' : '', e.newsWhat,
-      e.followed ? 'Yes' : 'No', cap(entryStatus(e)), entryPoints(e), e.overview, (e.files || []).length, countsInStats(e) ? 'Yes' : 'No (' + (entryStatus(e) === 'denied' ? 'denied' : (e.account || 'no account')) + ')']; });
-    var nCols = [['Student','s',18],['Date','d',12],['Weekday','s',9],['Session','s',14],['News day','s',9],['Which news','s',14],['Rules followed','s',13],['Status','s',10],['Points','n',8],['Overview','s',60],['Screenshots','n',11]];
-    var nRows = nones.map(function(e){ return [e._who, e.date, /^\d{4}-\d{2}-\d{2}$/.test(e.date) ? DOW[new Date(e.date + 'T12:00:00').getDay()] : '', e.session, e.news === 'yes' ? 'Yes' : e.news === 'no' ? 'No' : '', e.newsWhat, e.followed ? 'Yes' : 'No', cap(entryStatus(e)), entryPoints(e), e.overview, (e.files || []).length]; });
+      e.followed ? 'Yes' : 'No', cap(entryStatus(e)), e.overview, (e.files || []).length, countsInStats(e) ? 'Yes' : 'No (' + (entryStatus(e) === 'denied' ? 'denied' : (e.account || 'no account')) + ')']; });
+    var nCols = [['Student','s',18],['Date','d',12],['Weekday','s',9],['Session','s',14],['News day','s',9],['Which news','s',14],['Rules followed','s',13],['Status','s',10],['Overview','s',60],['Screenshots','n',11]];
+    var nRows = nones.map(function(e){ return [e._who, e.date, /^\d{4}-\d{2}-\d{2}$/.test(e.date) ? DOW[new Date(e.date + 'T12:00:00').getDay()] : '', e.session, e.news === 'yes' ? 'Yes' : e.news === 'no' ? 'No' : '', e.newsWhat, e.followed ? 'Yes' : 'No', cap(entryStatus(e)), e.overview, (e.files || []).length]; });
     var eCols = [['Factor','s',22],['Condition','s',30],['Trades','n',8],['Wins (TP)','n',10],['Losses (SL)','n',11],['Break-even','n',11],['Win rate','p',9],['Reliable WR','p',12],['Avg R','r',8],['Trades with R','n',13],['Profit factor','r',12],['P&L','$',12]];
     var eRow = function(r){ return [r.f, r.k, r.n, r.tp, r.sl, r.be, r.wr, r.lo, r.avgR, r.rn, r.pf === Infinity ? 'No losses' : r.pf, r.pnl]; };
     var singles = []; FACTORS.forEach(function(f){ singles = singles.concat(factorRows(counted, f[0]).sort(function(a, b){ return b.n - a.n; })); });
@@ -7598,11 +7643,11 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     dRows.push(['Total', ''].concat(multiP ? [Object.keys(SD.people).length] : []).concat([SD.trades.length, SD.w, SD.l, SD.be, SD.none.length, ratioText(SD.w, SD.l, SD.be, SD.none.length), SD.trades.length ? SD.w / SD.trades.length : '', SD.pnl, '']));
     sheets.splice(2, 0, { name:'By day', cols:dCols, rows:dRows });
     if (people.length > 1){
-      var sCols = [['Student','s',18],['Days journaled','n',14],['Trade days','n',11],['No-trade days','n',13],['Trades','n',8],['W / L / NT','s',20],['Win rate','p',9],['Avg R','r',8],['Rules followed','p',13],['P&L','$',12],['Points','n',8]];
+      var sCols = [['Student','s',18],['Days journaled','n',14],['Trade days','n',11],['No-trade days','n',13],['Trades','n',8],['W / L / NT','s',20],['Win rate','p',9],['Avg R','r',8],['Rules followed','p',13],['P&L','$',12]];
       sheets.push({ name:'By student', cols:sCols, rows:people.filter(function(p){ return (p.entries || []).length; }).map(function(p){
         var ok = p.entries.filter(countsInStats), q = journalStats(ok), td = Object.keys(q.tradeDays).length, nd = Object.keys(q.noneDays).length;
         var w = q.trades.filter(function(e){ return e.outcome === 'tp'; }).length, rs = q.trades.map(rOf).filter(isNum);
-        return [p.name, td + nd, td, nd, q.trades.length, ratioText(q.w, q.l, q.be, q.none.length), q.trades.length ? w / q.trades.length : '', rs.length ? r2(rs.reduce(function(a, b){ return a + b; }, 0) / rs.length) : '', q.entries ? q.followed / q.entries : '', q.pnl, p.entries.reduce(function(t, e){ return t + entryPoints(e); }, 0)]; }) });
+        return [p.name, td + nd, td, nd, q.trades.length, ratioText(q.w, q.l, q.be, q.none.length), q.trades.length ? w / q.trades.length : '', rs.length ? r2(rs.reduce(function(a, b){ return a + b; }, 0) / rs.length) : '', q.entries ? q.followed / q.entries : '', q.pnl]; }) });
     }
     return xlsxBlob(sheets);
   }
@@ -9368,17 +9413,8 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       .then(function(){ x.st = status; x.e.status = status; x.e.reviewNote = note || ''; if (status === 'approved') x.e.awarded = points; else delete x.e.awarded; });
   }
   // points to give when approving: starts at what the entry is worth; pick less (e.g. 1 for a paper trade)
-  function ptsPicker(e, onChange){
-    var worth = entryWorth(e), cur = typeof e.awarded === 'number' ? e.awarded : worth, box = el('div','pts-pick');
-    box.appendChild(el('span','adm-note','Points to give'));
-    var row = el('div','pts-b'), btns = [];
-    for (var n = 0; n <= Math.max(3, worth); n++) (function(n){ var b = el('button','pts' + (n === cur ? ' on' : ''), String(n)); b.type = 'button';
-      if (n === worth) b.title = 'What this entry is worth';
-      b.addEventListener('click', function(){ cur = n; btns.forEach(function(x, i){ x.classList.toggle('on', i === n); }); if (onChange) onChange(n); }); btns.push(b); row.appendChild(b); })(n);
-    box.appendChild(row);
-    if (isPaper(e)) box.appendChild(el('span','pts-tag','Paper / demo'));
-    return { node: box, get: function(){ return cur; } };
-  }
+  // v2: no points. Approving a trade is just a review.
+  function ptsPicker(){ return { node: el('span','pts-off'), get: function(){ return 0; } }; }
   // one entry as a review card (list views)
   function reviewCard(x){
     var m = x.m, e = x.e, card = el('article','jrv');
@@ -9390,15 +9426,15 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       var ol = el('ol','jr-rl show'); m.journal.rules.forEach(function(r){ ol.appendChild(el('li',null,r.text)); }); rd.appendChild(ol); card.appendChild(rd); }
     var note = inputEl('text', e.reviewNote || '', 'Comment for the member (optional; needed to deny)');
     var acts = el('div','rv-acts'), ok = el('button','btn-s pri',''), no = el('button','btn-s warn','Deny'); ok.type = no.type = 'button';
-    var pp = ptsPicker(e, function(n){ ok.disabled = false; ok.textContent = (x.st === 'approved' ? 'Update \u00b7 ' : 'Approve \u00b7 ') + n + (n === 1 ? ' pt' : ' pts'); });
-    ok.textContent = (x.st === 'approved' ? 'Update \u00b7 ' : 'Approve \u00b7 ') + pp.get() + (pp.get() === 1 ? ' pt' : ' pts');
+    var pp = ptsPicker();
+    ok.textContent = x.st === 'approved' ? 'Approved' : 'Approve';
     if (x.st === 'approved') ok.disabled = true; if (x.st === 'denied') no.disabled = true;
     card.appendChild(pp.node);
     function act(status){
       if (status === 'denied' && note.value.trim().length < 3){ toast('Add a short note so they know why.'); note.focus(); return; }
       ok.disabled = no.disabled = true;
       reviewEntry(x, status, note.value.trim(), pp.get())
-        .then(function(){ toast(status === 'approved' ? 'Approved \u00b7 ' + pp.get() + (pp.get() === 1 ? ' point.' : ' points.') : status === 'denied' ? 'Denied.' : 'Back to waiting.'); card.classList.add('gone'); setTimeout(admRender, 260); })
+        .then(function(){ toast(status === 'approved' ? 'Approved.' : status === 'denied' ? 'Denied.' : 'Back to waiting.'); card.classList.add('gone'); setTimeout(admRender, 260); })
         .catch(function(e2){ ok.disabled = no.disabled = false; toast(admFail(e2)); });
     }
     ok.addEventListener('click', function(){ act('approved'); }); no.addEventListener('click', function(){ act('denied'); });
@@ -9438,8 +9474,8 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       var note = inputEl('text', e.reviewNote || '', 'Comment for the member (optional; needed to deny)');
       side.appendChild(fld('Comment', note)); side.appendChild(snippetBar(note));
       var acts = el('div','rv-acts'), ok = el('button','btn-s pri',''), no = el('button','btn-s warn','Deny  (D)'); ok.type = no.type = 'button';
-      var pp = ptsPicker(e, function(n){ ok.disabled = false; ok.textContent = 'Approve \u00b7 ' + n + (n === 1 ? ' pt' : ' pts') + '  (A)'; });
-      ok.textContent = 'Approve \u00b7 ' + pp.get() + (pp.get() === 1 ? ' pt' : ' pts') + '  (A)';
+      var pp = ptsPicker();
+      ok.textContent = 'Approve  (A)';
       if (stt === 'approved') ok.disabled = true; if (stt === 'denied') no.disabled = true;
       side.appendChild(pp.node); walk.pp = pp;
       function act(status){

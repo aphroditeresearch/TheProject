@@ -281,9 +281,8 @@ module.exports = async (req, res) => {
       const status = body.action === 'journal-void' ? (body.void ? 'denied' : 'approved') : body.status;
       if (!['approved', 'denied', 'pending'].includes(status)) return json(res, 400, { error: 'bad_status' });
       e.status = status; e.void = status === 'denied';
-      // approving: the points to give (an admin can give less than it's worth, e.g. 1 for a paper trade); otherwise none
-      if (status === 'approved') { const p = Number(body.points); e.awarded = isFinite(p) && body.points !== undefined && body.points !== null && body.points !== '' ? Math.max(0, Math.min(10, Math.round(p * 2) / 2)) : basePoints(e); }
-      else delete e.awarded;
+      // v2: no points for trading. Approving is just a review.
+      delete e.awarded;
       e.reviewedBy = status === 'pending' ? null : who; e.reviewedAt = status === 'pending' ? null : new Date().toISOString();
       e.reviewNote = typeof body.note === 'string' ? body.note.trim().slice(0, 500) : '';
       await saveEntry(userId, e);

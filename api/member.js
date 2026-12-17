@@ -270,7 +270,7 @@ module.exports = async (req, res) => {
   if (req.method === 'GET') {
     const board = /[?&]board=(week|month|all)/.exec(req.url || '');
     if (board && /[?&]kind=payout/.test(req.url || '')) return json(res, 200, await payoutBoard(board[1], uid));
-    if (board) return json(res, 200, await leaderboard(board[1], uid));
+    if (board) return json(res, 200, { rows: [], period: board[1], off: true });   // v2: no points leaderboard
     if (/[?&]stats=1/.test(req.url || '')) return json(res, 200, await communityStats());
     if (/[?&]wins=1/.test(req.url || '')) return json(res, 200, await wins(uid));
     if (/[?&]pages=1/.test(req.url || '')) return json(res, 200, { pages: await loadPages(uid) });
@@ -364,7 +364,7 @@ module.exports = async (req, res) => {
   }
   if (action === 'journal-create' || action === 'journal-rules') {
     const rules = (Array.isArray(body.rules) ? body.rules : []).map((r) => str(r, 300)).filter((r) => r.length >= 3).slice(0, 25);
-    if (!rules.length && action === 'journal-rules') return json(res, 400, { error: 'need_rules' });   // v2: a journal can start with no rules
+    // v2: rules are a place to write them down (no tracking); an empty list is fine
     const prev = await loadJournal(uid);
     if (action === 'journal-create' && prev) return json(res, 409, { error: 'already_created' });
     if (action === 'journal-rules' && !prev) return json(res, 404, { error: 'no_journal' });
