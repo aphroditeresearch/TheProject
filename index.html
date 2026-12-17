@@ -1684,26 +1684,29 @@ html.pfs-open,html.pfs-open body{overflow:hidden}
 .tab[data-tab="homework"]{display:none!important}
 #hw-pop{display:none!important}
 
-/* the rules gate */
-.agree-v{position:fixed;inset:0;z-index:50;overflow:auto;background:#05070A;display:flex;justify-content:center;padding:8vh 24px 60px}
+/* the rules gate: fits one screen; the agree bar always stays visible at the bottom */
+.agree-v{position:fixed;inset:0;z-index:50;background:#05070A;display:flex;flex-direction:column}
 .agree-v[hidden]{display:none}
-.ag-stack{width:100%;max-width:560px;display:flex;flex-direction:column;align-items:center;text-align:center}
-.ag-logo{width:min(300px,64vw);height:auto}
-.agree-v .d2-rule{margin-top:22px}
-.ag-tag{margin:18px 0 0;font:500 11px var(--sans);letter-spacing:.36em;text-transform:uppercase;color:var(--muted)}
-.ag-rules{list-style:none;counter-reset:r;margin:28px 0 0;padding:0;text-align:left;width:100%}
-.ag-rules li{counter-increment:r;position:relative;padding:14px 0 14px 42px;border-top:1px solid var(--line);color:#C9D0D8;font-size:14px;line-height:1.6}
+.ag-stack{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:600px;margin:0 auto;padding:clamp(20px,5vh,48px) 24px 24px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center}
+.ag-logo{width:min(200px,50vw);height:auto;flex:none}
+.agree-v .d2-rule{margin-top:14px;flex:none}
+.ag-tag{margin:12px 0 0;font:500 11px var(--sans);letter-spacing:.36em;text-transform:uppercase;color:var(--muted)}
+.ag-rules{list-style:none;counter-reset:r;margin:18px 0 0;padding:0;text-align:left;width:100%}
+.ag-rules li{counter-increment:r;position:relative;padding:10px 0 10px 36px;border-top:1px solid var(--line);color:#C9D0D8;font-size:13.5px;line-height:1.5}
 .ag-rules li:last-child{border-bottom:1px solid var(--line)}
-.ag-rules li::before{content:counter(r,decimal-leading-zero);position:absolute;left:0;top:14px;font:600 16px/1.3 var(--sans);color:var(--blue-hi)}
-.ag-code{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:26px;padding:16px 26px;border:1px solid var(--line)}
-.ag-code span{font-size:10px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
-.ag-code b{font:600 22px/1 var(--sans);letter-spacing:.06em;color:var(--silver)}
-.ag-code em{font-style:normal;font-size:12px;color:var(--muted)}
-.ag-chk{display:flex;align-items:flex-start;gap:12px;margin-top:26px;font-size:14px;color:#C9D0D8;text-align:left;cursor:pointer}
-.ag-chk input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--blue-hi);flex:none;cursor:pointer}
-.ag-go{margin-top:24px}
+.ag-rules li::before{content:counter(r,decimal-leading-zero);position:absolute;left:0;top:10px;font:600 14px/1.45 var(--sans);color:var(--blue-hi)}
+.ag-code{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin-top:16px;padding:10px 18px;border:1px solid var(--line)}
+.ag-code span{font-size:10px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
+.ag-code b{font:600 15px/1 var(--sans);letter-spacing:.04em;color:var(--silver)}
+.ag-code em{flex-basis:100%;font-style:normal;font-size:11.5px;color:var(--muted)}
+.ag-bar{flex:none;border-top:1px solid var(--line);background:#080B10;padding:14px 24px calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:16px 28px;flex-wrap:wrap}
+.ag-chk{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#C9D0D8;text-align:left;cursor:pointer}
+.ag-chk input{width:18px;height:18px;margin:0;accent-color:var(--blue-hi);flex:none;cursor:pointer}
+.ag-acts{display:flex;align-items:center;gap:18px}
+.agree-v .ag-go{margin:0;width:auto;min-width:160px;padding-left:32px;padding-right:32px}
+.ag-out{white-space:nowrap}
 .ag-go:disabled{opacity:.35;cursor:default}
-.ag-out{margin-top:16px;background:none;border:0;cursor:pointer;color:var(--muted);font:500 11px var(--sans);letter-spacing:.22em;text-transform:uppercase;padding:6px 0}
+.ag-out{background:none;border:0;cursor:pointer;color:var(--muted);font:500 11px var(--sans);letter-spacing:.22em;text-transform:uppercase;padding:6px 0}
 .ag-out:hover{color:var(--silver)}
 
 .side-h::before,.side-h::after{display:none!important}
@@ -2588,9 +2591,10 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     <h2 class="ag-tag" id="ag-h">Community rules</h2>
     <ol class="ag-rules" id="ag-list"></ol>
     <div class="ag-code"><span>Your watermark</span><b id="ag-id"></b><em>Printed on every page and video you open.</em></div>
+  </div>
+  <div class="ag-bar">
     <label class="ag-chk"><input type="checkbox" id="ag-chk"><span>I&#x2019;ve read these rules and agree to follow them.</span></label>
-    <button class="d2-btn ag-go" id="ag-go" type="button" disabled>I agree</button>
-    <button class="ag-out" id="ag-out" type="button">Sign out</button>
+    <div class="ag-acts"><button class="ag-out" id="ag-out" type="button">Sign out</button><button class="d2-btn ag-go" id="ag-go" type="button" disabled>I agree</button></div>
   </div>
 </section>
 <div class="tpin" id="tpin" aria-hidden="true" hidden>

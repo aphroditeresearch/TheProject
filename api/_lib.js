@@ -389,6 +389,8 @@ function sameOrigin(req) {
 // Only the real site may serve members. Preview deployments share the production secrets, so they're refused unless
 // ALLOW_PREVIEW=1 or they're the PREVIEW_BRANCH (default "v2", the mock-up branch). With SITE_HOSTS set
 // (e.g. "05project.com,www.05project.com") any other host is refused too.
+// the action of a JSON POST, whether the platform gave the body parsed or as text
+function bodyAction(req) { let b = req.body; if (Buffer.isBuffer(b)) b = b.toString('utf8'); if (typeof b === 'string'){ try { b = JSON.parse(b); } catch (e) { b = null; } } return b && typeof b === 'object' ? b.action : undefined; }
 function hostOk(req) {
   if (process.env.VERCEL_ENV === 'preview' && process.env.ALLOW_PREVIEW !== '1' && process.env.VERCEL_GIT_COMMIT_REF !== (process.env.PREVIEW_BRANCH || 'v2')) return false;
   const hosts = String(process.env.SITE_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean);
@@ -432,7 +434,7 @@ function guard(handler, kind) {
         if (!(await rateLimit('req:' + s.user.id, 600, 600))) { await staffAlert('rate-limit', { id: s.user.id, name: s.user.displayName, ip: clientIp(req) }, 'Over 600 requests in 10 minutes.'); return json(res, 429, { error: 'slow' }); }
         // not agreed to the rules yet: only the session check, the agreement itself and signing out answer
         const ROUTE = String(req.url || '');
-        if (!isStaff(s) && !/^\/api\/(session|login|callback)\b/.test(ROUTE) && !(/^\/api\/member\b/.test(ROUTE) && req.body && req.body.action === 'agree') && !(await agreement(s.user.id))) return json(res, 403, { error: 'agree' });
+        if (!isStaff(s) && !/^\/api\/(session|login|callback)\b/.test(ROUTE) && !(/^\/api\/member\b/.test(ROUTE) && bodyAction(req) === 'agree') && !(await agreement(s.user.id))) return json(res, 403, { error: 'agree' });
         if (!s.seen || Date.now() - s.seen > 60000) { s.seen = Date.now(); try { await kv(['SET', 'sess:' + s.sid, JSON.stringify(s), 'EX', String(SESSION_TTL)]); } catch (e) {} }
         // timed out: nothing works for a few minutes (signing in, signing out and the session check still answer, so the page can say so)
         if (kind !== 'page' && !/^\/api\/(session|logout|login|callback)\b/.test(req.url || '') && !isStaff(s)) { const t = await timeoutOf(s.user.id); if (t) return json(res, 423, Object.assign({ error: 'timeout' }, t)); }
