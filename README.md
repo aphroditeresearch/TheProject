@@ -32,7 +32,7 @@ Discord is only used to sign in, for roles, and for two feeds: **`DISCORD_PAYOUT
 - **Block a member** from Admin → Members (Block from the site); unblock in Settings → Security & backups, which also lists sign-ins (time, place, IP).
 - **Every API call**: no-store, noindex, JSON-only POSTs, same-site origin, embedded/headless browsers refused, 600 requests per 10 minutes per member, the visitor's IP read from Vercel's own header.
 - **Host lock**: preview deployments are refused unless `ALLOW_PREVIEW=1` or they're the `v2` branch (`PREVIEW_BRANCH`); set `SITE_HOSTS=05project.com,www.05project.com` to refuse any other host.
-- **Video pages** pause and show the Protected screen when the window loses focus, and every page carries the member's faint tiled watermark (Discord ID · @username), like Elevare.
+- Videos keep playing when the window loses focus (alt-tab). Every page carries the member's faint tiled watermark (Discord ID · @username), like Elevare.
 
 The page itself is plain HTML, CSS and JavaScript with no build step. Sign-in, content and admin run as Vercel functions in `api/`.
 

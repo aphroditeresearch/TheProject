@@ -2870,12 +2870,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   // Videos keep playing when the window loses focus or the tab is in the background (members take notes elsewhere).
   // Screenshots are allowed: the screenshot keys and losing focus make the video watermarks much stronger (snapMarks) instead.
   window.addEventListener('focus', function(){ shieldOff(); });
-  // like Elevare: on the video pages, losing focus (a snipping tool, a recorder's controls, another window) shows the
-  // "Protected" screen and pauses the video; clicking into the player itself doesn't count. Admins are exempt.
-  var VIDEO_VIEWS = { lectures:1, breakdowns:1, advanced:1, homework:1 };
-  function onVideoPage(){ return !!VIDEO_VIEWS[(location.hash || '#lectures').slice(1)]; }
-  window.addEventListener('blur', function(){ setTimeout(function(){ var a = document.activeElement; if (a && a.tagName === 'IFRAME') return; if (onVideoPage()) shieldOn(); }, 0); });
-  document.addEventListener('visibilitychange', function(){ if (document.hidden && onVideoPage()) shieldOn(); });
+  // videos keep playing when the window loses focus or the tab is in the background (alt-tab, notes, charts on another screen)
   shieldEl.addEventListener('click', function(){ shieldT = 0; shieldOff(); });
   window.addEventListener('beforeprint', function(){ document.body.style.visibility = 'hidden'; });
   window.addEventListener('afterprint', function(){ document.body.style.visibility = ''; });
