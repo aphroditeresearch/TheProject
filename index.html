@@ -1674,6 +1674,32 @@ html.pfs-open,html.pfs-open body{overflow:hidden}
 }
 </style>
 <style id="tp-v2">
+.jc-h{display:flex;align-items:center;gap:10px;margin:2px 0 16px}
+.jc-h .jc-t{margin:0 6px;min-width:190px;text-align:center}
+.jc-nav{min-width:38px;font-size:18px!important}
+.jc-sum{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);margin-bottom:16px}
+.jc-sum>div{padding:12px 14px;border-left:1px solid var(--line)}.jc-sum>div:first-child{border-left:0}
+.jc-sum span{display:block;font:600 10.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.jc-sum b{display:block;margin-top:6px;font:700 20px var(--sans);color:var(--silver)}
+.jc-sum b.up,.jc-c.up b{color:#34D399}.jc-sum b.dn,.jc-c.dn b{color:#F87171}
+.jc-g{display:grid;grid-template-columns:repeat(5,1fr) 1.05fr;gap:6px}
+.jc-w{font:600 10.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:0 4px 4px}
+.jc-c{appearance:none;position:relative;min-height:86px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:10px;border:1px solid var(--line);background:rgba(255,255,255,.015);color:var(--silver);text-align:left;font:inherit;cursor:pointer}
+.jc-c.empty{background:transparent;border-color:transparent;cursor:default}
+.jc-c:hover:not(.empty):not(.jc-wk){border-color:rgba(157,179,206,.45)}
+.jc-c.up{background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.28)}
+.jc-c.dn{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.28)}
+.jc-c.none small{color:var(--muted)}
+.jc-c.future{opacity:.45}
+.jc-c.today{box-shadow:inset 0 0 0 1px var(--blue-hi)}
+.jc-n{position:absolute;top:8px;left:10px;font:600 12px var(--sans);color:var(--muted)}
+.jc-c b{font:700 15px var(--sans)}
+.jc-c small{font-size:11.5px;color:var(--muted)}
+.jc-wk{cursor:default;background:rgba(157,179,206,.05)}
+.jc-wk.empty{border-color:var(--line);background:transparent}
+.jc-note{margin-top:12px;font-size:12px}
+@media (max-width:760px){.jc-sum{grid-template-columns:repeat(3,1fr)}.jc-sum>div:nth-child(4){border-left:0}.jc-sum>div:nth-child(n+4){border-top:1px solid var(--line)}.jc-g{gap:4px}.jc-c{min-height:64px;padding:6px}.jc-c b{font-size:11px}.jc-c small{display:none}}
+
 .dr-none{margin:10px 0 0;padding:10px 12px;border-left:2px solid var(--line)}.dr-none p{margin:0;color:var(--muted);font-size:13.5px}
 .j2-keep{position:relative;display:inline-block}
 .j2-kx{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(5,7,10,.85);color:#fff;font:15px/22px var(--sans);text-align:center;cursor:pointer;padding:0}
@@ -3635,7 +3661,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (cur.link){ var a = el('a','pbtn','Open link'); a.href=cur.link; a.target='_blank'; a.rel='noopener'; acts.appendChild(a); }
     pane.appendChild(acts);
     if (cur.lesson && id === 'lx') pane.appendChild(notesPanel(cur));
-    else if (cur.lesson) pane.appendChild(handinPanel(cur, !src || !needs || !!doneSet[cur.key], id));
+    if (cur.lesson) pane.appendChild(handinPanel(cur, !src || !needs || !!doneSet[cur.key], id));   // lectures: optional homework hand-in
     saveCurrent();
   }
 
@@ -3664,12 +3690,12 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   /* ---------- notes + homework hand-in (under each lesson's video) ---------- */
   function draftKey(lid){ return 'theproject.draft.' + uid() + '.' + lid; }
   var MAX_FILES = 12;          // screenshots per journal entry (api/member.js uses the same numbers)
-  var MAX_HANDIN_FILES = 20;   // files per hand-in: lecture homework, homework assignments, breakdown mark-ups
+  var MAX_HANDIN_FILES = 200;  // files per hand-in (no practical limit): lecture homework, homework assignments, breakdown mark-ups
   function handinPanel(it, watched, track){
     var bd = track === 'bx', hwk = track === 'hw', key = it.key, word = bd ? 'mark-ups' : 'homework', unit = bd ? 'breakdown' : track === 'ax' ? 'lecture' : 'lesson';
     var l = it.lesson, sub = l.sub || null, st = sub ? sub.status : 'none', approve = SETTINGS.unlockMode === 'approve';
     var box = el('section','handin'); box.setAttribute('aria-label','Notes and ' + word);
-    var hd = el('div','hi-h'); hd.appendChild(el('h4',null,'Notes & ' + word));
+    var hd = el('div','hi-h'); hd.appendChild(el('h4',null, track === 'lx' ? 'Homework' : 'Notes & ' + word));
     var chip = el('span','chip' + (st==='approved' ? ' ok' : st==='returned' ? ' warn' : st==='submitted' ? ' wait' : ''),
       st==='approved' ? 'Approved' : st==='returned' ? 'Sent back' : st==='submitted' ? (approve ? 'Waiting for review' : 'Handed in') : 'Not handed in');
     hd.appendChild(chip); box.appendChild(hd);
@@ -3678,6 +3704,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     else if (st === 'returned') line = 'Sent back ' + fmtDay(sub.reviewedAt) + '. Make the changes below and hand it in again to unlock the next ' + unit + '.';
     else if (st === 'submitted') line = 'Handed in ' + fmtDay(sub.submittedAt) + (approve ? '. The next ' + unit + ' unlocks once it\'s approved.' : '. The next ' + unit + ' is unlocked.');
     else if (l.passed) line = 'Optional here: this is already unlocked for you.';
+    else if (track === 'lx') line = 'Optional: hand in your homework and attachments for your mentor to review. Finishing the video unlocks the next lesson.';
     else line = hwk ? 'Hand in your notes and your homework. Your mentor will review it.' : approve ? 'Hand in your notes and ' + word + '. The next ' + unit + ' unlocks once they\'re approved.' : 'Hand in your notes and ' + word + ' to unlock the next ' + unit + '.';
     if (hwk && st === 'submitted') line = 'Handed in ' + fmtDay(sub.submittedAt) + '. Your mentor will review it.';
     if (hwk && st === 'returned') line = 'Sent back ' + fmtDay(sub.reviewedAt) + '. Make the changes below and hand it in again.';
@@ -3697,7 +3724,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     function drawFiles(){ chipsHost.textContent = ''; chipsHost.appendChild(fileChips(files, locked ? null : function(i){ files.splice(i,1); saveDraft(); drawFiles(); })); }
     drawFiles(); fileBox.appendChild(chipsHost);
     if (!locked){
-      var pickL = el('label','btn-s up-file', bd ? '+ Upload mark-up screenshots (up to ' + MAX_HANDIN_FILES + ')' : '+ Upload files (up to ' + MAX_HANDIN_FILES + ')'), fi = el('input'); fi.type = 'file'; fi.multiple = true; fi.accept = FILE_TYPES; pickL.appendChild(fi);
+      var pickL = el('label','btn-s up-file', bd ? '+ Upload mark-up screenshots' : '+ Upload files'), fi = el('input'); fi.type = 'file'; fi.multiple = true; fi.accept = FILE_TYPES; pickL.appendChild(fi);
       var upNote = el('small','adm-note','Photos, screenshots or PDFs from your phone or computer, up to 25 MB each.');
       fi.addEventListener('change', function(){ var picked = Array.prototype.slice.call(fi.files || []); fi.value = ''; addHandin(picked); });
       pasteDrop(fileBox, function(picked){ addHandin(picked); });
@@ -4830,6 +4857,10 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       rl.addEventListener('click', function(ev){ ev.preventDefault(); J2.view = 'rules'; J2.form = J2.recap = J2.none = false; j2Draw(host); });
       side.appendChild(rl);
     }
+    var cl = el('a','j2-day' + (J2.view === 'cal' ? ' on' : '')); cl.href = '#journal';
+    cl.appendChild(el('span','j2-h','#')); cl.appendChild(el('span','j2-dn','p&l-calendar'));
+    cl.addEventListener('click', function(ev){ ev.preventDefault(); J2.view = 'cal'; J2.form = J2.recap = J2.none = false; j2Draw(host); });
+    side.appendChild(cl);
     side.appendChild(el('div','j2-cat','Trading days'));
     var list = el('nav','j2-days'); list.setAttribute('aria-label','Trading days'); side.appendChild(list);
     function drawList(){
@@ -4868,6 +4899,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     else if (J2.recap === 'member' && !D.me) j2MemberRecap(main, D, host);
     else if (D.me && !D.journal) j2Setup(main, host);
     else if (J2.view === 'rules') j2Rules(main, D, host);
+    else if (J2.view === 'cal') j2Cal(main, D, host);
     else j2Page(main, D, days.filter(function(x){ return x.date === J2.day; })[0] || { date:J2.day, entries:[], sum:j2Sum([]), note:null }, host);
     wrap.appendChild(main);
     host.appendChild(wrap);
@@ -5111,6 +5143,54 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   }
 
   // the member's trading rules: a page to write them down and read them before trading (nothing is scored)
+
+  // the P&L calendar: one month, Monday to Friday, each day's P&L and trades, the week's total on the right
+  function j2Cal(main, D, host){
+    var by = {}; D.entries.forEach(function(e){ if (!j2Live(e)) return; var d = tradeDay(e.date); (by[d] = by[d] || []).push(e); });
+    if (!J2.calM){ var last = Object.keys(by).sort().pop(); J2.calM = (last || todayYmd()).slice(0, 7); }
+    var y = +J2.calM.slice(0, 4), mo = +J2.calM.slice(5, 7) - 1, nDays = new Date(y, mo + 1, 0).getDate(), tdy = todayYmd();
+    main.appendChild(el('div','j2-eyebrow','# p&l-calendar'));
+    var hd = el('div','jc-h'), prev = j2Btn('\u2039','jc-nav', function(){ var t = new Date(y, mo - 1, 1); J2.calM = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0'); j2Draw(host); }),
+        next = j2Btn('\u203a','jc-nav', function(){ var t = new Date(y, mo + 1, 1); J2.calM = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0'); j2Draw(host); });
+    prev.setAttribute('aria-label','Previous month'); next.setAttribute('aria-label','Next month');
+    hd.appendChild(prev); hd.appendChild(el('h3','j2-title jc-t', new Date(y, mo, 15).toLocaleDateString('en-US', { month:'long', year:'numeric' }))); hd.appendChild(next);
+    hd.appendChild(j2Btn('This month','', function(){ J2.calM = tdy.slice(0, 7); j2Draw(host); }));
+    main.appendChild(hd);
+    // the month in numbers
+    var mEnts = []; Object.keys(by).forEach(function(d){ if (d.slice(0, 7) === J2.calM) mEnts = mEnts.concat(by[d]); });
+    var ms = j2Sum(mEnts), dayNet = function(d){ return j2Sum(by[d] || []).net; };
+    var tDays = Object.keys(by).filter(function(d){ return d.slice(0, 7) === J2.calM && j2Sum(by[d]).trades; });
+    var green = tDays.filter(function(d){ return dayNet(d) > 0; }).length, red = tDays.filter(function(d){ return dayNet(d) < 0; }).length;
+    var st = el('div','jc-sum');
+    [['Net P&L', (ms.net > 0 ? '+' : '') + j2Money(ms.net), ms.net > 0 ? 'up' : ms.net < 0 ? 'dn' : ''], ['Trades', String(ms.trades)], ['Win rate', ms.winRate === null ? '\u2014' : ms.winRate + '%'],
+     ['Green days', String(green), green ? 'up' : ''], ['Red days', String(red), red ? 'dn' : '']].forEach(function(x){ var c = el('div'); c.appendChild(el('span',null,x[0])); c.appendChild(el('b', x[2] || '', x[1])); st.appendChild(c); });
+    main.appendChild(st);
+    // the grid
+    var g = el('div','jc-g'); ['Mon','Tue','Wed','Thu','Fri','Week'].forEach(function(w){ g.appendChild(el('span','jc-w', w)); });
+    var first = new Date(y, mo, 1), lead = (first.getDay() + 6) % 7;   // Monday first
+    var cells = [], weekNet = 0, weekN = 0, weekHas = false;
+    function weekCell(){ var c = el('div','jc-c jc-wk' + (weekHas ? (weekNet > 0 ? ' up' : weekNet < 0 ? ' dn' : '') : ' empty'));
+      if (weekHas){ c.appendChild(el('b',null, (weekNet > 0 ? '+' : '') + j2Money(weekNet))); c.appendChild(el('small',null, weekN + (weekN === 1 ? ' trade' : ' trades'))); }
+      g.appendChild(c); weekNet = 0; weekN = 0; weekHas = false; }
+    var rowDays = 0; if (lead < 5){ for (var i = 0; i < lead; i++) g.appendChild(el('div','jc-c empty')); rowDays = lead; }
+    for (var dn = 1; dn <= nDays; dn++){
+      var dt = new Date(y, mo, dn), wd = dt.getDay();
+      if (wd === 0 || wd === 6){ if (wd === 6 && rowDays){ weekCell(); rowDays = 0; } continue; }   // weekends: Sunday trades count on Monday
+      var d = J2.calM + '-' + String(dn).padStart(2, '0'), es = by[d] || [], sm = j2Sum(es), has = sm.trades > 0, none = !has && es.some(function(e){ return e.kind === 'none'; });
+      var c = el('button','jc-c' + (has ? (sm.net > 0 ? ' up' : sm.net < 0 ? ' dn' : ' flat') : none ? ' none' : '') + (d === tdy ? ' today' : '') + (d > tdy ? ' future' : '')); c.type = 'button';
+      c.appendChild(el('span','jc-n', String(dn)));
+      if (has){ c.appendChild(el('b',null, (sm.net > 0 ? '+' : '') + j2Money(sm.net))); c.appendChild(el('small',null, sm.trades + (sm.trades === 1 ? ' trade' : ' trades') + (sm.winRate !== null ? ' \u00b7 ' + sm.winRate + '%' : ''))); weekNet += sm.net; weekN += sm.trades; weekHas = true; }
+      else if (none) c.appendChild(el('small',null,'No trades'));
+      c.setAttribute('aria-label', j2Long(d) + (has ? ': ' + j2Money(sm.net) + ', ' + sm.trades + ' trades' : none ? ': no-trade day' : ''));
+      (function(d){ c.addEventListener('click', function(){ J2.view = 'day'; J2.day = d; J2.form = J2.recap = J2.none = false; j2Draw(host); }); })(d);
+      g.appendChild(c); rowDays++;
+      if (wd === 5 && dn === nDays){ weekCell(); rowDays = 0; }
+    }
+    var lastWd = new Date(y, mo, nDays).getDay();
+    if (rowDays && lastWd >= 1 && lastWd <= 4){ for (var k = lastWd; k < 5; k++) g.appendChild(el('div','jc-c empty')); weekCell(); }
+    main.appendChild(g);
+    main.appendChild(el('p','j2-dim jc-note','Funded, evaluation and personal trades, as logged. Click a day to open it.'));
+  }
   function j2Rules(main, D, host){
     main.appendChild(el('div','j2-eyebrow','# rules'));
     main.appendChild(el('h3','j2-title', D.me ? 'My trading rules' : (D.name + '\u2019s trading rules')));

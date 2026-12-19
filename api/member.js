@@ -228,7 +228,7 @@ async function communityStats() {
 }
 // files per journal entry, and per hand-in (lecture homework, homework assignments, breakdown mark-ups); index.html matches
 const MAX_FILES = 12;
-const MAX_HANDIN_FILES = 20;
+const MAX_HANDIN_FILES = 200;   // no practical limit on attachments per hand-in
 const MAX_ENTRIES = 5000;   // journal entries per member (about 20 years of daily journaling)
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
