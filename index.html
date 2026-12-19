@@ -5146,7 +5146,10 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
 
   // the P&L calendar: one month, Monday to Friday, each day's P&L and trades, the week's total on the right
   function j2Cal(main, D, host){
-    var by = {}; D.entries.forEach(function(e){ if (!j2Live(e)) return; var d = tradeDay(e.date); (by[d] = by[d] || []).push(e); });
+    // every logged entry lands on a weekday: Sunday counts on Monday (as everywhere in the journal), Saturday on Friday
+    var by = {}; D.entries.forEach(function(e){ if (!j2Live(e) || !e.date) return; var d = tradeDay(e.date), x = new Date(d + 'T12:00:00');
+      if (x.getDay() === 6){ x.setDate(x.getDate() - 1); d = x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+      (by[d] = by[d] || []).push(e); });
     if (!J2.calM){ var last = Object.keys(by).sort().pop(); J2.calM = (last || todayYmd()).slice(0, 7); }
     var y = +J2.calM.slice(0, 4), mo = +J2.calM.slice(5, 7) - 1, nDays = new Date(y, mo + 1, 0).getDate(), tdy = todayYmd();
     main.appendChild(el('div','j2-eyebrow','# p&l-calendar'));
