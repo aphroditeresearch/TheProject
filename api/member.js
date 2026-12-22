@@ -362,7 +362,7 @@ module.exports = async (req, res) => {
   /* ---------- journal ---------- */
   if (action === 'lesson-note') {   // v2: a member's own notes under a lecture (private; empty text deletes)
     const key = String(body.key || '');
-    if (!/^ch[\w]{1,24}-[\w]{1,40}$/.test(key)) return json(res, 400, { error: 'bad_key' });
+    if (!/^(ch[\w]{1,24}-[\w]{1,40}|ml:[\w-]{1,64})$/.test(key)) return json(res, 400, { error: 'bad_key' });
     const text = str(body.text, 20000);
     if (!(await rateLimit('lnote:' + uid, 120, 300))) return json(res, 429, { error: 'slow' });
     if (text.trim()) await kv(['HSET', 'lnotes:' + uid, key, JSON.stringify({ text, at: new Date().toISOString() })]);

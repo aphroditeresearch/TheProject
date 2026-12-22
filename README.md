@@ -34,6 +34,19 @@ Discord is only used to sign in, for roles, and for two feeds: **`DISCORD_PAYOUT
 - **Host lock**: preview deployments are refused unless `ALLOW_PREVIEW=1` or they're the `v2` branch (`PREVIEW_BRANCH`); set `SITE_HOSTS=05project.com,www.05project.com` to refuse any other host.
 - Videos keep playing when the window loses focus (alt-tab). Every page carries the member's faint tiled watermark (Discord ID · @username), like Elevare.
 
+### v2: Modules
+The portal opens on **Modules**: cards for Module 00 – 13, then Daily Breakdowns, Weekly Outlooks, QnA, Masterclasses and Psychology
+(`api/_modules.js` has the list and the rules). Who sees what, by Discord role (higher roles include the lower ones; admins see all):
+- **Grounded** (free; `1546326599119671407`, signs in with Discord): Modules 00 – 03. Journal, Watcher, News, Wins and Profile show the
+  upgrade box, and the server answers "upgrade" to every paid feature.
+- **Awakened** (`1546326866875646084`): + Modules 04 – 08 and the members' series (Daily Breakdowns, Weekly Outlooks, QnA, Masterclasses, Psychology).
+- **Illuminated** (`1554996401979654165`): + Modules 09 – 11. **Enlightened** (`1546326926099222538`): + Modules 12 – 13.
+- Upgrading: LaunchPass (lifetime / monthly) gives the Discord role; "I've paid: refresh my access" re-reads the roles at once.
+- Inside a module, lessons open one after another (watch one through to open the next); the server checks it on every play.
+- Admin → Content → Modules: each module's title, line under the number, description, optional cover picture, and its lessons
+  (title, summary, video upload or YouTube link, captions, length in minutes). The old Lectures / Breakdowns / Advanced content is kept
+  in the database but no longer shown.
+
 ### v2: the Akon v2 / Elevare security core (shared core 1.2.0), ported
 Akon v2 and Elevare now run one shared security core. TPx has the same protections, ported into `api/_sec.js` (library),
 `api/_secadmin.js` (admin tools) and `api/_security.js` (code-side lists), with one difference: TPx's videos aren't on VdoCipher.

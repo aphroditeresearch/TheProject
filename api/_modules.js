@@ -1,0 +1,89 @@
+// The modules: the site's lessons, as cards (Module 00 – 13, then the paid-member series).
+// Who sees what, by Discord role:
+//   Grounded (free, signed in with Discord)  → Modules 00 – 03
+//   Awakened                                  → + Modules 04 – 08, and the paid series
+//   Illuminated                               → + Modules 09 – 11
+//   Enlightened                               → + Modules 12 – 13
+//   Paid series (Daily Breakdowns, Weekly Outlooks, QnA, Masterclasses, Psychology): every paid role
+// Admins see everything. Higher roles include everything below them.
+// Inside a module, lessons open one after another: the next one opens when the previous one is completed.
+// Module titles, descriptions, covers and lessons are edited in Admin → Content → Modules (saved in content.modules).
+const ROLE = {
+  grounded: '1546326599119671407',
+  awakened: '1546326866875646084',
+  illuminated: '1554996401979654165',
+  enlightened: '1546326926099222538',
+};
+const LEVELS = { none: 0, free: 1, awakened: 2, illuminated: 3, enlightened: 4 };
+const TIER_LEVEL = { free: 1, awakened: 2, paid: 2, illuminated: 3, enlightened: 4 };
+const TIER_NAME = { free: 'Free', awakened: 'Awakened', paid: 'Members', illuminated: 'Illuminated', enlightened: 'Enlightened' };
+
+const MODULES = [
+  { id: 'm00', num: '00', title: 'Your Journey Starts Here', sub: 'Start here', tier: 'free' },
+  { id: 'm01', num: '01', title: 'Beginner Content', sub: 'Absolute beginner', tier: 'free' },
+  { id: 'm02', num: '02', title: 'Platform & Execution', sub: 'Platform & execution', tier: 'free' },
+  { id: 'm03', num: '03', title: 'Trading Foundations', sub: 'Trading foundations', tier: 'free' },
+  { id: 'm04', num: '04', title: 'Market Structure', sub: 'Market structure', tier: 'awakened' },
+  { id: 'm05', num: '05', title: 'Core Methodologies', sub: 'Core methodology', tier: 'awakened' },
+  { id: 'm06', num: '06', title: 'Entries', sub: 'Entries', tier: 'awakened' },
+  { id: 'm07', num: '07', title: 'Narrative and Bias', sub: 'Narrative & bias', tier: 'awakened' },
+  { id: 'm08', num: '08', title: 'Order Blocks & Mitigations', sub: 'Order blocks & mitigation', tier: 'awakened' },
+  { id: 'm09', num: '09', title: 'Illuminated Framework', sub: 'Illuminated framework', tier: 'illuminated' },
+  { id: 'm10', num: '10', title: 'Risk Management', sub: 'Risk management', tier: 'illuminated' },
+  { id: 'm11', num: '11', title: 'How to Trade Prop Firms', sub: 'Prop firms', tier: 'illuminated' },
+  { id: 'm12', num: '12', title: 'Enlightened Lectures', sub: 'Enlightened only', tier: 'enlightened' },
+  { id: 'm13', num: '13', title: 'Enlightened Breakdowns', sub: 'Enlightened only', tier: 'enlightened' },
+  { id: 'daily', num: '', title: 'Daily Breakdowns', sub: 'Every trading day', tier: 'paid', group: 'series' },
+  { id: 'weekly', num: '', title: 'Weekly Outlooks', sub: 'Every week', tier: 'paid', group: 'series' },
+  { id: 'qna', num: '', title: 'QnA', sub: 'Your questions, answered', tier: 'paid', group: 'live' },
+  { id: 'masterclass', num: '', title: 'Masterclasses', sub: 'Deep dives', tier: 'paid', group: 'live' },
+  { id: 'psychology', num: '', title: 'Psychology', sub: 'Psychology & discipline', tier: 'paid', group: 'live' },
+];
+const BY_ID = {}; MODULES.forEach((m) => { BY_ID[m.id] = m; });
+
+// the member's level from their Discord roles (admins: everything)
+function levelOf(roles, admin) {
+  if (admin) return LEVELS.enlightened;
+  roles = roles || [];
+  if (roles.includes(ROLE.enlightened)) return LEVELS.enlightened;
+  if (roles.includes(ROLE.illuminated)) return LEVELS.illuminated;
+  if (roles.includes(ROLE.awakened)) return LEVELS.awakened;
+  if (roles.includes(ROLE.grounded)) return LEVELS.free;
+  return LEVELS.none;
+}
+// may this person sign in at all (any of the four roles, or admin)
+function canSignIn(roles, admin) { return levelOf(roles, admin) >= LEVELS.free; }
+function isPaid(roles, admin) { return levelOf(roles, admin) >= LEVELS.awakened; }
+function tierOpen(tier, level) { return level >= (TIER_LEVEL[tier] || 99); }
+
+// the modules with what the admin saved (title, description, cover, lessons)
+function modulesOf(content) {
+  const saved = (content && content.modules && typeof content.modules === 'object') ? content.modules : {};
+  return MODULES.map((m) => {
+    const s = saved[m.id] || {};
+    return Object.assign({}, m, {
+      title: s.title || m.title, sub: s.sub || m.sub, desc: s.desc || '', cover: s.cover || '',
+      lessons: (Array.isArray(s.lessons) ? s.lessons : []).filter((l) => l && l.id && l.title),
+    });
+  });
+}
+// a lesson by its key ("ml:<lesson id>") → { module, lesson, index }
+function findLesson(content, key) {
+  const id = String(key || '').replace(/^ml:/, '');
+  for (const m of modulesOf(content)) {
+    const i = m.lessons.findIndex((l) => l.id === id);
+    if (i >= 0) return { module: m, lesson: m.lessons[i], index: i };
+  }
+  return null;
+}
+// may this member open this lesson: the module's tier, and (inside the module) the previous lesson completed
+function lessonOpen(found, level, progress, admin) {
+  if (!found) return false;
+  if (admin) return true;
+  if (!tierOpen(found.module.tier, level)) return false;
+  if (found.index === 0) return true;
+  const prev = found.module.lessons[found.index - 1];
+  return !!(progress && progress['ml:' + prev.id]);
+}
+
+module.exports = { ROLE, LEVELS, TIER_NAME, MODULES, BY_ID, levelOf, canSignIn, isPaid, tierOpen, modulesOf, findLesson, lessonOpen };

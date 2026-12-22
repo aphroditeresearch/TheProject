@@ -170,6 +170,26 @@ module.exports = async (req, res) => {
   const vault = (o, key) => { if (!o || typeof o.video !== 'string') return; if (PRIVATE_HOST.test(o.video)) o.video = 'vault:' + key; else if (YT.test(o.video)) o.video = 'vault-yt:' + key; };
   out.curriculum.forEach((ch) => ch.lessons.forEach((l) => { vault(l, l.id); (l.parts || []).forEach((p) => vault(p, p.id)); }));
   out.breakdowns.forEach((b) => vault(b, 'bd:' + b.id));
+  // ---- the modules (Module 00 – 14 and the paid series): what this member's role opens; lessons only in open modules ----
+  const MOD = require('./_modules');
+  const level = MOD.levelOf(s.roles, admin);
+  const covers = [];
+  out.access = { level, paid: level >= MOD.LEVELS.awakened, tierNames: MOD.TIER_NAME };
+  out.modules = MOD.modulesOf(content).map((m) => {
+    const open = MOD.tierOpen(m.tier, level);
+    const mins = m.lessons.reduce((t, l) => t + (Number(l.mins) || 0), 0);
+    const o = { id: m.id, num: m.num, title: m.title, sub: m.sub, desc: m.desc, tier: m.tier, group: m.group || 'core', open,
+      count: m.lessons.length, mins, cover: m.cover ? { url: m.cover } : null,
+      lessons: open ? m.lessons.map((l) => {
+        const v = String(l.video || '');
+        return { id: l.id, key: 'ml:' + l.id, title: l.title, summary: l.summary || '', captions: l.captions || '', mins: Number(l.mins) || 0, at: l.at || '',
+          video: PRIVATE_HOST.test(v) ? 'vault:ml:' + l.id : YT.test(v) ? 'vault-yt:ml:' + l.id : '' };
+      }) : [] };
+    if (o.cover) covers.push(o.cover);
+    return o;
+  });
+  await signAll(req, covers, 'url');
+  out.modules.forEach((m) => { m.cover = m.cover ? m.cover.url : ''; });
   await signAll(req, toSign, 'url');
 
   json(res, 200, { content: out });

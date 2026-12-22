@@ -14,8 +14,9 @@ const { gateFor, contentWithDefaults, unitsOf } = require('./_gate');
 const { PRIVATE_HOST, makeSigner } = require('./_blob');
 const SEC = require('./_sec');
 
-const KEY = /^(ch[\w]{1,24}-[\w]{1,40}|hw:[\w-]{1,64}|bd:[\w-]{1,64})$/;
-const LESSON = /^(ch[\w-]{1,80}|bd:[\w-]{1,64})$/;
+const KEY = /^(ch[\w]{1,24}-[\w]{1,40}|hw:[\w-]{1,64}|bd:[\w-]{1,64}|ml:[\w-]{1,64})$/;
+const LESSON = /^(ch[\w-]{1,80}|bd:[\w-]{1,64}|ml:[\w-]{1,64})$/;
+const MOD = require('./_modules');
 const DEVICE_TTL = 120;   // seconds; the page beats every 60 s
 // a YouTube link's video id (YouTube lessons get the same checks; the id is handed out per play, never in the lesson list)
 function ytId(u) { const m = String(u || '').match(/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/|youtube-nocookie\.com\/embed\/)([\w-]{11})/i); return m ? m[1] : ''; }
@@ -35,6 +36,7 @@ function machine(h, req) {
 }
 // the lesson's video file, by key (a lesson, a lesson part, or bd:<breakdown id>)
 function findVideo(content, key) {
+  if (/^ml:/.test(key)) { const f = MOD.findLesson(content, key); return f ? { video: f.lesson.video || '', title: 'Module ' + (f.module.num || f.module.title) + ' \u00b7 ' + f.lesson.title, mod: f } : null; }
   if (/^bd:/.test(key)) { const b = (content.breakdowns || []).find((x) => 'bd:' + x.id === key); return b ? { video: b.video || '', title: b.title || 'Breakdown' } : null; }
   for (const ch of content.curriculum || []) for (const l of ch.lessons || []) for (const u of unitsOf(l)) {
     if (u.id === key) return { video: u.video || '', title: (u === l ? l.title : l.title + ' \u00b7 ' + u.title) || 'Lesson' };
@@ -76,7 +78,11 @@ async function play(req, res, s, b) {
   const it = findVideo(content, key);
   const yt = it ? ytId(it.video) : '';
   if (!it || !it.video || (!yt && !PRIVATE_HOST.test(it.video))) { await SEC.authFail(w, 'unknown lesson ' + key, req); return json(res, 404, { error: 'not_found' }); }
-  if (!admin) {
+  if (!admin && it.mod) {
+    // a module lesson: the member's role (checked with Discord just now) opens the module; inside it, lessons go in order
+    const okMod = MOD.lessonOpen(it.mod, MOD.levelOf(s._freshRoles || s.roles, false), await loadProgress(uid), false);
+    if (!okMod) { await SEC.authFail(w, 'locked lesson', req); await SEC.alert('locked-probe', w, 'tried to play a locked lesson (' + key + ')', req); return json(res, 403, { error: MOD.tierOpen(it.mod.module.tier, MOD.levelOf(s._freshRoles || s.roles, false)) ? 'locked' : 'upgrade' }); }
+  } else if (!admin) {
     const { access } = await gateFor(s, false);
     const a = access.all[key];
     if (!a || !a.open) { await SEC.authFail(w, 'locked lesson', req); await SEC.alert('locked-probe', w, 'tried to play a locked lesson (' + key + ')', req); return json(res, 403, { error: 'locked' }); }
@@ -187,6 +193,12 @@ module.exports = async (req, res) => {
 
   if (!kvConfigured()) return json(res, 202, { saved: false, reason: 'no_storage' });
   // a lesson can only be completed once it's unlocked for this member
+  if (/^ml:/.test(key) && at !== null) {
+    try {
+      const f = MOD.findLesson(await contentWithDefaults(), key);
+      if (!f || !MOD.lessonOpen(f, MOD.levelOf(s.roles, isAdmin(s)), await loadProgress(s.user.id), isAdmin(s))) { await SEC.authFail(SEC.who(s), 'complete locked ' + key, req); return json(res, 403, { error: 'locked' }); }
+    } catch (e) { return json(res, 502, { error: 'storage' }); }
+  }
   if (/^(ch|bd:)/.test(key)) {
     try {
       const { access } = await gateFor(s, isAdmin(s));

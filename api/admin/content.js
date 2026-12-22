@@ -55,6 +55,17 @@ function clean(c) {
       planQs: (Array.isArray(c.settings && c.settings.planQs) ? c.settings.planQs : []).slice(0, 8)
         .map((q) => ({ l: str(q && q.l, 40).replace(/[:\n]/g, ' ').trim(), ph: str(q && q.ph, 120), req: !!(q && q.req) })).filter((q) => q.l),
       recapPh: str(c.settings && c.settings.recapPh, 200) },
+    // the modules: title, line under the number, description, cover picture and lessons, by module id (see _modules.js)
+    modules: (() => {
+      const out = {}, src = c.modules && typeof c.modules === 'object' ? c.modules : {};
+      require('../_modules').MODULES.forEach((m) => {
+        const x = src[m.id]; if (!x || typeof x !== 'object') return;
+        out[m.id] = { title: str(x.title, 80), sub: str(x.sub, 60), desc: str(x.desc, 600), cover: url(x.cover),
+          lessons: arr(x.lessons, 300).map((l) => ({ id: id(l && l.id), title: str(l && l.title, 160), summary: str(l && l.summary, 4000),
+            video: url(l && l.video), captions: url(l && l.captions), mins: Math.max(0, Math.min(1440, Math.round(Number(l && l.mins) || 0))), at: date(l && l.at) })).filter((l) => l.id && l.title) };
+      });
+      return out;
+    })(),
     updatedAt: new Date().toISOString(),
   };
 }

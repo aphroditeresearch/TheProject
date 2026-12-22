@@ -396,6 +396,15 @@ function embeddedBrowser(req) {
   if (process.env.STRICT_BROWSER !== '1') return false;
   return !!ch && /Chrome\/\d/.test(ua) && !/"Google Chrome"|"Brave"/.test(ch);
 }
+// what a free member may use: sign-in, the session, the lesson list (not the news), playing and completing their lessons,
+// notes under lessons, agreeing to the rules, asking for help and the page's own reports
+function freeOk(req) {
+  const u = String(req.url || '');
+  if (/^\/api\/(session|login|callback|progress)\b/.test(u)) return true;
+  if (/^\/api\/content\b/.test(u)) return !/[?&]news=/.test(u);
+  if (/^\/api\/member\b/.test(u)) return req.method === 'GET' ? /[?&]lnotes=1\b/.test(u) : ['agree', 'help', 'flag', 'lesson-note'].includes(bodyAction(req));
+  return false;
+}
 const PUBLIC_ROUTES = /^\/api\/(login|callback)\b/;   // signing in and out
 function guard(handler, kind) {
   return async (req, res) => {
@@ -442,6 +451,8 @@ function guard(handler, kind) {
         // not agreed to the rules yet: only the session check, the agreement itself and signing out answer
         const ROUTE = String(req.url || '');
         if (!isStaff(s) && !/^\/api\/(session|login|callback)\b/.test(ROUTE) && !(/^\/api\/member\b/.test(ROUTE) && bodyAction(req) === 'agree') && !(await agreement(s.user.id))) return json(res, 403, { error: 'agree' });
+        // free members (Grounded): their modules, notes, help and the session; every paid feature answers "upgrade"
+        if (!isStaff(s) && !require('./_modules').isPaid(s.roles, false) && !freeOk(req)) return json(res, 403, { error: 'upgrade' });
         if (!s.seen || Date.now() - s.seen > 60000) { s.seen = Date.now(); try { await kv(['SET', 'sess:' + s.sid, JSON.stringify(s), 'EX', String(SESSION_TTL)]); } catch (e) {} }
         // timed out: nothing works for a few minutes (signing in, signing out and the session check still answer, so the page can say so)
         if (kind !== 'page' && !helpOnly && !isStaff(s)) { const t = await timeoutOf(s.user.id); if (t) return json(res, 423, Object.assign({ error: 'timeout', why: require('./_sec').reason('timeout'), help: true }, t)); }

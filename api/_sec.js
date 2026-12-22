@@ -499,8 +499,9 @@ async function freshAccess(s, req) {
   if (m.status !== 200) return 'discord';
   const roles = m.data.roles || [];
   const need = L.env('MEMBER_ROLE_ID', true);
-  const blockedWhy = (need && roles.indexOf(need) < 0) ? 'no_access' : await require('./_gate').signInBlock(s.user.id, roles, false);
+  const blockedWhy = (need && roles.indexOf(need) < 0 && !require('./_modules').canSignIn(roles, false)) ? 'no_access' : await require('./_gate').signInBlock(s.user.id, roles, false);
   if (blockedWhy) { await alert('role-removed', who(s), 'access role gone', req); return blockedWhy; }
+  s._freshRoles = roles;   // the roles right now (a member who just upgraded gets their new modules at once)
   return null;
 }
 

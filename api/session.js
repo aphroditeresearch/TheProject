@@ -19,7 +19,9 @@ module.exports = async (req, res) => {
   if (early) return json(res, 401, { error: early }, [await destroySession(req, 'no_access')]);
 
   const cookies = [];
-  if (Date.now() - (s.rolesAt || 0) > ROLE_REFRESH_MS && s.at) {
+  // ?refresh=1: re-read the Discord roles now (a free member who just upgraded on LaunchPass), at most 6 times in 10 minutes
+  const force = /[?&]refresh=1\b/.test(req.url || '') && await require('./_lib').rateLimit('rolecheck:' + s.user.id, 6, 600);
+  if ((force || Date.now() - (s.rolesAt || 0) > ROLE_REFRESH_MS) && s.at) {
     const guildId = env('DISCORD_GUILD_ID');
     const member = await discord('/users/@me/guilds/' + guildId + '/member', s.at);
     if (member.status === 404) {                       // left or was removed from the server
@@ -28,7 +30,7 @@ module.exports = async (req, res) => {
     }
     if (member.status === 200) {
       const required = env('MEMBER_ROLE_ID', true);
-      if (!staff && required && !(member.data.roles || []).includes(required)) {
+      if (!staff && required && !(member.data.roles || []).includes(required) && !require('./_modules').canSignIn(member.data.roles, false)) {
         await require('./_sec').alert('role-removed', require('./_sec').who(s), 'access role gone', req);
         return json(res, 401, { error: 'no_access' }, [await destroySession(req, 'no_access')]);
       }
@@ -59,7 +61,8 @@ module.exports = async (req, res) => {
     relaxed = Number(await SEC.r('SISMEMBER', 'relaxed', s.user.id)) === 1;
   } catch (e) {}
   json(res, 200, { user: s.user, roles: s.roles, progress, isAdmin: isAdmin(s), needsMfa: adminNoMfa, ip: clientIp(req), timeout, agreed, rules: agreed ? undefined : { v: L2.RULES_V, text: L2.RULES_TEXT.split('{CODE}').join(code) },
-    code, sic, standing, held: held ? { reason: SEC.reason('review') } : null, relaxed }, cookies);
+    code, sic, standing, held: held ? { reason: SEC.reason('review') } : null, relaxed,
+    level: require('./_modules').levelOf(s.roles, staff), paid: require('./_modules').isPaid(s.roles, staff) }, cookies);
 };
 
 module.exports = require('./_lib').guard(module.exports, 'json');

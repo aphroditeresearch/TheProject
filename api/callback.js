@@ -50,7 +50,7 @@ module.exports = async (req, res) => {
   // 3. who can use the site: admins, and members with Awakened, Illuminated or Enlightened (not Grounded)
   const required = env('MEMBER_ROLE_ID', true);
   const admin = adminIds().includes(me.data.id);
-  if (!admin && required && !(member.data.roles || []).includes(required)) return fail('no_access');
+  if (!admin && required && !(member.data.roles || []).includes(required) && !require('./_modules').canSignIn(member.data.roles, false)) return fail('no_access');
   const blockedWhy = await signInBlock(me.data.id, member.data.roles || [], admin);
   if (blockedWhy) return fail(blockedWhy);
   if (!kvConfigured()) return fail('setup');

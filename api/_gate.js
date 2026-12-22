@@ -332,6 +332,8 @@ async function signInBlock(userId, roles, admin) {
   try { curriculum = (await contentWithDefaults()).curriculum; } catch (e) {}
   const allowed = chapterRoles(curriculum).concat([ROLES.awakened, ROLES.illuminated, ROLES.enlightened]);
   if ((roles || []).some((r) => allowed.includes(r))) return null;
+  // free members (the Grounded role) sign in too: they get Modules 00 – 03 (see _modules.js)
+  if (require('./_modules').canSignIn(roles, false)) return null;
   return 'no_access';
 }
 

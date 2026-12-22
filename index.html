@@ -1419,6 +1419,60 @@ img,video{-webkit-user-drag:none;user-drag:none}
   padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .wall-in{width:100%;max-width:440px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px;padding:34px 30px 28px;background:var(--panel);border:2px solid var(--ink);box-shadow:none}
 .wall .wm{font-size:30px}
+/* ---------- Modules ---------- */
+.mods-sec{margin-top:30px}
+.mods-sec:first-child{margin-top:8px}
+.mods-h{margin:0 0 14px;font:500 11px var(--sans);letter-spacing:.32em;text-transform:uppercase;color:var(--muted)}
+.mods-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:16px}
+.mc{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;transition:border-color .2s,transform .2s}
+.mc:hover,.mc:focus-visible{border-color:#2A3644;transform:translateY(-2px);outline:none}
+.mc-cov{position:relative;aspect-ratio:16/10;overflow:hidden;display:grid;place-items:center;isolation:isolate;
+  background:radial-gradient(120% 90% at 30% 20%,#173A7A 0%,#0C2154 45%,#061232 100%)}
+.mc-cov::before{content:'';position:absolute;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .016' numOctaves='4' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .62 0 0 0 0 1 0 0 0 1.25 -.42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") center/cover;opacity:.9}
+.mc-cov::after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(80% 70% at 50% 50%,transparent 40%,rgba(3,8,20,.55) 100%)}
+.mc-series{background:radial-gradient(120% 90% at 30% 20%,#123F5A 0%,#0A2438 45%,#04121C 100%)}
+.mc-live{background:radial-gradient(120% 90% at 30% 20%,#2A1F66 0%,#171042 45%,#0A0722 100%)}
+.mc-cov.has-img::before,.mc-cov.has-img::after{display:none}
+.mc-cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.mc-cov.has-img .mc-tx{display:none}
+.mc-tx{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 14px;text-align:center}
+.mc-big{font:800 clamp(22px,2.2vw,30px)/1 var(--sans);letter-spacing:.02em;color:#F4F7FB;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.mc-big.mc-long{font-size:clamp(17px,1.6vw,22px)}
+.mc-sub{font:600 8.5px var(--sans);letter-spacing:.34em;text-transform:uppercase;color:rgba(220,230,245,.75)}
+.mc-new,.mc-lock{position:absolute;top:10px;left:10px;font:600 11px var(--sans);padding:4px 8px;border-radius:5px}
+.mc-new{background:#2E9E57;color:#fff}
+.mc-lock{display:inline-flex;align-items:center;gap:5px;background:rgba(5,8,12,.78);color:#D7DEE6;border:1px solid rgba(255,255,255,.12)}
+.mc-lock svg{width:12px;height:12px}
+.mc.locked .mc-cov{filter:saturate(.55) brightness(.6)}
+.mc-b{display:flex;flex-direction:column;gap:8px;padding:14px 16px 14px;flex:1}
+.mc-b h4{margin:0;font:600 15px/1.3 var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-d{margin:0;font-size:13px;line-height:1.45;color:#B9C2CC;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
+.mc-p{display:flex;align-items:center;gap:10px;margin-top:auto}
+.mc-bar{flex:1;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.mc-bar i{display:block;height:100%;background:#3FB26A;border-radius:4px}
+.mc-pc{font:600 11.5px var(--sans);color:#C9D0D8;font-variant-numeric:tabular-nums}
+.mc-up{margin-top:auto;font:600 12px var(--sans);color:var(--blue-hi)}
+.mc-m{font-size:11.5px;color:var(--muted)}
+.mods-free{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 0 10px;padding:14px 18px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.mods-free[hidden]{display:none}
+.mf-t{display:flex;flex-direction:column;gap:3px;max-width:720px}
+.mf-t b{font-size:14px}.mf-t span{font-size:13px;color:#B9C2CC;line-height:1.45}
+.mods-free .mf-go{margin:0;width:auto;padding:12px 28px}
+.mod-head{display:flex;flex-direction:column;gap:6px;margin:4px 0 22px}
+.mod-head h2{margin:0;font:700 clamp(26px,3vw,36px)/1.1 var(--sans);letter-spacing:-.01em}
+.mod-back{align-self:flex-start;font:500 12px var(--sans);letter-spacing:.06em;color:var(--muted);text-decoration:none;margin-bottom:6px}
+.mod-back:hover{color:var(--ink)}
+.mod-desc{margin:0;max-width:760px;color:#B9C2CC;line-height:1.55}
+.ug{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ug-plan{display:flex;flex-direction:column;gap:3px;padding:14px;border:1px solid var(--line);border-radius:6px;text-decoration:none;color:var(--ink);background:#0A0E13}
+.ug-plan:hover{border-color:var(--blue-hi)}
+.ug-plan b{font-size:15px}.ug-plan span{font-size:12px;color:var(--muted)}
+.tab.tab-lk{opacity:.5}
+.mod-ed-h{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:none;border:0;color:var(--ink);cursor:pointer;padding:4px 0;text-align:left;font:inherit}
+.mod-ed-m.open{border-color:#2A3644}
+@media (max-width:600px){ .mods-grid{grid-template-columns:1fr 1fr;gap:10px} .mc-b{padding:10px 11px} .mc-b h4{font-size:13px} .mc-d{font-size:12px} .mc-big{font-size:18px} .mc-sub{font-size:7px;letter-spacing:.2em} .ug{grid-template-columns:1fr} }
+@media (max-width:380px){ .mods-grid{grid-template-columns:1fr} }
+
 .sx-wall{z-index:260;background:rgba(5,7,10,.86)}
 .sx-wall p{margin:0;color:var(--muted);line-height:1.55}
 .sx-btns{display:flex;flex-wrap:wrap;gap:10px}
@@ -2375,9 +2429,10 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         <div class="wm sm brand lockup" aria-label="The Project"><span class="wm-g tp-g" aria-hidden="true"><span class="tp-svg"></span></span><i class="lk-div" aria-hidden="true"></i><span class="wm-g" aria-hidden="true"><span class="wm-svg"></span></span></div>
         <nav class="tabs" aria-label="Portal">
           <span class="tab-ink" id="tab-ink" aria-hidden="true"></span>
-          <a class="tab" href="#lectures" data-tab="lectures">Lectures</a>
+          <a class="tab" href="#modules" data-tab="modules">Modules</a>
+          <a class="tab" href="#lectures" data-tab="lectures" hidden>Lectures</a>
           <a class="tab" href="#homework" data-tab="homework">Homework <span class="badge" id="hw-badge" hidden>0</span></a>
-          <a class="tab" href="#breakdowns" data-tab="breakdowns">Breakdowns</a>
+          <a class="tab" href="#breakdowns" data-tab="breakdowns" hidden>Breakdowns</a>
           <a class="tab" href="#journal" data-tab="journal">Journal</a>
           <a class="tab" href="#watcher" data-tab="watcher">Watcher <span class="badge" id="wt-badge" hidden>0</span></a>
           <a class="tab" href="#news" data-tab="news">News</a>
@@ -2403,6 +2458,35 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
 
     <div class="pv-bar" id="pv-bar" hidden><span><b id="pv-name">Awakened</b> preview &#xb7; locked and blurred the way a member on this step sees it. Nothing is marked done, and hand-ins are off.</span><button class="btn-s" type="button" id="pv-off">Back to admin view</button></div>
     <div class="annc" id="annc" aria-label="Announcements"></div>
+
+    <!-- MODULES: the cards (Module 00 – 13 and the members' series), and one module's lessons -->
+    <main class="main wide" data-view="modules" hidden>
+      <div class="hello">
+        <span class="eyebrow">Member portal</span>
+        <h2>Welcome back <span class="js-first">Member</span>.</h2>
+      </div>
+      <div class="mods-free" id="mods-free" hidden></div>
+      <div id="mods"></div>
+      <div class="mod-one" id="mod-one" hidden>
+        <div class="mod-head">
+          <a class="mod-back" href="#modules">&#x2190; All modules</a>
+          <span class="eyebrow" id="mod-kick"></span>
+          <h2 id="mod-title"></h2>
+          <p class="mod-desc" id="mod-desc"></p>
+        </div>
+        <div class="course">
+          <aside class="side" aria-label="Lessons">
+            <div class="prog" aria-live="polite">
+              <div class="prog-top"><span class="prog-pc" id="mx-pc">0<span>%</span></span><span class="prog-sub" id="mx-sub">0 lessons</span></div>
+              <div class="pbar" aria-hidden="true"><span class="trk"></span><span class="fill" id="mx-fill"></span><span class="ring0" id="mx-ring" style="left:0"></span></div>
+            </div>
+            <div class="side-tools" id="mx-tools"></div>
+            <div id="mx-groups" class="side-list"></div>
+          </aside>
+          <section class="pane" id="mx-pane" aria-live="polite"></section>
+        </div>
+      </div>
+    </main>
 
     <!-- LECTURES -->
     <main class="main wide" data-view="lectures">
@@ -2569,6 +2653,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       <nav class="adm-nav adm-sub" id="adm-nav" aria-label="Section">
         <button type="button" data-g="review" data-sec="review" aria-pressed="false">Hand-ins</button>
         <button type="button" data-g="journal" data-sec="journal" aria-pressed="true">Journal</button>
+        <button type="button" data-g="content" data-sec="modules" aria-pressed="false">Modules</button>
         <button type="button" data-g="content" data-sec="announcements" aria-pressed="false">Announcements</button>
         <button type="button" data-g="content" data-sec="lectures" aria-pressed="false">Lectures</button>
         <button type="button" data-g="content" data-sec="breakdowns" aria-pressed="false">Breakdowns</button>
@@ -3346,6 +3431,8 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (typeof c.level === 'number') LEVEL = c.level;
     if ('next' in c) NEXT = c.next || null;
     if (c.promotion) PROMO = c.promotion;
+    if (Array.isArray(c.modules)){ MODS = c.modules; if (MOD_OPEN) MOD_OPEN = MODS.filter(function(x){ return x.id === MOD_OPEN.id && x.open; })[0] || null; }
+    if (c.access) ACCESS = c.access;
     var a = accessSig(c); LAST_SIG = a.sig; LAST_ST = a.st;
   }
   /* ---------- keep a member's lessons in step with admin reviews ----------
@@ -3617,13 +3704,14 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   var TRACKS = {
     lx: { groups: lectureGroups, unit:['lesson','lessons'], verb:'finished', doneLabel:'Mark complete', doneOn:'Completed', empty:'No lessons yet.' },
     bx: { groups: breakdownGroups, unit:['breakdown','breakdowns'], verb:'watched', doneLabel:'Mark watched', doneOn:'Watched', empty:'A new breakdown is posted every day. They show up here in order.', sideEmpty:'Nothing posted yet.' },
-    ax: { groups: advancedGroups, unit:['lecture','lectures'], verb:'finished', doneLabel:'Mark complete', doneOn:'Completed', empty:'Advanced lectures show up here as they\'re posted.', sideEmpty:'Nothing posted yet.' }
+    ax: { groups: advancedGroups, unit:['lecture','lectures'], verb:'finished', doneLabel:'Mark complete', doneOn:'Completed', empty:'Advanced lectures show up here as they\'re posted.', sideEmpty:'Nothing posted yet.' },
+    mx: { groups: function(){ return moduleGroups(); }, unit:['lesson','lessons'], verb:'finished', doneLabel:'Mark complete', doneOn:'Completed', empty:'Lessons for this module are on the way.', sideEmpty:'No lessons yet.' }
   };
   function flat(groups, onlyOpen){ var a=[]; groups.forEach(function(g){ if (!onlyOpen || !g.locked) g.items.forEach(function(it){
       (it.children || [it]).forEach(function(x){ if (!onlyOpen || !x.locked) a.push(x); }); }); }); return a; }
   var openParents = {};
   // sidebar filters: search + Completed (lectures, advanced); type + Completed (breakdowns)
-  var FILTERS = { lx:{ q:'', show:'all' }, bx:{ kind:'all', show:'all' }, ax:{ q:'', show:'all' } };
+  var FILTERS = { lx:{ q:'', show:'all' }, bx:{ kind:'all', show:'all' }, ax:{ q:'', show:'all' }, mx:{ q:'', show:'all' } };
   function itemDone(it){ return it.parent ? it.children.every(function(k){ return k.lesson && k.lesson.passed; }) : !!(it.lesson && it.lesson.passed); }
   function matchItem(id, it){
     var F = FILTERS[id], txt = ((it.pre || '') + ' ' + (it.fullTitle || it.title || '') + ' ' + (it.children || []).map(function(k){ return k.title; }).join(' ')).toLowerCase();
@@ -3928,7 +4016,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if ((needs && src) || isDone) { pane.appendChild(status); paintStatus((watch[cur.key]||{}).max && 0); }
     if (cur.summary) pane.appendChild(el('p','sum',cur.summary));
     var acts = el('div','pacts');
-    if (!needs && id === 'lx'){
+    if (!needs && (id === 'lx' || id === 'mx')){
       var mb = el('button','pbtn pri'+(isDone?' on':'')); mb.type='button';
       mb.innerHTML = isDone ? checkSvg : ''; mb.appendChild(document.createTextNode(isDone ? T.doneOn : T.doneLabel));
       mb.setAttribute('aria-pressed', isDone?'true':'false');
@@ -3937,13 +4025,13 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     }
     var idx = avail.indexOf(cur), nxt = avail[idx+1];
     var allU = flat(groups, false), ci2 = allU.findIndex(function(x){ return x.key === cur.key; }), lockedAhead = allU.slice(ci2 + 1).some(function(x){ return x.locked; });
-    var nb = el('button','pbtn', nxt ? 'Next: ' + (nxt.fullTitle || nxt.title) : lockedAhead ? (id === 'lx' ? 'Finish this one to unlock the next' : 'Hand in below to unlock the next one') : 'All caught up'); nb.type='button'; nb.disabled = !nxt;
+    var nb = el('button','pbtn', nxt ? 'Next: ' + (nxt.fullTitle || nxt.title) : lockedAhead ? (id === 'lx' || id === 'mx' ? 'Finish this one to unlock the next' : 'Hand in below to unlock the next one') : 'All caught up'); nb.type='button'; nb.disabled = !nxt;
     nb.addEventListener('click', function(){ if (!nxt) return; current[id]=nxt.key; saveCurrent(); renderTrack(id); window.scrollTo({top:0, behavior: reduce?'auto':'smooth'}); });
     acts.appendChild(nb);
     if (cur.link){ var a = el('a','pbtn','Open link'); a.href=cur.link; a.target='_blank'; a.rel='noopener'; acts.appendChild(a); }
     pane.appendChild(acts);
-    if (cur.lesson && id === 'lx') pane.appendChild(notesPanel(cur));
-    if (cur.lesson) pane.appendChild(handinPanel(cur, !src || !needs || !!doneSet[cur.key], id));   // lectures: optional homework hand-in
+    if (cur.lesson && (id === 'lx' || id === 'mx')) pane.appendChild(notesPanel(cur));
+    if (cur.lesson && id !== 'mx') pane.appendChild(handinPanel(cur, !src || !needs || !!doneSet[cur.key], id));   // lectures: optional homework hand-in
     saveCurrent();
   }
 
@@ -4174,7 +4262,170 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   function mustWatch(id, it){ return id === 'bx' || id === 'ax' ? false : (id === 'lx' || !!it.video); }   // breakdowns and advanced lectures can be skipped through
   // In demo mode, lessons without a video play the site's sample clip so the watch-to-complete flow can be tried.
   function videoFor(id, it){ return it.video || (DEMO_MODE && id === 'lx' ? 'sample.mp4' : ''); }
-  function renderCurriculum(){ renderTrack('lx'); renderProfileAccess(); }
+
+  /* =====================================================================
+     MODULES: the lessons as cards, like a course library. Module 00 – 13, then the members' series.
+     Free members (Grounded role) get 00 – 03; Awakened adds 04 – 08 and the series; Illuminated 09 – 11; Enlightened 12 – 13.
+     Inside a module, lessons open one after another (the server checks it too). A module opens on its own page with
+     the same player, notes and progress as before (track "mx").
+     ===================================================================== */
+  var MODS = [], ACCESS = { level:0, paid:false }, MOD_OPEN = null;
+  var UPGRADE = { lifetime:'https://www.launchpass.com/theproject/lifetime', monthly:'https://www.launchpass.com/theproject/monthly' };
+  var TIER_LABEL = { free:'Free', awakened:'Awakened', illuminated:'Illuminated', enlightened:'Enlightened', paid:'Members' };
+  var PAID_VIEWS = ['journal','watcher','news','wins','profile'];
+  function isPaidMember(){ return DEMO_MODE || adminView() || !!(SESSION && SESSION.paid) || !!ACCESS.paid; }
+  function modTitle(m){ return m.num ? 'Module ' + m.num + ' \u2014 ' + m.title : m.title; }
+  function modDone(m){ return (m.lessons || []).filter(function(l){ return doneSet[l.key]; }).length; }
+  function fmtMins(n){ n = Math.round(n || 0); if (!n) return ''; var h = Math.floor(n / 60), m = n % 60; return h ? h + 'h' + (m ? ' ' + m + 'm' : '') : m + 'm'; }
+  function modMeta(m){ return [m.count + ' ' + (m.count === 1 ? 'lesson' : 'lessons'), fmtMins(m.mins)].filter(Boolean).join(' \u00b7 '); }
+  function modIsNew(m){ var wk = Date.now() - 7 * 864e5; return (m.lessons || []).some(function(l){ return l.at && Date.parse(l.at) > wk && !doneSet[l.key]; }); }
+  // the cover: a picture the admin uploaded, or the module's number on the house cloud background
+  function modCover(m){
+    var c = el('div','mc-cov mc-' + (m.group || 'core') + (m.cover ? ' has-img' : ''));
+    if (m.cover){ var im = new Image(); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.src = m.cover; im.onerror = function(){ c.classList.remove('has-img'); im.remove(); }; c.appendChild(im); }
+    var big = m.num ? 'MODULE ' + m.num : m.title.toUpperCase(), tx = el('div','mc-tx');
+    tx.appendChild(el('b','mc-big' + (!m.num && big.replace(/\s.*/, '').length > 9 ? ' mc-long' : ''), big)); if (m.sub) tx.appendChild(el('span','mc-sub', m.sub)); c.appendChild(tx);
+    return c;
+  }
+  function modCard(m){
+    var lk = !m.open, card = el('article','mc' + (lk ? ' locked' : '')); card.tabIndex = 0; card.setAttribute('role','link');
+    card.setAttribute('aria-label', modTitle(m) + (lk ? ' (locked: ' + TIER_LABEL[m.tier] + ')' : ''));
+    var cov = modCover(m); card.appendChild(cov);
+    if (lk){ var b = el('span','mc-lock'); b.innerHTML = lockSvg; b.appendChild(document.createTextNode(' ' + TIER_LABEL[m.tier])); cov.appendChild(b); }
+    else if (modIsNew(m)) cov.appendChild(el('span','mc-new','New lesson'));
+    var body = el('div','mc-b'); body.appendChild(el('h4',null, modTitle(m)));
+    body.appendChild(el('p','mc-d', m.desc || (lk ? 'Opens with the ' + TIER_LABEL[m.tier] + ' role.' : '')));
+    if (lk){ var up = el('div','mc-up', isPaidMember() ? 'Opens with the ' + TIER_LABEL[m.tier] + ' role' : 'Upgrade to unlock'); body.appendChild(up); }
+    else { var d = modDone(m), pc = m.count ? Math.round(d / m.count * 100) : 0, pr = el('div','mc-p'), bar = el('span','mc-bar'), fill = el('i');
+      fill.style.width = pc + '%'; bar.appendChild(fill); pr.appendChild(bar); pr.appendChild(el('span','mc-pc', pc + '%')); body.appendChild(pr); }
+    body.appendChild(el('div','mc-m', m.count ? modMeta(m) : 'Lessons coming soon'));
+    card.appendChild(body);
+    var go = function(){ if (lk){ if (!isPaidMember()) upgradeBox(m); else toast(modTitle(m) + ' opens with the ' + TIER_LABEL[m.tier] + ' role in Discord.'); return; } location.hash = '#modules/' + m.id; };
+    card.addEventListener('click', go); card.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+    return card;
+  }
+  function renderModuleGrid(){
+    var host = document.getElementById('mods'); host.textContent = '';
+    var sets = [['core','Modules'], ['series','Breakdowns'], ['live','More for members']];
+    sets.forEach(function(s){
+      var list = MODS.filter(function(m){ return (m.group || 'core') === s[0]; }); if (!list.length) return;
+      var sec = el('section','mods-sec'); sec.appendChild(el('h3','mods-h', s[1]));
+      var grid = el('div','mods-grid'); list.forEach(function(m){ grid.appendChild(modCard(m)); }); sec.appendChild(grid); host.appendChild(sec);
+    });
+    if (!MODS.length) emptyState(host, 'Loading modules\u2026', '');
+    var fr = document.getElementById('mods-free'); fr.textContent = ''; fr.hidden = isPaidMember();
+    if (!fr.hidden){
+      var t = el('div','mf-t'); t.appendChild(el('b',null,'Free plan')); t.appendChild(el('span',null,'Modules 00 \u2013 03 are yours. Upgrade for every module, the daily breakdowns, weekly outlooks, QnA, masterclasses, the journal and more.'));
+      fr.appendChild(t); var ub = el('button','d2-btn mf-go','Upgrade'); ub.type = 'button'; ub.addEventListener('click', function(){ upgradeBox(); }); fr.appendChild(ub);
+    }
+  }
+  function moduleGroups(){
+    var m = MOD_OPEN; if (!m) return [];
+    var items = (m.lessons || []).map(function(l, i){
+      var prev = i ? m.lessons[i - 1] : null, lk = !!prev && !doneSet[prev.key] && !adminView();
+      return { key: l.key, num: i + 1, title: l.title, fullTitle: l.title, video: l.video || '', captions: l.captions || '', summary: l.summary || '',
+        locked: lk, lockMsg: lk ? 'Finish \u201c' + prev.title + '\u201d to unlock this.' : '', lesson: { id: l.id, passed: !!doneSet[l.key] },
+        kicker: (m.num ? 'Module ' + m.num : m.title) + ' \u00b7 Lesson ' + (i + 1) };
+    });
+    return [{ id: m.id, name: m.title, locked:false, lockMsg:'', items: items }];
+  }
+  function renderModules(id){
+    var one = document.getElementById('mod-one'), grid = document.getElementById('mods'), fr = document.getElementById('mods-free');
+    var m = id && MODS.filter(function(x){ return x.id === id; })[0];
+    if (m && !m.open){ if (!isPaidMember()) upgradeBox(m); else toast(modTitle(m) + ' opens with the ' + TIER_LABEL[m.tier] + ' role in Discord.'); try { history.replaceState(null, '', '#modules'); } catch (e) {} m = null; }
+    if (!m){ MOD_OPEN = null; one.hidden = true; grid.hidden = false; var h0 = one.parentNode.querySelector('.hello'); if (h0) h0.hidden = false; renderModuleGrid(); return; }
+    MOD_OPEN = m; grid.hidden = true; fr.hidden = true; one.hidden = false;
+    var hi = one.parentNode.querySelector('.hello'); if (hi) hi.hidden = true;
+    document.getElementById('mod-kick').textContent = m.num ? 'Module ' + m.num : (m.sub || '');
+    document.getElementById('mod-title').textContent = m.title;
+    var ds = document.getElementById('mod-desc'); ds.textContent = m.desc || ''; ds.hidden = !m.desc;
+    renderTrack('mx');
+  }
+  // the upgrade box: LaunchPass gives the paid Discord role right after paying; then the site re-reads the roles
+  function upgradeBox(m){
+    var x = el('div','ug');
+    [['Lifetime', 'One payment, yours for good', UPGRADE.lifetime], ['Monthly', 'Billed every month', UPGRADE.monthly]].forEach(function(p){
+      var a = el('a','ug-plan'); a.href = p[2]; a.target = '_blank'; a.rel = 'noopener'; a.appendChild(el('b',null,p[0])); a.appendChild(el('span',null,p[1])); x.appendChild(a); });
+    sxNotice(m ? 'Unlock ' + modTitle(m) : 'Unlock the full Project',
+      'You\u2019re on the free plan (Modules 00 \u2013 03). Members get Modules 04 \u2013 08 straight away, then Illuminated and Enlightened modules as they rise, plus the daily breakdowns, weekly outlooks, QnA, masterclasses, psychology, the journal, the Watcher, news and wins. Pay with LaunchPass and your Discord role updates at once.',
+      [['I\u2019ve paid: refresh my access', function(){ upgradeCheck(); }, true], ['Not now']], { extra: x });
+  }
+  function upgradeCheck(){
+    toast('Checking your Discord role\u2026');
+    fetch('/api/session?refresh=1', { credentials:'same-origin', cache:'no-store' }).then(function(r){ return r.json(); }).then(function(j){
+      if (j && j.paid){ toast('Welcome in. Loading your modules\u2026'); setTimeout(function(){ location.replace('/?signedin=1#modules'); }, 800); }
+      else toast('Your Discord role hasn\u2019t changed yet. It can take a minute after paying; try again shortly.');
+    }).catch(function(){ toast('Couldn\u2019t check. Try again in a moment.'); });
+  }
+  function paintPaidTabs(){
+    var paid = isPaidMember();
+    PAID_VIEWS.forEach(function(v){ var t = document.querySelector('.tab[data-tab="' + v + '"]'); if (!t) return; t.classList.toggle('tab-lk', !paid); });
+  }
+
+  /* ---------- Admin → Content → Modules ---------- */
+  var MODED = { open:null };
+  function modulesEditor(){
+    var wrap = el('div','adm-list mod-ed');
+    if (!adm.content.modules || typeof adm.content.modules !== 'object' || Array.isArray(adm.content.modules)) adm.content.modules = {};
+    var store = adm.content.modules;
+    var bar = el('div','adm-save'); bar.appendChild(el('span',null,'All changes saved'));
+    var sv = el('button','btn-s pri','Save modules'); sv.type = 'button'; sv.addEventListener('click', function(){ admSave('Modules saved.'); }); bar.appendChild(sv);
+    function mark(){ adm.dirty = true; bar.querySelector('span').textContent = 'Unsaved changes'; }
+    wrap.appendChild(el('p','adm-note','Free (Grounded): Modules 00 \u2013 03. Awakened: 04 \u2013 08 and the members\u2019 series. Illuminated: 09 \u2013 11. Enlightened: 12 \u2013 13. Lessons inside a module open one after another.'));
+    if (!MODS.length) wrap.appendChild(el('p','adm-note','Loading the modules\u2026 refresh if this stays.'));
+    MODS.forEach(function(m){
+      var x = store[m.id] || (store[m.id] = { title:'', sub:'', desc:'', cover:'', lessons:[] });
+      if (!Array.isArray(x.lessons)) x.lessons = [];
+      var box = el('section','adm-ch mod-ed-m' + (MODED.open === m.id ? ' open' : ''));
+      var hd = el('button','mod-ed-h'); hd.type = 'button';
+      hd.appendChild(el('b',null, (m.num ? m.num + '  ' : '') + (x.title || m.title)));
+      hd.appendChild(el('span','adm-note', TIER_LABEL[m.tier] + ' \u00b7 ' + x.lessons.length + ' lesson' + (x.lessons.length === 1 ? '' : 's') + '  ' + (MODED.open === m.id ? '\u2013' : '+')));
+      hd.addEventListener('click', function(){ MODED.open = MODED.open === m.id ? null : m.id; admRender(); });
+      box.appendChild(hd);
+      if (MODED.open === m.id){
+        var f = el('div','cols');
+        var ti = inputEl('text', x.title, m.title); ti.addEventListener('input', function(){ x.title = ti.value; mark(); });
+        var su = inputEl('text', x.sub, m.sub); su.addEventListener('input', function(){ x.sub = su.value; mark(); });
+        var de = inputEl('textarea', x.desc, 'What this module covers (shows on its card).'); de.rows = 3; de.addEventListener('input', function(){ x.desc = de.value; mark(); });
+        f.appendChild(fld('Title', ti)); f.appendChild(fld('Line under the number', su)); f.appendChild(fld('Description', de));
+        // cover picture (optional)
+        var cv = el('div','vid'), cn = el('span','adm-note', x.cover ? '\u2713 Custom cover' : 'House cover (the module number on the cloud background)');
+        var cu = el('label','up','Upload cover'), cf = el('input'); cf.type = 'file'; cf.accept = 'image/png,image/jpeg,image/webp'; cu.appendChild(cf);
+        var cr = el('button','lnk','Use house cover'); cr.type = 'button'; cr.hidden = !x.cover; cr.addEventListener('click', function(){ x.cover = ''; mark(); admRender(); });
+        cf.addEventListener('change', function(){ var file = cf.files && cf.files[0]; cf.value = ''; if (!file) return;
+          if (file.size > 8 * 1024 * 1024){ toast('That picture is too big (8 MB max).'); return; }
+          cn.textContent = 'Uploading\u2026';
+          uploadFile(file, 'covers/' + safeName(file.name), null).then(function(r){ x.cover = r.url; mark(); toast('Cover uploaded. Save to publish it.'); admRender(); })
+            .catch(function(e){ toast('Upload failed: ' + String((e && e.message) || e)); cn.textContent = 'Upload failed'; }); });
+        cv.appendChild(cu); cv.appendChild(cn); cv.appendChild(cr); f.appendChild(fld('Cover picture (16:10 works best)', cv));
+        box.appendChild(f);
+        x.lessons.forEach(function(l, li){
+          var row = el('div','adm-row'); row.appendChild(el('span','n', (m.num || '') + (m.num ? '.' : '') + (li + 1)));
+          var cols = el('div','cols');
+          var t = inputEl('text', l.title, 'Lesson title'); t.addEventListener('input', function(){ l.title = t.value; mark(); }); cols.appendChild(fld('Title', t));
+          var sm = inputEl('textarea', l.summary, 'A few lines under the video'); sm.rows = 2; sm.addEventListener('input', function(){ l.summary = sm.value; mark(); }); cols.appendChild(fld('Summary', sm));
+          cols.appendChild(fld('Video', videoField(l.video, 'lessons', function(v){ l.video = v; mark(); }), 'Members watch it through before the next lesson opens.'));
+          cols.appendChild(fld('Captions', captionsField(l.captions, 'lessons', function(v){ l.captions = v; mark(); })));
+          var mi = inputEl('number', l.mins || '', 'Minutes'); mi.min = 0; mi.max = 1440; mi.addEventListener('input', function(){ l.mins = Math.max(0, parseInt(mi.value, 10) || 0); mark(); });
+          cols.appendChild(fld('Length in minutes (for the card)', mi));
+          var acts = el('div','sx-acts');
+          var upb = el('button','btn-s','\u2191'); upb.type = 'button'; upb.disabled = !li; upb.setAttribute('aria-label','Move up');
+          upb.addEventListener('click', function(){ x.lessons.splice(li - 1, 0, x.lessons.splice(li, 1)[0]); mark(); admRender(); });
+          var dnb = el('button','btn-s','\u2193'); dnb.type = 'button'; dnb.disabled = li === x.lessons.length - 1; dnb.setAttribute('aria-label','Move down');
+          dnb.addEventListener('click', function(){ x.lessons.splice(li + 1, 0, x.lessons.splice(li, 1)[0]); mark(); admRender(); });
+          acts.appendChild(upb); acts.appendChild(dnb); acts.appendChild(delBtn(function(){ x.lessons.splice(li, 1); mark(); admRender(); }));
+          cols.appendChild(acts); row.appendChild(cols); box.appendChild(row);
+        });
+        var add = el('button','btn-s','+ Add lesson'); add.type = 'button';
+        add.addEventListener('click', function(){ x.lessons.push({ id: rid('l'), title: 'New lesson', summary:'', video:'', captions:'', mins:0, at: new Date().toISOString() }); mark(); admRender(); });
+        box.appendChild(add);
+      }
+      wrap.appendChild(box);
+    });
+    wrap.appendChild(bar);
+    return wrap;
+  }
+  function renderCurriculum(){ renderTrack('lx'); renderProfileAccess(); if (!document.querySelector('[data-view="modules"]').hidden) renderModules(MOD_OPEN && MOD_OPEN.id); paintPaidTabs(); }
   function renderBreakdowns(){
     renderTrack('bx');
     var ok = advOk(); document.querySelectorAll('.lx-switch').forEach(function(sw){ sw.hidden = !ok; });   // Advanced lives inside Breakdowns now
@@ -4454,7 +4705,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   }
   function renderUser(){
     var u = user(), name = u.displayName || u.username || 'Member';
-    document.getElementById('hello-name').textContent = name;
+    document.getElementById('hello-name').textContent = name; document.querySelectorAll('.js-first').forEach(function(x){ x.textContent = name; });
     document.getElementById('bar-name').textContent = name;
     setAvatar(document.getElementById('bar-av'), u);
     setAvatar(document.getElementById('pf-av'), u);
@@ -9084,6 +9335,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         applyContent(j.content); renderContentViews(); adm.dirty = false;
         document.getElementById('adm-note').textContent = 'Last saved ' + new Date(j.content.updatedAt).toLocaleString();
         admRender(); toast(msg || 'Saved.');
+        refreshContent();   // the member-facing modules (cards, lessons) as members get them
       })
       .catch(function(){ toast('Couldn\'t save. Check your connection and try again.'); });
   }
@@ -10528,6 +10780,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       sort: function(a,b){ return bdOrderKey(a).localeCompare(bdOrderKey(b)); },
       meta:function(b){ return (b.section || 'Advanced') + ' \u00b7 added ' + fmtDay(b.createdAt) + (b.video ? ' \u00b7 video' : ''); } }));
     else if (adm.sec === 'lectures') body.appendChild(lecturesEditor());
+    else if (adm.sec === 'modules') body.appendChild(modulesEditor());
     else if (adm.sec === 'coach'){ adm.sec = 'journal'; return admRender(); }
     else if (adm.sec === 'review') body.appendChild(reviewView());
     else if (adm.sec === 'progress') body.appendChild(progressView());
@@ -10544,20 +10797,20 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     b.addEventListener('click', function(){
       var first = document.querySelector('#adm-nav button[data-g="' + b.dataset.g + '"]'), sec = ADM_LAST[b.dataset.g] || (first && first.dataset.sec);
       if (!sec || sec === adm.sec) return;
-      if (adm.dirty && adm.sec === 'lectures'){ toast('Save or reload to leave Lectures. You have unsaved changes.'); return; }
+      if (adm.dirty && (adm.sec === 'lectures' || adm.sec === 'modules')){ toast('Save or reload to leave ' + (adm.sec === 'modules' ? 'Modules' : 'Lectures') + '. You have unsaved changes.'); return; }
       adm.sec = sec; admRender();
     });
   });
   document.querySelectorAll('#adm-nav button').forEach(function(b){
     b.addEventListener('click', function(){
       ADM_LAST[b.dataset.g] = b.dataset.sec;
-      if (adm.dirty && adm.sec === 'lectures' && b.dataset.sec !== 'lectures'){ toast('Save or reload to leave Lectures. You have unsaved changes.'); return; }
+      if (adm.dirty && (adm.sec === 'lectures' || adm.sec === 'modules') && b.dataset.sec !== adm.sec){ toast('Save or reload first. You have unsaved changes.'); return; }
       adm.sec = b.dataset.sec; admRender();
     });
   });
 
   /* ---------- tabs (hash routes) ---------- */
-  var VIEWS = ['lectures','homework','breakdowns','advanced','journal','watcher','news','wins','profile','admin'];
+  var VIEWS = ['modules','lectures','homework','breakdowns','advanced','journal','watcher','news','wins','profile','admin'];
   /* ---------- the Watcher (from Elevare): a live Telegram feed, e.g. the WatcherGuru channel ---------- */
   function tgCall(body){
     if (!BACKEND) return Promise.reject(new Error('offline'));
@@ -10853,8 +11106,14 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   }
   (function(){ var mb = document.getElementById('wt-more'); if (mb) mb.addEventListener('click', function(){ wtLoad(false); }); })();
   function showView(){
-    var v = (location.hash||'').replace('#','');
-    if (VIEWS.indexOf(v) === -1 || (v === 'admin' && !canAdmin()) || (v === 'advanced' && !advOk())){ if (v) try { history.replaceState(null, '', '#lectures'); } catch(e) {} v = 'lectures'; }
+    var v = (location.hash||'').replace('#',''), sub = '';
+    if (v.indexOf('modules/') === 0){ sub = v.slice(8); v = 'modules'; }
+    if (v === 'lectures' || v === 'breakdowns' || v === 'advanced' || v === 'homework') v = '';   // the old tabs live in Modules now
+    if (VIEWS.indexOf(v) === -1 || (v === 'admin' && !canAdmin())){ try { history.replaceState(null, '', '#modules'); } catch(e) {} v = 'modules'; sub = ''; }
+    // free members: the paid tabs open the upgrade box instead
+    if (PAID_VIEWS.indexOf(v) >= 0 && !isPaidMember()){ try { history.replaceState(null, '', '#modules'); } catch(e) {} v = 'modules'; sub = ''; setTimeout(function(){ upgradeBox(); }, 60); }
+    if (v === 'modules') renderModules(sub);
+    paintPaidTabs();
     if (v === 'admin' && !adm.content) admLoad();
     if (v === 'journal') renderJournal();
     if (v === 'watcher') renderWatcher();
@@ -11039,7 +11298,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (SESSION && !SESSION.isAdmin && SESSION.agreed === false){ showAgree(); return; }
     if (!booted){ pendingEnter = true; enter.disabled = true; enter.textContent = 'Loading your portal\u2026'; return; }   // account still loading
     scrim.hidden=true; gateV.hidden=true; portV.hidden=false; rain.start();
-    if (VIEWS.indexOf((location.hash||'').replace('#',''))===-1) { try { history.replaceState(null,'','#lectures'); } catch(e) {} }
+    if (VIEWS.indexOf((location.hash||'').replace('#','').split('/')[0])===-1) { try { history.replaceState(null,'','#modules'); } catch(e) {} }
     showView(); window.scrollTo(0,0); paintWatermark(); setTimeout(showPop, 1200); setTimeout(moveInk, 350); setTimeout(pollNtf, 800); setTimeout(wnPoll, 1500); setTimeout(function(){ nwLoad(false); }, 1200);
   }
   document.getElementById('discord-btn').addEventListener('click', function(){
