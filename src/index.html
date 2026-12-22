@@ -1473,6 +1473,65 @@ img,video{-webkit-user-drag:none;user-drag:none}
 .ug-plan:hover{border-color:var(--blue-hi)}
 .ug-plan b{font-size:15px}.ug-plan span{font-size:12px;color:var(--muted)}
 .tab.tab-lk{opacity:.5}
+.mx-course{grid-template-columns:minmax(0,clamp(300px,25vw,380px)) minmax(0,1fr)!important;align-items:start}
+.mx-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow-y:auto;padding-right:4px}
+.mx-back{align-self:flex-start;font:500 13px var(--sans);color:var(--muted);text-decoration:none}
+.mx-back:hover{color:var(--ink)}
+.mx-mod{display:flex;flex-direction:column;gap:3px}
+.mx-mnum{font:600 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.mx-mod b{font:700 20px/1.2 var(--sans)}
+.mx-mod .mod-desc{font-size:13px;margin-top:2px}
+.mx-prog{display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.mx-prog b{font:600 15px var(--sans)}
+.mx-prog .prog-sub{font-size:13px;color:#B9C2CC}
+.mx-pr{display:flex;align-items:center;gap:12px}
+.mx-bar{flex:1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.mx-bar .fill{display:block;height:100%;background:#3FB26A;border-radius:6px;width:0;transition:width .4s}
+.mx-pr .prog-pc{font:600 13px var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
+.mx-pr .prog-pc span{font-size:inherit;color:inherit}
+.mx-list{display:flex;flex-direction:column;gap:10px}
+.mxl{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.mxl.cur{border-color:#2F3B49;background:#0D1218}
+.mxl-h{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;background:none;border:0;color:var(--ink);cursor:pointer;font:inherit;text-align:left}
+.mxl-h b{flex:1;font:600 14px var(--sans)}
+.mxl-h .chev{color:var(--muted);transition:transform .2s}
+.mxl.shut .chev{transform:rotate(-90deg)}
+.mxl-st{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid #3A4553;color:#05070A}
+.mxl.done .mxl-st{background:#E9EEF3;border-color:#E9EEF3}
+.mxl.lk .mxl-st{border:0;color:var(--muted)}
+.mxl-st svg{width:12px;height:12px}
+.mxl-b{display:flex;gap:12px;align-items:center;padding:10px 14px 12px;border-top:1px solid var(--line);cursor:pointer}
+.mxl.shut .mxl-b{display:none}
+.mxl-b:hover{background:rgba(255,255,255,.025)}
+.mxl.cur .mxl-b{background:rgba(255,255,255,.04)}
+.mxl.lk .mxl-b{cursor:default}
+.mxl-th{position:relative;flex:none;width:96px;aspect-ratio:16/10;border-radius:6px;overflow:hidden;display:grid;place-items:center;
+  background:radial-gradient(120% 90% at 30% 20%,#173A7A 0%,#0C2154 50%,#061232 100%)}
+.mxl-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mxl-n{font:800 18px var(--sans);font-style:normal;color:rgba(240,245,250,.85)}
+.mxl-th.img .mxl-n{display:none}
+.mxl.lk .mxl-th{filter:saturate(.5) brightness(.55)}
+.mxl-ck{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.38)}
+.mxl-ck svg{width:22px;height:22px;padding:4px;border-radius:50%;background:#E9EEF3;color:#05070A}
+.mxl-tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mxl-tx b{font:500 14px/1.35 var(--sans);color:var(--ink);overflow-wrap:anywhere}
+.mxl-tx small{font-size:12px;color:var(--muted)}
+.mx-pane{gap:14px}
+.mx-top{display:flex;justify-content:flex-end;gap:10px}
+.mx-nav{padding:10px 16px;border-radius:8px;border:1px solid var(--line-2,#26303B);background:transparent;color:var(--ink);font:600 14px var(--sans);cursor:pointer}
+.mx-nav.pri{background:#2F6FEB;border-color:#2F6FEB;color:#fff}
+.mx-nav.pri.wait{background:transparent;border-color:var(--line);color:var(--muted)}
+.mx-nav:disabled{opacity:.4;cursor:default}
+.mx-no{font:500 14px var(--sans);color:var(--muted)}
+.mx-h{margin:-6px 0 4px;font:700 clamp(22px,2.2vw,28px)/1.2 var(--sans)}
+.mx-pane .player{border-radius:12px;overflow:hidden}
+.mx-pane .ln{border-radius:10px}
+.mx-pane .ln-h b{letter-spacing:0;text-transform:none;font-size:15px;color:var(--ink)}
+@media (max-width:900px){ .mx-course{grid-template-columns:minmax(0,1fr)!important} .mx-course>.mx-side{position:static;max-height:none;order:2!important;padding:0} .mx-course>.mx-pane{order:1!important} }
+.mx-back2{display:none;margin-right:auto;align-self:center}
+@media (max-width:900px){ .mx-back2{display:block} }
+.mx-pane .mx-h{margin:-6px 0 4px;font:700 clamp(22px,2.2vw,28px)/1.2 var(--sans);letter-spacing:-.005em}
+.mx-pane .player .poster .ptag,.mx-pane .player .poster .num{display:none}
 .mod-ed-h{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:none;border:0;color:var(--ink);cursor:pointer;padding:4px 0;text-align:left;font:inherit}
 .mod-ed-m.open{border-color:#2A3644}
 @media (max-width:600px){ .mods-grid{grid-template-columns:1fr 1fr;gap:10px} .mc-b{padding:10px 11px} .mc-b h4{font-size:13px} .mc-d{font-size:12px} .mc-big{font-size:18px} .mc-sub{font-size:7px;letter-spacing:.2em} .ug{grid-template-columns:1fr} }
@@ -2473,22 +2532,18 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       <div class="mods-free" id="mods-free" hidden></div>
       <div id="mods"></div>
       <div class="mod-one" id="mod-one" hidden>
-        <div class="mod-head">
-          <a class="mod-back" href="#modules">&#x2190; All modules</a>
-          <span class="eyebrow" id="mod-kick"></span>
-          <h2 id="mod-title"></h2>
-          <p class="mod-desc" id="mod-desc"></p>
-        </div>
-        <div class="course">
-          <aside class="side" aria-label="Lessons">
-            <div class="prog" aria-live="polite">
-              <div class="prog-top"><span class="prog-pc" id="mx-pc">0<span>%</span></span><span class="prog-sub" id="mx-sub">0 lessons</span></div>
-              <div class="pbar" aria-hidden="true"><span class="trk"></span><span class="fill" id="mx-fill"></span><span class="ring0" id="mx-ring" style="left:0"></span></div>
-            </div>
-            <div class="side-tools" id="mx-tools"></div>
-            <div id="mx-groups" class="side-list"></div>
+        <div class="course mx-course">
+          <aside class="mx-side" aria-label="Lessons">
+            <a class="mx-back" href="#modules">&#x2190; All modules</a>
+            <div class="mx-mod"><span class="mx-mnum" id="mod-kick"></span><b id="mod-title"></b><p class="mod-desc" id="mod-desc"></p></div>
+            <section class="mx-prog" aria-live="polite">
+              <b>Progress</b>
+              <span class="prog-sub" id="mx-sub">0 lessons</span>
+              <div class="mx-pr"><span class="mx-bar"><i class="fill" id="mx-fill"></i><span id="mx-ring" hidden></span></span><span class="prog-pc" id="mx-pc">0<span>%</span></span></div>
+            </section>
+            <div id="mx-groups" class="mx-list"></div>
           </aside>
-          <section class="pane" id="mx-pane" aria-live="polite"></section>
+          <section class="pane mx-pane" id="mx-pane" aria-live="polite"></section>
         </div>
       </div>
     </main>
@@ -3710,7 +3765,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     lx: { groups: lectureGroups, unit:['lesson','lessons'], verb:'finished', doneLabel:'Mark complete', doneOn:'Completed', empty:'No lessons yet.' },
     bx: { groups: breakdownGroups, unit:['breakdown','breakdowns'], verb:'watched', doneLabel:'Mark watched', doneOn:'Watched', empty:'A new breakdown is posted every day. They show up here in order.', sideEmpty:'Nothing posted yet.' },
     ax: { groups: advancedGroups, unit:['lecture','lectures'], verb:'finished', doneLabel:'Mark complete', doneOn:'Completed', empty:'Advanced lectures show up here as they\'re posted.', sideEmpty:'Nothing posted yet.' },
-    mx: { groups: function(){ return moduleGroups(); }, unit:['lesson','lessons'], verb:'finished', doneLabel:'Mark complete', doneOn:'Completed', empty:'Lessons for this module are on the way.', sideEmpty:'No lessons yet.' }
+    mx: { groups: function(){ return moduleGroups(); }, unit:['lesson','lessons'], verb:'completed', doneLabel:'Mark complete', doneOn:'Completed', empty:'Lessons for this module are on the way.', sideEmpty:'No lessons yet.' }
   };
   function flat(groups, onlyOpen){ var a=[]; groups.forEach(function(g){ if (!onlyOpen || !g.locked) g.items.forEach(function(it){
       (it.children || [it]).forEach(function(x){ if (!onlyOpen || !x.locked) a.push(x); }); }); }); return a; }
@@ -3761,6 +3816,8 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
            || avail.filter(function(it){ return !doneSet[it.key]; })[0] || avail[0] || null;
     if (cur) current[id] = cur.key;
 
+    if (id === 'mx') mxSide(all, cur);   // modules: lesson cards (Whop-style)
+    else {
     var host = document.getElementById(id+'-groups'); host.textContent='';
     drawTools(id, groups);
     var filtering = !!(FILTERS[id].q || FILTERS[id].show !== 'all' || (FILTERS[id].kind && FILTERS[id].kind !== 'all'));
@@ -3833,16 +3890,20 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       nn.appendChild(tx); host.appendChild(nn);
     }
 
+    }
     // content pane
     var pane = document.getElementById(id+'-pane'); pane.textContent='';
     if (!cur && id === 'lx' && LEVEL < 1 && !DEMO_MODE){ emptyState(pane, 'No access yet', 'The site opens with the ' + (CURRICULUM[0] ? CURRICULUM[0].name : 'member') + ' role in Discord.'); return; }
     if (!cur && id === 'lx' && all.length){ emptyState(pane, 'Nothing unlocked yet', (CURRICULUM[0] ? CURRICULUM[0].name : 'The first chapter') + ' unlocks with the ' + (CURRICULUM[0] ? CURRICULUM[0].name : 'member') + ' role in Discord. Ask your mentor if you think you should have it.'); return; }
     if (!cur){ emptyState(pane, id==='bx' ? 'No breakdowns yet' : id==='ax' ? 'No advanced lectures yet' : 'No lessons available', T.empty); return; }
+    if (id === 'mx') mxTop(pane, all, cur);   // Previous / Next, "Lesson 3", the title
+    else {
     var jl = el('button','jump-list', id === 'bx' ? 'All breakdowns' : 'All lessons'); jl.type = 'button';
     jl.addEventListener('click', function(){ var g = document.getElementById(id + '-groups'); var sd = g && g.closest('.side'); if (sd) sd.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block:'start' }); });
     pane.appendChild(jl);
     pane.appendChild(el('span','kick',cur.kicker));
     pane.appendChild(el('h3',null,cur.fullTitle || cur.title));
+    }
     var nt = cur.lesson && cur.lesson.notice;
     if (nt && (nt.title || nt.body)){
       var ban = el('section','lnotice'); ban.setAttribute('role','note');
@@ -4032,9 +4093,9 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     var allU = flat(groups, false), ci2 = allU.findIndex(function(x){ return x.key === cur.key; }), lockedAhead = allU.slice(ci2 + 1).some(function(x){ return x.locked; });
     var nb = el('button','pbtn', nxt ? 'Next: ' + (nxt.fullTitle || nxt.title) : lockedAhead ? (id === 'lx' || id === 'mx' ? 'Finish this one to unlock the next' : 'Hand in below to unlock the next one') : 'All caught up'); nb.type='button'; nb.disabled = !nxt;
     nb.addEventListener('click', function(){ if (!nxt) return; current[id]=nxt.key; saveCurrent(); renderTrack(id); window.scrollTo({top:0, behavior: reduce?'auto':'smooth'}); });
-    acts.appendChild(nb);
+    if (id !== 'mx') acts.appendChild(nb);
     if (cur.link){ var a = el('a','pbtn','Open link'); a.href=cur.link; a.target='_blank'; a.rel='noopener'; acts.appendChild(a); }
-    pane.appendChild(acts);
+    if (acts.childNodes.length) pane.appendChild(acts);
     if (cur.lesson && (id === 'lx' || id === 'mx')) pane.appendChild(notesPanel(cur));
     if (cur.lesson && id !== 'mx') pane.appendChild(handinPanel(cur, !src || !needs || !!doneSet[cur.key], id));   // lectures: optional homework hand-in
     saveCurrent();
@@ -4050,7 +4111,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   function notesPanel(cur){
     var box = el('section','ln'); box.setAttribute('aria-label','Your notes');
     var h = el('div','ln-h'); h.appendChild(el('b',null,'Notes')); var st = el('span','ln-st',''); h.appendChild(st); box.appendChild(h);
-    var t = el('textarea','ln-t'); t.rows = 7; t.placeholder = 'Your notes on this lecture. Only you can see them.'; t.disabled = true; box.appendChild(t);
+    var t = el('textarea','ln-t'); t.rows = 7; t.placeholder = /^ml:/.test(cur.key) ? 'Write your notes\u2026 (only you can see them)' : 'Your notes on this lecture. Only you can see them.'; t.disabled = true; box.appendChild(t);
     var timer = 0, last = '';
     function save(){ var v = t.value; if (v === last) return; st.textContent = 'Saving\u2026';
       LN.map[cur.key] = { text: v, at: new Date().toISOString() };
@@ -4326,12 +4387,51 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       fr.appendChild(t); var ub = el('button','d2-btn mf-go','Upgrade'); ub.type = 'button'; ub.addEventListener('click', function(){ upgradeBox(); }); fr.appendChild(ub);
     }
   }
+  // the lesson cards: "Lesson 1" with its state, then the thumbnail, title and length; the open one is highlighted
+  var MXC = {};
+  function mxLen(n){ n = Math.round(n || 0); return n ? (n >= 60 ? Math.floor(n / 60) + 'h ' + (n % 60 ? n % 60 + 'm' : '') : n + ' min') : ''; }
+  function mxSide(all, cur){
+    var host = document.getElementById('mx-groups'); host.textContent = '';
+    if (!all.length){ host.appendChild(el('div','side-empty','No lessons yet.')); return; }
+    all.forEach(function(it){
+      var done = !!doneSet[it.key], isCur = cur && cur.key === it.key, closed = !!MXC[it.key];
+      var card = el('section','mxl' + (isCur ? ' cur' : '') + (it.locked ? ' lk' : '') + (done ? ' done' : '') + (closed ? ' shut' : ''));
+      var hd = el('button','mxl-h'); hd.type = 'button'; hd.setAttribute('aria-expanded', closed ? 'false' : 'true');
+      hd.innerHTML = '<svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+      hd.appendChild(el('b',null,'Lesson ' + it.num));
+      var st = el('span','mxl-st'); st.innerHTML = it.locked ? lockSvg : done ? checkSvg : ''; st.setAttribute('aria-label', it.locked ? 'Locked' : done ? 'Completed' : 'Not finished'); hd.appendChild(st);
+      hd.addEventListener('click', function(){ MXC[it.key] = !MXC[it.key]; renderTrack('mx'); });
+      card.appendChild(hd);
+      var row = el('div','mxl-b'); row.tabIndex = 0; row.setAttribute('role','button'); if (isCur) row.setAttribute('aria-current','true');
+      var th = el('span','mxl-th'); th.appendChild(el('i','mxl-n', String(it.num)));
+      if (it.thumb && !it.locked){ var im = new Image(); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.onload = function(){ th.classList.add('img'); }; im.onerror = function(){ im.remove(); }; im.src = it.thumb; th.appendChild(im); }
+      if (done){ var ck = el('span','mxl-ck'); ck.innerHTML = checkSvg; th.appendChild(ck); }
+      row.appendChild(th);
+      var tx = el('span','mxl-tx'); tx.appendChild(el('b', it.locked ? 'blur' : null, it.title)); tx.appendChild(el('small',null, ['Video', mxLen(it.mins)].filter(Boolean).join(' \u00b7 '))); row.appendChild(tx);
+      var pick = function(){ if (it.locked){ toast(it.lockMsg); return; } current.mx = it.key; saveCurrent(); renderTrack('mx');
+        if (window.innerWidth <= 900) document.getElementById('mx-pane').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block:'start' }); else window.scrollTo({ top:0, behavior: reduce ? 'auto' : 'smooth' }); };
+      row.addEventListener('click', pick); row.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(); } });
+      card.appendChild(row); host.appendChild(card);
+    });
+  }
+  function mxTop(pane, all, cur){
+    var i = all.indexOf(cur), prev = all[i - 1], next = all[i + 1];
+    var top = el('div','mx-top');
+    var go = function(it){ if (!it) return; if (it.locked){ toast('Finish this lesson to unlock the next one.'); return; } current.mx = it.key; saveCurrent(); renderTrack('mx'); window.scrollTo({ top:0, behavior: reduce ? 'auto' : 'smooth' }); };
+    var pb = el('button','mx-nav','\u00ab Previous'); pb.type = 'button'; pb.disabled = !prev; pb.addEventListener('click', function(){ go(prev); });
+    var nb = el('button','mx-nav pri','Next \u00bb'); nb.type = 'button'; nb.disabled = !next; nb.addEventListener('click', function(){ go(next); });
+    if (next && next.locked) nb.classList.add('wait');
+    var bk = el('a','mx-back mx-back2','\u2190 All modules'); bk.href = '#modules'; top.appendChild(bk);
+    top.appendChild(pb); top.appendChild(nb); pane.appendChild(top);
+    pane.appendChild(el('span','mx-no','Lesson ' + cur.num));
+    pane.appendChild(el('h3','mx-h', cur.title));
+  }
   function moduleGroups(){
     var m = MOD_OPEN; if (!m) return [];
     var items = (m.lessons || []).map(function(l, i){
       var prev = i ? m.lessons[i - 1] : null, lk = !!prev && !doneSet[prev.key] && !adminView();
       return { key: l.key, num: i + 1, title: l.title, fullTitle: l.title, video: l.video || '', captions: l.captions || '', summary: l.summary || '',
-        locked: lk, lockMsg: lk ? 'Finish \u201c' + prev.title + '\u201d to unlock this.' : '', lesson: { id: l.id, passed: !!doneSet[l.key] },
+        locked: lk, lockMsg: lk ? 'Finish \u201c' + prev.title + '\u201d to unlock this.' : '', lesson: { id: l.id, passed: !!doneSet[l.key] }, mins: l.mins || 0, thumb: /^vault/.test(l.video || '') ? '/api/content?thumb=' + encodeURIComponent(l.key) : '',
         kicker: (m.num ? 'Module ' + m.num : m.title) + ' \u00b7 Lesson ' + (i + 1) };
     });
     return [{ id: m.id, name: m.title, locked:false, lockMsg:'', items: items }];
@@ -4343,7 +4443,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (!m){ MOD_OPEN = null; one.hidden = true; grid.hidden = false; var h0 = one.parentNode.querySelector('.hello'); if (h0) h0.hidden = false; renderModuleGrid(); return; }
     MOD_OPEN = m; grid.hidden = true; fr.hidden = true; one.hidden = false;
     var hi = one.parentNode.querySelector('.hello'); if (hi) hi.hidden = true;
-    document.getElementById('mod-kick').textContent = m.num ? 'Module ' + m.num : (m.sub || '');
+    document.getElementById('mod-kick').textContent = m.num ? 'Module ' + m.num : (m.sub || 'Members');
     document.getElementById('mod-title').textContent = m.title;
     var ds = document.getElementById('mod-desc'); ds.textContent = m.desc || ''; ds.hidden = !m.desc;
     renderTrack('mx');

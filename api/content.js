@@ -43,6 +43,21 @@ module.exports = async (req, res) => {
   }
   const s = readSession(req);
   if (!s) return json(res, 401, { error: 'signed_out' });
+  // a module lesson's thumbnail (members whose role opens the module): fetched here, so the YouTube id never reaches the browser
+  const thq = (/[?&]thumb=(ml%3A[\w-]{1,64}|ml:[\w-]{1,64})/.exec(req.url || '') || [])[1];
+  if (thq) {
+    const MODx = require('./_modules');
+    const f = MODx.findLesson(await contentWithDefaults(), decodeURIComponent(thq));
+    if (!f || !MODx.tierOpen(f.module.tier, MODx.levelOf(s.roles, isAdmin(s)))) return json(res, 404, { error: 'not_found' });
+    const m = String(f.lesson.video || '').match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/)([\w-]{11})/);
+    if (!m) return json(res, 404, { error: 'no_thumb' });
+    try {
+      const r = await fetch('https://i.ytimg.com/vi/' + m[1] + '/mqdefault.jpg');
+      if (!r.ok) return json(res, 404, { error: 'no_thumb' });
+      res.statusCode = 200; res.setHeader('Content-Type', 'image/jpeg'); res.setHeader('Cache-Control', 'private, max-age=86400');
+      return res.end(Buffer.from(await r.arrayBuffer()));
+    } catch (e) { return json(res, 502, { error: 'fetch_failed' }); }
+  }
   // captions file for a lecture video (members only): fetched here so the browser can show it, .srt turned into WebVTT
   const ccq = (/[?&]cc=([^&]+)/.exec(req.url || '') || [])[1];
   if (ccq) {
