@@ -24,12 +24,17 @@
 // POST { action:'feed-react', id, emoji } (toggle) / { action:'feed-reply', id, text } / { action:'feed-delete', id } (own, or staff)
 // Files are uploaded straight from the browser to Vercel Blob first (see /api/upload), into members/<their id>/…
 const crypto = require('crypto');
-const { readSession, isAdmin, kvConfigured, loadProgress, json, kv, clientIp, rateLimit, staffAlert, timeoutUser } = require('./_lib');
+const { readSession, isAdmin, kvConfigured, loadProgress, json, kv, clientIp, rateLimit, staffAlert, timeoutUser, timeoutOf } = require('./_lib');
 const { logActivity, gateFor, saveSub, findItem, loadCerts, saveCert, deleteCert, loadPromo, savePromo, loadJournal, saveJournal, loadEntries, saveEntry, deleteEntry, entryPoints, entryStatus, basePoints, streakOf, nyToday, tradeDay, tradeDayOf, loadDayNotes, loadTestimonials, saveTestimonial, deleteTestimonial } = require('./_gate');
 const { listMembers } = require('./_lib');
 const { signAll, cleanFile } = require('./_blob');
 
-const FLAG_KINDS = ['right-click', 'devtools-keys', 'devtools-open', 'save', 'view-source', 'print', 'screenshot'];
+const FLAG_KINDS = ['right-click', 'devtools-keys', 'devtools-open', 'save', 'view-source', 'print', 'screenshot',
+  // the Akon v2 / Elevare checks (shared core): recorder extensions, hardware acceleration off, virtual machines, the player's own trouble
+  'extension', 'no-gpu', 'vm', 'vm-likely', 'automation', 'play-error', 'play-stuck'];
+// how each page report is named in the security log (the core's alert kinds)
+const FLAG_ALERT = { 'devtools-open': 'devtools', 'devtools-keys': 'blocked-action', 'view-source': 'blocked-action', 'save': 'blocked-action', 'print': 'blocked-action', 'screenshot': 'screenshot-keys', 'right-click': null };
+const FLAG_WORDS = { 'devtools-keys': 'Developer tools shortcut', 'view-source': 'View page source', 'save': 'Save page', 'print': 'Print' };
 // only real actions count now: developer tools actually opened, and screenshot keys. The rest are still accepted from older
 // pages (so nothing errors) but never alerted or counted toward a timeout.
 const LIGHT_FLAGS = ['right-click', 'save', 'print', 'devtools-keys', 'view-source'];
@@ -249,20 +254,30 @@ module.exports = async (req, res) => {
       await kv(['HINCRBY', key, fb.kind, 1]);
       await kv(['HINCRBY', key, 'total', 1]);
       await kv(['HSET', key, 'last', new Date().toISOString(), 'lastKind', fb.kind, 'lastIp', ip || '']);
-      // tell staff: dev tools opened, or 5+ blocked actions inside 10 minutes. Heavy abuse = an automatic 5-minute timeout:
-      // 5+ serious flags in 10 minutes, or developer tools opened twice in 30 minutes. Right-click, save and print never count.
+      // the security log (and, for ripping signals, the staff chat and the automatic timeout): same rules as Akon v2 / Elevare
+      const SEC = require('./_sec'), w = SEC.who(s), admin = isAdmin(s);
+      if (!(await rateLimit('flag:' + uid, 60, 600))) return json(res, 429, { error: 'slow' });
+      let kind = Object.prototype.hasOwnProperty.call(FLAG_ALERT, fb.kind) ? FLAG_ALERT[fb.kind] : fb.kind;
+      const raw = String(fb.detail || '').slice(0, 200);
+      if (kind === 'extension' && /rec|capture|screen|loom|cam|video|clip|snag|stream|grab|download/i.test(raw)) kind = 'recorder-extension';
       let timeout = null;
-      if (!isAdmin(s) && !LIGHT_FLAGS.includes(fb.kind)) {
-        const who = { id: uid, name: s.user.displayName || s.user.username, ip };
-        const under = await rateLimit('flagburst:' + uid, 4, 600);
-        // screenshots alone never time anyone out (only alert staff); developer tools opened twice in 30 minutes does
-        if (fb.kind === 'devtools-open' && !(await rateLimit('dtburst:' + uid, 1, 1800))) timeout = timeout || await timeoutUser(who, 'Opened developer tools again');
-        if (fb.kind === 'devtools-open') { const size = /^[\dx .z]{3,40}$/.test(String(fb.size || '')) ? String(fb.size) : '';
-          await staffAlert('devtools', who, 'Opened developer tools on the site (confirmed). The portal was cleared on their screen and stays locked until they close them.' + (size ? ' Window / page size: ' + size + '.' : '')); }
-        else if (!under) { const f = await kv(['HGETALL', key]); const m = {}; if (Array.isArray(f)) for (let i = 0; i < f.length; i += 2) m[f[i]] = f[i + 1];
-          await staffAlert('flags', who, '5+ screenshot attempts in 10 minutes. Latest: ' + fb.kind + '. All time: ' + FLAG_KINDS.filter((k) => m[k]).map((k) => k + ' ×' + m[k]).join(', ')); }
+      if (kind) {
+        const size = /^[\dx .z]{3,40}$/.test(String(fb.size || '')) ? ' Window / page size: ' + fb.size + '.' : '';
+        await SEC.alert(kind, w, (admin ? '[admin test] ' : '') + (FLAG_WORDS[fb.kind] || raw || (fb.kind === 'devtools-open' ? 'Developer tools caught open; the portal was emptied.' : fb.kind)) + size, req);
+        // second developer-tools catch within an hour: 10-minute timeout
+        if (kind === 'devtools' && !admin) {
+          const n = Number(await kv(['INCR', 'dtc:' + uid])); if (n === 1) await kv(['EXPIRE', 'dtc:' + uid, 3600]);
+          if (n >= 2) { await kv(['DEL', 'dtc:' + uid]); timeout = await timeoutUser({ id: uid, name: w.name, ip }, 'Developer tools caught twice within an hour', 600); }
+        }
       }
-      return json(res, 200, { recorded: true, ip, timeout });
+      if (!admin && !timeout) timeout = await timeoutOf(uid);   // this report may have tipped them into the automatic timeout
+      return json(res, 200, { recorded: true, ip, timeout, standing: admin ? null : await SEC.standing(uid) });
+    }
+    // ask the admins for help (works while timed out, held for review or on probation): 3 a day, to the staff chat
+    if (fb && fb.action === 'help') {
+      if (!kvConfigured()) return json(res, 503, { error: 'no_storage' });
+      const [code, out] = await require('./_sec').help(s, fb, req);
+      return json(res, code, out);
     }
   }
   if (!kvConfigured()) return json(res, 503, { error: 'no_storage' });

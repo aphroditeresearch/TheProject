@@ -18,7 +18,7 @@
 //      leaderboard, deny it (0 points), or put it back to pending
 // GET  ?backup=1 → download everything in the database as one JSON file (admins)
 // GET  ?alerts=1      → recent staff alerts (suspicious activity)
-// POST { action:'staff-test' } → post a test alert to the staff channel
+// POST { action:'test-alert' } → post a test alert to the staff chat (DISCORD_STAFF_WEBHOOK)
 // GET  ?cron=news → once a day (Vercel Cron, needs CRON_SECRET): refresh the economic calendar so every week is kept.
 //                   (v2: there are no automatic backups any more. Admins can still download a backup by hand.)
 // GET  ?testimonials=1 → every testimonial (any status) + whether the Discord channels are connected
@@ -156,6 +156,13 @@ module.exports = async (req, res) => {
     // refresh the economic calendar once a day, so every week's releases are kept even if nobody opens News
     try { await newsThisWeek(); return json(res, 200, { ok: true }); } catch (e) { return json(res, 500, { ok: false }); }
   }
+  // the once-a-day security summary to the staff chat (Vercel Cron, needs CRON_SECRET)
+  if (/[?&]cron=daily\b/.test(req.url || '')) {
+    const secret = process.env.CRON_SECRET || '';
+    if (!secret || (req.headers.authorization || '') !== 'Bearer ' + secret) return json(res, 401, { error: 'not_cron' });
+    if (!kvConfigured()) return json(res, 503, { error: 'no_storage' });
+    return json(res, 200, await require('../_sec').daily());
+  }
   const s = readSession(req);
   if (!s) return json(res, 401, { error: 'signed_out' });
   if (!isAdmin(s)) { await staffAlert('admin-probe', { id: s.user.id, name: s.user.displayName || s.user.username, ip: clientIp(req) }, req.method + ' ' + String(req.url || '').slice(0, 120)); return json(res, 403, { error: 'not_admin' }); }
@@ -166,6 +173,8 @@ module.exports = async (req, res) => {
     let body = req.body;
     if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }
     if (!body || typeof body !== 'object') return json(res, 400, { error: 'bad_body' });
+    // the Akon v2 / Elevare security tools (api/_secadmin.js)
+    if (await require('../_secadmin').post(s, body, req, res)) return;
     if (body.action === 'testimonial-review') {
       const t = (await loadTestimonials())[String(body.id || '')];
       if (!t) return json(res, 404, { error: 'not_found' });
@@ -205,8 +214,12 @@ module.exports = async (req, res) => {
       const id = String(body.userId || '');
       if (!/^\d{5,25}$/.test(id)) return json(res, 400, { error: 'bad_user' });
       if (body.on !== false && isAdmin({ user: { id }, mfa: true })) return json(res, 400, { error: 'admin' });
-      await kvPipeline([[body.on === false ? 'SREM' : 'SADD', KEY_PREFIX + 'blocked', id]].concat(body.on === false ? [] : [['DEL', KEY_PREFIX + 'active:' + id]]));
-      return json(res, 200, { saved: true, blocked: body.on !== false });
+      await kvPipeline([[body.on === false ? 'SREM' : 'SADD', KEY_PREFIX + 'blocked', id]].concat(body.on === false ? [] : [['DEL', KEY_PREFIX + 'active:' + id], ['DEL', KEY_PREFIX + 'dev:' + id], ['DEL', KEY_PREFIX + 'hold:' + id], ['SREM', KEY_PREFIX + 'holds', id], ['HDEL', KEY_PREFIX + 'live', id]]));
+      const SEC = require('../_sec');
+      await SEC.alert(body.on === false ? 'unblocked' : 'blocked', SEC.who(s), (body.on === false ? 'unblocked ' : 'blocked ') + id, req);
+      // other accounts on the same browser are held for review too
+      const held = body.on === false ? [] : await SEC.holdLinked(id, req);
+      return json(res, 200, { saved: true, blocked: body.on !== false, held });
     }
     if (body.action === 'restore') {
       if (body.confirm !== 'RESTORE') return json(res, 400, { error: 'confirm' });
@@ -331,6 +344,7 @@ module.exports = async (req, res) => {
 
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET, POST'); return json(res, 405, { error: 'method' }); }
 
+  if (await require('../_secadmin').get(req, res)) return;
   if (/[?&]testimonials=1\b/.test(req.url || '')) {
     const list = Object.values(await loadTestimonials()).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
     return json(res, 200, { testimonials: list, feeds: await loadFeedSettings(), hooks: { testimonials: hookReady(process.env.DISCORD_TESTIMONIAL_WEBHOOK), payouts: hookReady(process.env.DISCORD_PAYOUT_WEBHOOK) } });
@@ -339,7 +353,7 @@ module.exports = async (req, res) => {
     let list = null; try { list = JSON.parse(await kv(['GET', 'snippets']) || 'null'); } catch (e) {}
     return json(res, 200, { snippets: Array.isArray(list) ? list : DEFAULT_SNIPPETS });
   }
-  if (/[?&]alerts=1\b/.test(req.url || '')) return json(res, 200, { alerts: await loadAlerts(60), webhook: false });
+  if (/[?&]alerts=1\b/.test(req.url || '')) return json(res, 200, { alerts: await loadAlerts(60), webhook: !!staffHook() });
   if (/[?&]sessions=1\b/.test(req.url || '')) {
     let blocked = []; try { [blocked] = await kvPipeline([['SMEMBERS', KEY_PREFIX + 'blocked']]); } catch (e) {}
     return json(res, 200, { log: await loadSessLog(150), blocked: blocked || [] });

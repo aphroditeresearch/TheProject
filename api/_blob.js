@@ -20,11 +20,11 @@ function rwToken() {
 function oidcToken(req) { return (req.headers && req.headers['x-vercel-oidc-token']) || process.env.VERCEL_OIDC_TOKEN || ''; }
 
 // Returns a function that turns a private Blob URL into a signed, expiring one (or null if Blob isn't set up).
-async function makeSigner(req) {
+async function makeSigner(req, minutes, pathname) {
   const sid = storeId(), oidc = oidcToken(req), rw = rwToken();
   if (!sid && !rw) return null;
-  const validUntil = Date.now() + LINK_HOURS * 3600 * 1000;
-  const opts = { pathname: '*', operations: ['get', 'head'], validUntil };
+  const validUntil = Date.now() + (minutes || LINK_HOURS * 60) * 60 * 1000;
+  const opts = { pathname: pathname || '*', operations: ['get', 'head'], validUntil };
   if (sid && oidc) Object.assign(opts, { oidcToken: oidc, storeId: sid }); else Object.assign(opts, { token: rw });
   const token = await issueSignedToken(opts);
   return async (url) => {

@@ -1,0 +1,17 @@
+# kept off the live site (same idea as Akon v2 / Elevare): notes, logs, and old copies of the server code
+# that used to sit next to index.html. The real server code is in api/ (Vercel runs it, it is never served as a file).
+*.md
+dev.log
+.env*
+/_blob.js
+/_curriculum.js
+/_gate.js
+/_lib.js
+/callback.js
+/content.js
+/login.js
+/member.js
+/members.js
+/progress.js
+/session.js
+/upload.js

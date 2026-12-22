@@ -3,10 +3,10 @@
 //   - chapters above their level aren't sent at all, just the name of the next one and how it opens
 //   - locked lessons, lesson parts and breakdowns come back as an id and a padlock: no title, video,
 //     notes or homework, so nothing behind a lock ever reaches the member's browser
-// Videos and uploaded files in a private Blob store are handed out as signed links that expire.
+// Uploaded files in a private Blob store are handed out as signed links that expire; videos only through api/progress.js (play).
 const { readSession, isAdmin, json } = require('./_lib');
 const { gateFor, memberState, contentWithDefaults, bdChains, bdKind, bdKey, BD_TASK, unitsOf } = require('./_gate');
-const { signAll } = require('./_blob');
+const { signAll, PRIVATE_HOST } = require('./_blob');
 const { newsThisWeek, newsHistory, fedNews } = require('./_news');
 const { loadTestimonials, loadCerts } = require('./_gate');
 const { kv, listMembers } = require('./_lib');
@@ -162,11 +162,14 @@ module.exports = async (req, res) => {
   });
   out.announcements = (content.announcements || []).filter((a) => !a.expires || Date.parse(a.expires) > now);
 
-  // signed links for private videos and for the member's own uploads
-  const vids = [];
-  out.curriculum.forEach((ch) => ch.lessons.forEach((l) => { vids.push(l); (l.parts || []).forEach((p) => vids.push(p)); }));
-  out.breakdowns.forEach((b) => vids.push(b));
-  await signAll(req, vids, 'video');
+  // Private videos never leave the server as links here: each one is replaced by "vault:<lesson key>", and the
+  // player asks for its own short-lived link when Play is pressed (api/progress.js { action:'play' }), after the
+  // same checks Akon v2 / Elevare run before a video key. The member's own uploads are still signed here.
+  // YouTube lessons too: the lesson list carries no video ids (the id comes with the play, after the same checks)
+  const YT = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/|youtube-nocookie\.com\/embed\/)[\w-]{11}/i;
+  const vault = (o, key) => { if (!o || typeof o.video !== 'string') return; if (PRIVATE_HOST.test(o.video)) o.video = 'vault:' + key; else if (YT.test(o.video)) o.video = 'vault-yt:' + key; };
+  out.curriculum.forEach((ch) => ch.lessons.forEach((l) => { vault(l, l.id); (l.parts || []).forEach((p) => vault(p, p.id)); }));
+  out.breakdowns.forEach((b) => vault(b, 'bd:' + b.id));
   await signAll(req, toSign, 'url');
 
   json(res, 200, { content: out });

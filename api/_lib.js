@@ -131,10 +131,7 @@ async function agreement(uid) {
   try { const v = await kv(['HGET', 'agreements', String(uid)]); const a = v ? JSON.parse(v) : null; return a && a.v === RULES_V ? a : null; } catch (e) { return null; }
 }
 // members an admin has blocked from the site
-async function isBlocked(uid) {
-  if (!kvConfigured() || !uid) return false;
-  try { const [n] = await kvPipeline([['SISMEMBER', KEY_PREFIX + 'blocked', String(uid)]]); return Number(n) === 1; } catch (e) { return false; }
-}
+async function isBlocked(uid) { return require('./_sec').isBlocked(uid); }
 /* ---------- Discord ---------- */
 function redirectUri(req) {
   const fixed = env('DISCORD_REDIRECT_URI', true).replace(/\/+$/, '');
@@ -215,6 +212,10 @@ async function rateLimit(key, limit, windowSec) {
     const k = KEY_PREFIX + 'rl:' + key;
     const [n] = await kvPipeline([['INCR', k]]);
     if (Number(n) === 1) await kvPipeline([['EXPIRE', k, String(windowSec)]]);   // the window starts with the first hit
+    else if (Number(n) > limit) {   // a counter that lost its expiry would block forever: it heals itself
+      const [ttl] = await kvPipeline([['TTL', k]]);
+      if (Number(ttl) === -1 || Number(ttl) > windowSec) await kvPipeline([['EXPIRE', k, String(windowSec)]]);
+    }
     return Number(n) <= limit;
   } catch (e) { return true; }
 }
@@ -236,34 +237,23 @@ const ALERT_TEXT = {
   'session-mismatch': 'Session cookie used from a different browser (signed out)',
   'session-replaced': 'Old session used after a newer sign-in (signed out)',
 };
-// v2: alerts stay on the site (Admin → Settings → Security); nothing is posted to Discord
-function staffHook() { return ''; }
-async function staffAlert(kind, who, detail, everySec) {
+// Every alert goes to the security log (Admin → Security) and the member's evidence trail. Ripping signals also post to
+// the staff-chat webhook (DISCORD_STAFF_WEBHOOK) and count toward the automatic timeout: see api/_sec.js.
+function staffHook() { return require('./_sec').staffWebhook(); }
+async function staffAlert(kind, who, detail, everySec, req) {
   if (!kvConfigured()) return false;
   try {
     who = who || {};
     const subject = who.id || ('ip:' + (who.ip || 'unknown'));
-    const [first] = await kvPipeline([['SET', KEY_PREFIX + 'alerted:' + kind + ':' + subject, '1', 'EX', String(everySec || 1800), 'NX']]);
-    if (first !== 'OK') return false;   // already alerted about this recently
-    const row = { at: new Date().toISOString(), kind, id: who.id || '', name: String(who.name || '').slice(0, 80), ip: who.ip || '', detail: String(detail || '').slice(0, 300) };
-    await kvPipeline([['LPUSH', KEY_PREFIX + 'alerts', JSON.stringify(row)], ['LTRIM', KEY_PREFIX + 'alerts', '0', '199']]);
-    const hook = staffHook();
-    if (hook) {
-      const fields = [];
-      if (row.id) fields.push({ name: 'Member', value: (row.name ? row.name + ' · ' : '') + '<@' + row.id + '> (`' + row.id + '`)', inline: false });
-      if (row.ip) fields.push({ name: 'IP', value: '`' + row.ip + '`', inline: true });
-      if (row.detail) fields.push({ name: 'Details', value: row.detail, inline: false });
-      await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        allowed_mentions: { parse: [] },
-        embeds: [{ title: '🚨 ' + (ALERT_TEXT[kind] || kind), color: kind === 'test' ? 0x5865f2 : 0xe5484d, fields, timestamp: row.at,
-          footer: { text: 'Members site · check Admin → Members → Flags' } }] }) }).catch(() => {});
-    }
+    const [first] = await kvPipeline([['SET', KEY_PREFIX + 'alerted:' + kind + ':' + subject, '1', 'EX', String(everySec || 600), 'NX']]);
+    if (first !== 'OK') return false;   // already logged recently
+    await require('./_sec').alert(kind, { uid: who.id || null, name: who.name || '', ip: who.ip || null, admin: !!(who.id && adminIds().includes(String(who.id))) }, detail, req);
     return true;
   } catch (e) { return false; }
 }
 /* ---------- automatic timeouts: heavy abuse locks a member out of the site for a few minutes ---------- */
 // While timed out, every API call answers 423 { error:'timeout', until, reason } (admins are never timed out).
-const TIMEOUT_SECS = 300;
+const TIMEOUT_SECS = 600;
 async function timeoutOf(uid) {
   if (!kvConfigured() || !uid) return null;
   try { const [v] = await kvPipeline([['GET', KEY_PREFIX + 'timeout:' + uid]]); const t = v ? JSON.parse(v) : null; return t && Date.parse(t.until) > Date.now() ? t : null; }
@@ -271,14 +261,13 @@ async function timeoutOf(uid) {
 }
 async function timeoutUser(who, reason, secs) {
   if (!kvConfigured() || !who || !who.id) return null;
-  const s = secs || TIMEOUT_SECS, t = { until: new Date(Date.now() + s * 1000).toISOString(), reason: String(reason || 'Abusing the website').slice(0, 120), at: new Date().toISOString() };
+  const s = secs || TIMEOUT_SECS;
   try {
-    const [ok] = await kvPipeline([['SET', KEY_PREFIX + 'timeout:' + who.id, JSON.stringify(t), 'EX', String(s), 'NX']]);
-    if (ok !== 'OK') return await timeoutOf(who.id);   // already timed out: the first one stands
-    await kvPipeline([['HINCRBY', KEY_PREFIX + 'flags:' + who.id, 'timeouts', '1']]);
-    await staffAlert('timeout', who, t.reason + '. Locked out until ' + t.until.slice(11, 16) + ' UTC.', 60);
-  } catch (e) {}
-  return t;
+    await require('./_sec').timeoutMember(who.id, s, false, reason);
+    const t = await timeoutOf(who.id);
+    await staffAlert('timeout', who, String(reason || 'Abusing the website') + '. Locked out until ' + (t ? t.until.slice(11, 16) : '?') + ' UTC.', 60);
+    return t;
+  } catch (e) { return null; }
 }
 async function loadAlerts(n) {
   if (!kvConfigured()) return [];
@@ -421,23 +410,40 @@ function guard(handler, kind) {
       }
       // JSON only: plain HTML forms from other sites can't send this
       if (req.method === 'POST' && kind !== 'page' && !/^application\/json\b/i.test(String(req.headers['content-type'] || ''))) return json(res, 415, { error: 'type' });
-      if (embeddedBrowser(req)) return kind === 'page' ? redirect(res, '/?error=browser') : json(res, 403, { error: 'browser' });
+      if (embeddedBrowser(req)) {
+        const s0 = await loadSession(req);
+        await staffAlert('embedded-browser', s0 ? { id: s0.user.id, name: s0.user.displayName || s0.user.username, ip: clientIp(req) } : { ip: clientIp(req) }, String(req.headers['sec-ch-ua'] || req.headers['user-agent'] || '').slice(0, 160), 600, req);
+        return kind === 'page' ? redirect(res, '/?error=browser') : json(res, 403, { error: 'browser' });
+      }
       const s = await loadSession(req);
       if (s && !PUBLIC_ROUTES.test(req.url || '')) {
-        const end = async (code, error, why) => json(res, code, { error }, [await destroySession(req, why)]);
-        if (await isBlocked(s.user.id)) return end(403, 'blocked', 'blocked');
-        if (s.fp && s.fp !== fingerprint(req)) { await staffAlert('session-mismatch', { id: s.user.id, name: s.user.displayName, ip: clientIp(req) }, 'Session cookie used from a different browser.'); return end(401, 'expired', 'mismatch'); }
+        const SEC = require('./_sec'), me = { id: s.user.id, name: s.user.displayName || s.user.username, ip: clientIp(req) };
+        const end = async (code, error, why, extra) => json(res, code, Object.assign({ error }, extra || {}), [await destroySession(req, why)]);
+        if (await isBlocked(s.user.id)) return end(403, 'blocked', 'blocked', { reason: SEC.reason('blocked') });
+        if (s.fp && s.fp !== fingerprint(req)) { await staffAlert('session-mismatch', me, 'Session cookie used from a different browser.', 600, req); return end(401, 'expired', 'mismatch'); }
+        // asking for help, checking the session and signing out still answer while held, on probation or timed out
+        const ROUTE0 = String(req.url || ''), helpOnly = /^\/api\/(session|login|callback)\b/.test(ROUTE0) || (/^\/api\/member\b/.test(ROUTE0) && bodyAction(req) === 'help');
+        if (!isStaff(s) && !helpOnly) {
+          const pr = await SEC.probationRefuse(req, s.user.id);
+          if (pr) {
+            if (await rateLimit('probref:' + s.user.id, 1, 600)) await staffAlert('probation-refused', me, pr === 'vpn' ? 'refused: VPN / proxy / unknown network' : 'refused: outside ' + SEC.probationOf(s.user.id).country, 600, req);
+            return json(res, 403, { error: 'probation', why: pr, reason: SEC.reason('probation'), help: true });
+          }
+          if (await SEC.isHeld(s.user.id)) return json(res, 403, { error: 'review', reason: SEC.reason('review'), help: true });
+        }
         const idle = Math.max(5, Number(process.env.SESSION_IDLE_MINUTES || 30) || 30) * 60000;
         if (s.seen && Date.now() - s.seen > idle) return end(401, 'idle', 'idle');
         let active = null; try { active = await kv(['GET', 'active:' + s.user.id]); } catch (e) {}
-        if (active && active !== s.sid) { await staffAlert('session-replaced', { id: s.user.id, name: s.user.displayName, ip: clientIp(req) }, 'An old session was used after a newer sign-in.'); return end(401, 'elsewhere', 'replaced'); }
-        if (!(await rateLimit('req:' + s.user.id, 600, 600))) { await staffAlert('rate-limit', { id: s.user.id, name: s.user.displayName, ip: clientIp(req) }, 'Over 600 requests in 10 minutes.'); return json(res, 429, { error: 'slow' }); }
+        if (active && active !== s.sid) { await staffAlert('session-replaced', me, 'An old session was used after a newer sign-in.', 600, req); return end(401, 'elsewhere', 'replaced'); }
+        // 600 requests per 10 minutes; one alert per 10 minutes saying what they were (never counts toward a timeout)
+        if (!(await rateLimit('req:' + s.user.id, 600, 600))) { await staffAlert('rate-limit', me, 'Over 600 requests in 10 minutes; most recent: ' + (await SEC.topReqs(s.user.id)), 600, req); return json(res, 429, { error: 'slow' }); }
+        if (Math.random() < 0.1) await SEC.noteReq(s.user.id, req);   // a sample is enough to trace a flood
         // not agreed to the rules yet: only the session check, the agreement itself and signing out answer
         const ROUTE = String(req.url || '');
         if (!isStaff(s) && !/^\/api\/(session|login|callback)\b/.test(ROUTE) && !(/^\/api\/member\b/.test(ROUTE) && bodyAction(req) === 'agree') && !(await agreement(s.user.id))) return json(res, 403, { error: 'agree' });
         if (!s.seen || Date.now() - s.seen > 60000) { s.seen = Date.now(); try { await kv(['SET', 'sess:' + s.sid, JSON.stringify(s), 'EX', String(SESSION_TTL)]); } catch (e) {} }
         // timed out: nothing works for a few minutes (signing in, signing out and the session check still answer, so the page can say so)
-        if (kind !== 'page' && !/^\/api\/(session|logout|login|callback)\b/.test(req.url || '') && !isStaff(s)) { const t = await timeoutOf(s.user.id); if (t) return json(res, 423, Object.assign({ error: 'timeout' }, t)); }
+        if (kind !== 'page' && !helpOnly && !isStaff(s)) { const t = await timeoutOf(s.user.id); if (t) return json(res, 423, Object.assign({ error: 'timeout', why: require('./_sec').reason('timeout'), help: true }, t)); }
       } else if (!s && cookieSid(req) && !PUBLIC_ROUTES.test(req.url || '')) {
         res.setHeader('Set-Cookie', clearCookie(SESSION_COOKIE));   // a session that has ended (signed out, replaced or expired)
       }

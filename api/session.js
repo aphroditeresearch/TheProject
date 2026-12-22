@@ -8,6 +8,8 @@ const {
 const { signInBlock } = require('./_gate');
 
 module.exports = async (req, res) => {
+  // GET /api/session?health=1 → public: is the site up (database answers). No secrets.
+  if (/[?&]health=1\b/.test(req.url || '')) { const db = await require('./_sec').ping(); return json(res, db.ok ? 200 : 503, { ok: db.ok, db: db.ok, ms: db.ms }); }
   const s = readSession(req);
   if (!s) return json(res, 401, { error: 'signed_out' });
 
@@ -21,11 +23,13 @@ module.exports = async (req, res) => {
     const guildId = env('DISCORD_GUILD_ID');
     const member = await discord('/users/@me/guilds/' + guildId + '/member', s.at);
     if (member.status === 404) {                       // left or was removed from the server
+      await require('./_sec').alert('role-removed', require('./_sec').who(s), 'left the Discord server', req);
       return json(res, 401, { error: 'not_member' }, [await destroySession(req, 'not_member')]);
     }
     if (member.status === 200) {
       const required = env('MEMBER_ROLE_ID', true);
       if (!staff && required && !(member.data.roles || []).includes(required)) {
+        await require('./_sec').alert('role-removed', require('./_sec').who(s), 'access role gone', req);
         return json(res, 401, { error: 'no_access' }, [await destroySession(req, 'no_access')]);
       }
       const blockedWhy = await signInBlock(s.user.id, member.data.roles || [], staff);
@@ -46,7 +50,16 @@ module.exports = async (req, res) => {
   const timeout = staff ? null : await timeoutOf(s.user.id);   // automatic 5-minute timeout, if they're in one
   const adminNoMfa = !isAdmin(s) && require('./_lib').adminIds().includes(s.user.id);   // an admin account without Discord two-factor
   const L2 = require('./_lib'), agreed = staff || !!(await L2.agreement(s.user.id));
-  json(res, 200, { user: s.user, roles: s.roles, progress, isAdmin: isAdmin(s), needsMfa: adminNoMfa, ip: clientIp(req), timeout, agreed, rules: agreed ? undefined : { v: L2.RULES_V, text: L2.RULES_TEXT } }, cookies);
+  // the viewer code and this sign-in's code, printed in the watermarks; sign-in codes are kept so a leak can be traced
+  const SEC = require('./_sec'), code = SEC.memberCode(s.user.id), sic = 'P-' + SEC.signinCode(s.sid);
+  let standing = null, held = false, relaxed = false;
+  try {
+    await SEC.r('HSETNX', 'sics', sic, JSON.stringify({ uid: s.user.id, name: s.user.displayName || s.user.username, t: Date.now(), ip: clientIp(req) }));
+    if (!staff) { standing = await SEC.standing(s.user.id); held = await SEC.isHeld(s.user.id); }
+    relaxed = Number(await SEC.r('SISMEMBER', 'relaxed', s.user.id)) === 1;
+  } catch (e) {}
+  json(res, 200, { user: s.user, roles: s.roles, progress, isAdmin: isAdmin(s), needsMfa: adminNoMfa, ip: clientIp(req), timeout, agreed, rules: agreed ? undefined : { v: L2.RULES_V, text: L2.RULES_TEXT },
+    code, sic, standing, held: held ? { reason: SEC.reason('review') } : null, relaxed }, cookies);
 };
 
 module.exports = require('./_lib').guard(module.exports, 'json');

@@ -21,7 +21,7 @@ The front door: TP fades in, the x lands on it, then the tagline and the Discord
 - No terms or privacy pages.
 
 ### v2: Discord
-Discord is only used to sign in, for roles, and for two feeds: **`DISCORD_PAYOUT_WEBHOOK`** (certified payouts) and **`DISCORD_TESTIMONIAL_WEBHOOK`** (approved reviews). These are no longer used and can be deleted from Vercel: `DISCORD_RECAP_WEBHOOK`, `DISCORD_STAFF_WEBHOOK`, `JOIN_WEBHOOK`, `JOIN_CALLOUT`, `JOIN_MESSAGE`, `NUDGE_SKIP_ROLES`, `NUDGE_SKIP_USERS`, `DISCORD_BOT_TOKEN`. The 4:30 pm recap cron is gone.
+Discord is only used to sign in, for roles, and for two feeds: **`DISCORD_PAYOUT_WEBHOOK`** (certified payouts) and **`DISCORD_TESTIMONIAL_WEBHOOK`** (approved reviews). **`DISCORD_STAFF_WEBHOOK`** is back: it's the staff-chat webhook for security alerts (see below). These are no longer used and can be deleted from Vercel: `DISCORD_RECAP_WEBHOOK`, `JOIN_WEBHOOK`, `JOIN_CALLOUT`, `JOIN_MESSAGE`, `NUDGE_SKIP_ROLES`, `NUDGE_SKIP_USERS`, `DISCORD_BOT_TOKEN`. The 4:30 pm recap cron is gone.
 
 ### v2: security (same model as Akon v2 and Elevare)
 - **Sessions live on the server.** The cookie only holds a signed session id; the Discord token never reaches the browser. The cookie ends when Chrome closes.
@@ -33,6 +33,35 @@ Discord is only used to sign in, for roles, and for two feeds: **`DISCORD_PAYOUT
 - **Every API call**: no-store, noindex, JSON-only POSTs, same-site origin, embedded/headless browsers refused, 600 requests per 10 minutes per member, the visitor's IP read from Vercel's own header.
 - **Host lock**: preview deployments are refused unless `ALLOW_PREVIEW=1` or they're the `v2` branch (`PREVIEW_BRANCH`); set `SITE_HOSTS=05project.com,www.05project.com` to refuse any other host.
 - Videos keep playing when the window loses focus (alt-tab). Every page carries the member's faint tiled watermark (Discord ID · @username), like Elevare.
+
+### v2: the Akon v2 / Elevare security core (shared core 1.2.0), ported
+Akon v2 and Elevare now run one shared security core. TPx has the same protections, ported into `api/_sec.js` (library),
+`api/_secadmin.js` (admin tools) and `api/_security.js` (code-side lists), with one difference: TPx's videos aren't on VdoCipher.
+- **Videos per play.** The lesson list carries no video links or YouTube ids (`vault:` / `vault-yt:` placeholders). Pressing Play asks
+  `POST /api/progress {action:'play'}`, which re-checks Discord access right then, checks the lesson is open, one device at a time
+  (heartbeat every 60 s, "Watch here instead"), `DEVICE_LIMIT` computers per 30 days (default 3), `DAILY_VIDEO_LIMIT` different videos a
+  day (default 30), 40 plays per 10 minutes, then hands out an uploaded video's signed link (`VIDEO_LINK_MINUTES`, default 180) or the
+  YouTube id. Every play is logged with a play code (S-…) shown in the video's watermark with the viewer code (@ABC123).
+  **Limit:** a YouTube video's id still reaches the browser when it plays, and unlisted YouTube videos can be downloaded by anyone with the
+  id. Uploaded (Blob) videos are safer; only DRM (VdoCipher, like Akon v2 / Elevare) stops downloads and blacks out screen recordings.
+- **Alerts**: account sharing (same browser, 3+ networks or 2+ countries a day), binge (8 videos in 20 min), links taken but never played,
+  locked-lesson probes, device limit, daily limit, copied cookie, developer tools, recorder extensions, hardware acceleration off, virtual
+  machines, built-in app browsers. Ripping signals post to the staff chat (`DISCORD_STAFF_WEBHOOK`, tagging `ALERT_PING` = role ids, or
+  `user:<id>`), once per member per kind every 10 minutes.
+- **Automatic timeouts**: developer tools caught twice in an hour = 10 minutes; 3 different ripping signals within an hour = 1 hour,
+  signed out everywhere (`RIP_TIMEOUT_AFTER`, `RIP_TIMEOUT_WINDOW`). Members see a heads-up after each strike.
+- **At the door**: bans (Admin, `BANNED_USERS` in Vercel, `api/_security.js`), probation (country / no VPN), and holds for review: on the
+  watchlist, a browser or network used by a banned account (`ALT_IP=0` turns the network check off), or a Discord account younger than
+  `ALT_NEW_DAYS` (default 14; 0 off). Blocking someone holds the other accounts on their browser.
+- **Identity**: email, Discord account age, network, place per member; several accounts from one network and brand-new accounts are
+  logged. `IPINFO_TOKEN` (optional) marks VPN / hosting networks (log only; Admin can trust a member's VPN).
+- **Students first**: every refusal says why; "Ask an admin for help" works while timed out or held (3 a day, to the staff chat).
+- **Admin → Security**: watching now (Stop), help requests, held for review, timed out, blocked, the security log, a member's full record
+  with Sign out everywhere / Reset devices / Trust VPN / Allow extensions / Link account / Block / Download report, the one-click leak
+  response (paste a viewer, play or sign-in code), the watchlist, and health. A daily summary goes to the staff chat (cron, needs `CRON_SECRET`).
+- **Headers**: Content-Security-Policy, HSTS, COOP, no picture-in-picture or screen capture by the page, and `.vercelignore` keeps old copies
+  of the server code, logs and notes off the live site.
+- Kept from before on purpose: screenshots are allowed (the watermarks get stronger instead) and videos keep playing when the window loses focus.
 
 The page itself is plain HTML, CSS and JavaScript with no build step. Sign-in, content and admin run as Vercel functions in `api/`.
 

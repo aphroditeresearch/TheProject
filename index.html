@@ -1419,6 +1419,26 @@ img,video{-webkit-user-drag:none;user-drag:none}
   padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .wall-in{width:100%;max-width:440px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px;padding:34px 30px 28px;background:var(--panel);border:2px solid var(--ink);box-shadow:none}
 .wall .wm{font-size:30px}
+.sx-wall{z-index:260;background:rgba(5,7,10,.86)}
+.sx-wall p{margin:0;color:var(--muted);line-height:1.55}
+.sx-btns{display:flex;flex-wrap:wrap;gap:10px}
+.sx-ta{width:100%;box-sizing:border-box;min-height:96px;resize:vertical}
+.wall .btn-s{align-self:flex-start}
+.sx-cover{position:absolute;inset:0;z-index:4}
+/* admin: security */
+.sx-tabs{margin:0 0 16px}
+.sx-row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.sx-row:first-child{border-top:0}
+.sx-row>div{flex:1;min-width:0}
+.sx-row b{display:block;overflow-wrap:anywhere}
+.sx-row .adm-note{display:block;overflow-wrap:anywhere}
+.sx-acts{display:flex;flex-wrap:wrap;gap:6px}
+.sx-kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:13px}
+.sx-kv dt{color:var(--muted)}
+.sx-kv dd{margin:0;overflow-wrap:anywhere}
+.sx-in{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.sx-in input,.sx-in textarea{flex:1;min-width:200px}
+.sx-ok{color:#7CE0A3}.sx-bad{color:#FF8A80}
 .wall h2{margin:6px 0 0;font-family:var(--sans);font-weight:700;font-size:28px;letter-spacing:-.01em}
 .wall p{margin:0;color:var(--muted)}
 .wall p b{color:var(--ink)}
@@ -2541,6 +2561,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
           <button type="button" data-g="content">Content</button>
           <button type="button" data-g="wins">Wins<span class="nb" data-w="payouts,testimonials" hidden></span></button>
           <button type="button" data-g="members">Members</button>
+          <button type="button" data-g="security">Security</button>
           <button type="button" data-g="settings">Settings</button>
         </nav>
         <span class="adm-note" id="adm-note"></span>
@@ -2556,6 +2577,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         <button type="button" data-g="wins" data-sec="testimonials" aria-pressed="false">Testimonials<span class="nb" data-w="testimonials" hidden></span></button>
         <button type="button" data-g="members" data-sec="members" aria-pressed="false">Members</button>
         <button type="button" data-g="members" data-sec="progress" aria-pressed="false">Progress</button>
+        <button type="button" data-g="security" data-sec="security" aria-pressed="false">Security</button>
         <button type="button" data-g="settings" data-sec="watcher" aria-pressed="false">Watcher</button>
         <button type="button" data-g="settings" data-sec="backups" aria-pressed="false">Security &amp; backups</button>
       </nav>
@@ -2878,7 +2900,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   function paintWatermark(){
     // same faint tiled mark as Elevare: Discord ID · @username, on every page but Admin
     var d = warnDetails(); if (!d || noWm() || !inPortal() || (location.hash || '') === '#admin'){ wmEl.hidden = true; return; }
-    var line = ((d.id || '') + '  \u00b7  @' + String(d.username || '').replace(/^@+/, '')).replace(/[<&>"']/g,'');
+    var line = ((d.id || '') + '  \u00b7  @' + String(d.username || '').replace(/^@+/, '') + (SESSION && SESSION.code ? '  \u00b7  ' + SESSION.code : '')).replace(/[<&>"']/g,'');
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="170"><text x="10" y="110" transform="rotate(-22 150 85)" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="1" fill="#ffffff" fill-opacity="0.055">' + line + '</text></svg>';
     wmEl.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
     wmEl.style.backgroundRepeat = 'repeat'; wmEl.hidden = false;
@@ -2955,6 +2977,258 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       if (DT.locked && ++DT.quiet >= 3) location.reload();                                    // closed for 1.5 s: start again clean
     };
     setInterval(dtTick, 500);
+  }
+
+  /* ---------- Akon v2 / Elevare protection (shared core 1.2.0), on the page ----------
+     Videos: a short-lived link per play, asked for when Play is pressed (api/progress.js), one playing device at a time
+     (a heartbeat every 60 s), the device limit and the daily limit, with a plain message for every refusal.
+     Before a video starts: hardware acceleration must be on (recorders tell people to turn it off) and the browser must not
+     be inside a virtual machine. While one plays: anything a browser extension draws on the page (a recorder's timer or stop
+     button) pauses it. A "looks like a virtual machine" score is logged, never blocked. Every refusal says why, and
+     "Ask for help" reaches the admins even while timed out or held for review. */
+  var SX = { device:'', gpu:null, gpuInfo:'', vm:false, gpuFlagged:false, foreign:[], reported:{}, notice:null };
+  try { SX.device = localStorage.getItem('theproject.device') || ''; } catch (e) {}
+  if (!/^[A-Za-z0-9_-]{8,64}$/.test(SX.device)){ SX.device = 'd' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); try { localStorage.setItem('theproject.device', SX.device); } catch (e) {} }
+  function sxSigned(){ return typeof SESSION !== 'undefined' && !!(SESSION && SESSION.user) && !!BACKEND; }
+  function sxAdmin(){ return !!(typeof SESSION !== 'undefined' && SESSION && SESSION.isAdmin); }
+  function sxPost(url, body){
+    return fetch(url, { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body) })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ j = j || {}; j._status = r.status; return j; }); });
+  }
+  function sxFlag(kind, detail){
+    if (!sxSigned()) return;
+    sxPost('/api/member', { action:'flag', kind: kind, detail: String(detail || '').slice(0, 200) }).then(function(j){
+      if (j.timeout) showTimeout(j.timeout); else if (j.standing) sxStanding(j.standing);
+    }).catch(function(){});
+  }
+  // a heads-up before any timeout: strikes so far, out of how many
+  function sxStanding(st){
+    if (!st || !st.of || !st.strikes) return;
+    if (st.strikes >= st.of) return;
+    toast('Heads-up: ' + st.strikes + ' of ' + st.of + ' protection checks went off in the last ' + (st.minutes || 60) + ' minutes. At ' + st.of + ', the site pauses for an hour.');
+  }
+  // graphics: a software renderer means hardware acceleration is off; VM graphics name themselves
+  function sxNoGpu(){
+    if (SX.gpu !== null) return SX.gpu;
+    try {
+      var c = document.createElement('canvas'), gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+      if (!gl){ SX.gpuInfo = 'no WebGL'; SX.gpu = false; return false; }   // unknown (privacy settings, Brave shields): allowed
+      var x = gl.getExtension('WEBGL_debug_renderer_info');
+      SX.gpuInfo = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '').slice(0, 120);
+      SX.vm = /vmware|virtualbox|parallels|qemu|virtio|virgl|red hat|hyper-v/i.test(SX.gpuInfo);
+      SX.gpu = /swiftshader|llvmpipe|softpipe|microsoft basic render/i.test(SX.gpuInfo) || SX.vm;
+    } catch (e) { SX.gpu = false; }
+    return SX.gpu;
+  }
+  // the computer, as every browser on it reports it (the device limit counts computers, not browsers)
+  function sxHw(){
+    sxNoGpu(); var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    return { sw: screen.width, sh: screen.height, dpr: Math.round((window.devicePixelRatio || 1) * 100), cd: screen.colorDepth, tz: tz, gpu: SX.gpuInfo === 'no WebGL' ? '' : SX.gpuInfo };
+  }
+  function sxBrave(){ try { return !!(navigator.brave && navigator.brave.isBrave); } catch (e) { return false; } }
+  // weak hints only, added up and logged (3 or more), never used to block
+  function sxVmScore(){
+    if (!sxSigned() || sxAdmin()) return;
+    try { if (sessionStorage.getItem('theproject.vms')) return; } catch (e) {}
+    sxNoGpu(); if (SX.vm) return;
+    var hits = [], brave = sxBrave(), w = screen.width, h = screen.height;
+    if ((window.devicePixelRatio || 1) === 1 && ['1024x768','800x600','1280x800','1152x864','1280x768','1280x720','1366x768'].indexOf(w + 'x' + h) >= 0) hits.push('screen ' + w + 'x' + h);
+    if (!brave && navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) hits.push(navigator.hardwareConcurrency + ' CPU cores');
+    if (!brave && navigator.deviceMemory && navigator.deviceMemory <= 2) hits.push(navigator.deviceMemory + ' GB memory');
+    try { var gl = document.createElement('canvas').getContext('webgl'); if (gl && gl.getParameter(gl.MAX_TEXTURE_SIZE) < 8192) hits.push('small GPU textures'); } catch (e) {}
+    var done = function(){ try { sessionStorage.setItem('theproject.vms', '1'); } catch (e) {} if (hits.length >= 3) sxFlag('vm-likely', hits.join(', ') + ' | ' + (SX.gpuInfo || 'gpu ?')); };
+    if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) navigator.mediaDevices.enumerateDevices().then(function(l){ if (!l || !l.length) hits.push('no camera, mic or speakers'); done(); }, done); else done();
+  }
+
+  /* recorder extensions: anything an extension adds to the page that isn't ours. Our own code adds to the page through
+     these methods, so everything it adds is remembered; an extension's content script runs in its own world and doesn't. */
+  var SX_OURS = (typeof WeakSet === 'function') ? new WeakSet() : null;
+  (function(){
+    if (!SX_OURS) return;
+    [document.documentElement, document.head, document.body].forEach(function(host){
+      if (!host) return;
+      for (var i = 0; i < host.children.length; i++) SX_OURS.add(host.children[i]);
+      ['appendChild','insertBefore','replaceChild'].forEach(function(m){ var f = host[m]; host[m] = function(n){ try { if (n && n.nodeType === 1) SX_OURS.add(n); else if (n && n.nodeType === 11) for (var k = 0; k < n.children.length; k++) SX_OURS.add(n.children[k]); } catch (e) {} return f.apply(this, arguments); }; });
+      ['append','prepend'].forEach(function(m){ var f = host[m]; if (!f) return; host[m] = function(){ for (var k = 0; k < arguments.length; k++) if (arguments[k] && arguments[k].nodeType === 1) SX_OURS.add(arguments[k]); return f.apply(this, arguments); }; });
+      var ia = host.insertAdjacentElement; if (ia) host.insertAdjacentElement = function(p, n){ if (n) SX_OURS.add(n); return ia.apply(this, arguments); };
+    });
+  })();
+  var SX_BENIGN = /grammarly|1password|onepassword|bitwarden|lastpass|dashlane|keeper|nordpass|protonpass|proton-pass|honey|darkreader|dark-reader|metamask|google-translate|goog-gt|immersive-translate|immersivetranslate|imt-|deepl|papago/i;
+  var SX_SKIP = /^(script|style|link|meta|noscript|template|title|base)$/;
+  function sxDescribe(n){ var d = n.tagName.toLowerCase(); if (n.id) d += '#' + n.id; if (typeof n.className === 'string' && n.className) d += '.' + n.className.split(/\s+/).slice(0, 3).join('.'); return d.slice(0, 120); }
+  function sxIsForeign(n){
+    if (!n || n.nodeType !== 1 || !SX_OURS || SX_OURS.has(n)) return false;
+    var tag = n.tagName.toLowerCase(); if (SX_SKIP.test(tag)) return false;
+    var src = String(n.getAttribute('src') || n.getAttribute('href') || '');
+    if (/^(chrome|moz|safari-web)-extension:/i.test(src)) return true;
+    if (tag === 'iframe' && src && !/^https:\/\/www\.youtube(-nocookie)?\.com\//.test(src)) return true;
+    var p = n.parentNode;
+    if (p === document.documentElement) return tag !== 'head' && tag !== 'body';
+    return p === document.body;
+  }
+  function sxSeen(n){
+    if (!sxIsForeign(n)) return;
+    var d = sxDescribe(n), h = ''; try { h = String(n.outerHTML || '').slice(0, 400); } catch (e) {}
+    if (SX_BENIGN.test(d) || SX_BENIGN.test(h)) return;
+    if (SX.foreign.indexOf(n) < 0) SX.foreign.push(n);
+  }
+  if (window.MutationObserver){
+    var sxMo = new MutationObserver(function(ms){ ms.forEach(function(m){ for (var i = 0; i < m.addedNodes.length; i++) sxSeen(m.addedNodes[i]); }); });
+    sxMo.observe(document.documentElement, { childList:true }); if (document.body) sxMo.observe(document.body, { childList:true });
+  }
+  var SX_EXT = [[/loom/i,'Loom'],[/screencastify/i,'Screencastify'],[/awesome.?screenshot/i,'Awesome Screenshot'],[/nimbus/i,'Nimbus Screenshot'],[/caprec|cap-rec/i,'CapRec'],
+    [/vidyard/i,'Vidyard'],[/scribe/i,'Scribe'],[/tango/i,'Tango'],[/screenpal|screencast-o-matic/i,'ScreenPal'],[/claude/i,'Claude'],[/chatgpt|openai/i,'ChatGPT'],[/merlin/i,'Merlin'],
+    [/monica/i,'Monica'],[/sider/i,'Sider'],[/maxai/i,'MaxAI'],[/video.?speed|vsc-/i,'Video Speed Controller'],[/volume/i,'a volume booster'],[/pip|picture.?in.?picture/i,'Picture-in-Picture'],
+    [/record|capture|screen.?shot/i,'a screen recorder or screenshot extension']];
+  function sxExtName(n){ var h = ''; try { h = sxDescribe(n) + ' ' + String(n.outerHTML || '').slice(0, 2000); } catch (e) {}
+    for (var i = 0; i < SX_EXT.length; i++) if (SX_EXT[i][0].test(h)) return SX_EXT[i][1];
+    var m = h.match(/chrome-extension:\/\/([a-p]{32})/); return m ? 'the extension with ID ' + m[1] + ' (chrome://extensions, Developer mode on)' : null; }
+  // only something the member can actually see counts (a recorder's timer or stop button)
+  function sxForeignOn(){
+    if (sxAdmin()) return null;
+    var hits = null, found = null;
+    for (var i = SX.foreign.length - 1; i >= 0; i--){
+      var n = SX.foreign[i];
+      if (!document.documentElement.contains(n)){ SX.foreign.splice(i, 1); continue; }
+      if (!hits){ hits = []; for (var x = 8; x < innerWidth; x += 32) for (var y = 8; y < innerHeight; y += 32){ var e = document.elementFromPoint(x, y); if (e && hits.indexOf(e) < 0) hits.push(e); } }
+      var cs = getComputedStyle(n), shown = cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) >= 0.1 && hits.some(function(h){ return h === n || n.contains(h); });
+      if (!shown) continue;
+      found = n; var d = sxDescribe(n);
+      if (!SX.reported[d]){ SX.reported[d] = 1; sxFlag('extension', d + ' | text: ' + String(n.textContent || '').replace(/\s+/g, ' ').slice(0, 60)); }
+    }
+    if (!found || (SESSION && SESSION.relaxed)) return null;   // admins can allow a member's extensions (e.g. a live translator): still logged
+    return { name: sxExtName(found) };
+  }
+  function sxExtText(f){ var n = f && f.name; return (n ? (/^(a|the) /.test(n) ? n.charAt(0).toUpperCase() + n.slice(1) : 'The browser extension ' + n) + ' added something to this page.' : 'A browser extension added something to this page.') +
+    ' Turn it off (or open the site in a window without extensions), then reload to keep watching. Screen recorder, AI sidebar and screenshot extensions are the usual ones.'; }
+  // while a lesson plays, an extension showing up pauses it
+  setInterval(function(){
+    if (typeof HOLD === 'undefined' || !(HOLD.video > 0) || !SX.foreign.length) return;
+    var f = sxForeignOn(); if (!f) return;
+    pauseAll(); sxNotice('Video paused', sxExtText(f), [['OK']]);
+  }, 2500);
+
+  // a plain message box (the same wall as the timeout screen), with buttons: [[label, fn, primary]]
+  function sxNotice(title, text, buttons, opts){
+    sxNoticeClose();
+    var w = el('div','wall sx-wall'); w.setAttribute('role','alertdialog'); w.setAttribute('aria-modal','true');
+    var inn = el('div','wall-in'); inn.appendChild(el('h2',null,title)); inn.appendChild(el('p',null,text));
+    if (opts && opts.extra) inn.appendChild(opts.extra);
+    var row = el('div','sx-btns');
+    (buttons || [['OK']]).forEach(function(b){ var x = el('button', 'btn-s' + (b[2] ? ' pri' : ''), b[0]); x.type = 'button';
+      x.addEventListener('click', function(){ if (!(opts && opts.sticky)) sxNoticeClose(); if (b[1]) b[1](); }); row.appendChild(x); });
+    inn.appendChild(row); w.appendChild(inn); document.body.appendChild(w); SX.notice = w;
+    var f = row.querySelector('button'); if (f) try { f.focus(); } catch (e) {}
+    return w;
+  }
+  function sxNoticeClose(){ if (SX.notice){ SX.notice.remove(); SX.notice = null; } }
+  // ask the admins for help: works while timed out, held for review or on probation (3 a day)
+  function sxHelp(where){
+    if (!sxSigned()){ toast('Sign in first, or message an admin in Discord.'); return; }
+    var ta = inputEl('textarea', '', 'What happened? (what you were doing, which video, anything you saw)'); ta.className = 'sx-ta'; ta.rows = 4; ta.maxLength = 1000;
+    sxNotice('Ask an admin for help', 'This goes straight to the admins. Up to 3 a day.', [['Send', function(){
+      var t = ta.value.trim(); if (t.length < 3){ toast('Write a few words first.'); sxHelp(where); return; }
+      sxPost('/api/member', { action:'help', text:t, page: where || (location.hash || '').slice(1) }).then(function(j){
+        toast(j._status === 200 ? 'Sent. An admin will get back to you in Discord.' : j._status === 429 ? 'You\u2019ve sent 3 today. Message an admin in Discord.' : 'Couldn\u2019t send. Message an admin in Discord.'); });
+    }, true], ['Cancel']], { extra: ta });
+    setTimeout(function(){ try { ta.focus(); } catch (e) {} }, 30);
+  }
+  // held for review or on probation: the site stays closed, with the reason and a way to ask for help
+  function sxStop(code, reason){
+    if (document.querySelector('.sx-stop')) return;
+    var T = { review:'Waiting for an admin', probation:'Not from here', blocked:'Account stopped' };
+    var w = sxNotice(T[code] || 'Not available', reason || 'This account can\u2019t use the site right now.', [['Ask for help', function(){ sxHelp(code); }, true], ['Sign out', function(){ location.href = '/api/login?out=1'; }]], { sticky:true });
+    w.classList.add('sx-stop'); pauseAll();
+  }
+  // any refusal that means "held" or "probation" puts that screen up
+  (function(){ var f0 = window.fetch; if (!f0) return;
+    window.fetch = function(){ return f0.apply(this, arguments).then(function(r){
+      if (r && r.status === 403) r.clone().json().then(function(j){ if (j && (j.error === 'review' || j.error === 'probation')) sxStop(j.error, j.reason); }, function(){});
+      return r; }); }; })();
+  // the timeout screen gets "Ask for help" too
+  (function(){ var w = document.getElementById('tout'); if (!w) return; var inn = w.querySelector('.wall-in'); if (!inn) return;
+    var b = el('button','btn-s','Ask an admin for help'); b.type = 'button'; b.addEventListener('click', function(){ sxHelp('timeout'); }); inn.appendChild(b); })();
+
+  // one video's link, asked for when Play is pressed. take: watch here instead of the other device.
+  function sxKey(key, take, ok, fail){
+    if (!sxSigned()){ fail && fail(); return; }
+    if (!sxAdmin()){
+      var f = sxForeignOn(); if (f){ sxNotice('Turn off the extension first', sxExtText(f), [['OK']]); fail && fail(); return; }
+      if (sxNoGpu()){
+        if (!SX.gpuFlagged){ SX.gpuFlagged = true; sxFlag(SX.vm ? 'vm' : 'no-gpu', SX.gpuInfo); }
+        sxNotice(SX.vm ? 'Not inside a virtual machine' : 'Turn on hardware acceleration', SX.vm ? 'Videos can\u2019t play inside a virtual machine. Please watch in your own computer\u2019s browser.' :
+          'Hardware acceleration is off in your browser, and videos need it. Open Chrome Settings \u2192 System, turn on \u201cUse graphics acceleration when available\u201d, then fully quit Chrome (Cmd+Q on Mac, close every window on Windows) and open it again.', [['OK']]);
+        fail && fail(); return;
+      }
+    }
+    sxPost('/api/progress', { action:'play', key:key, device:SX.device, take:!!take, hw:sxHw() }).then(function(d){
+      var st = d._status;
+      if (st === 200 && (d.url || d.yt)) return ok(d);
+      fail && fail();
+      if (st === 409 && d.error === 'other_device') return sxNotice('Playing on another device', 'Only one device can play at a time.', [['Watch here instead', function(){ sxKey(key, true, ok, fail); }, true], ['Cancel']]);
+      if (st === 429 && d.error === 'daily_limit') return sxNotice('Daily limit reached', 'You\u2019ve opened ' + (d.limit || 30) + ' different videos today, the most allowed. Videos you already opened today still play. The limit resets tomorrow.', [['OK']]);
+      if (st === 429) return sxNotice('Slow down a little', 'Too many plays in a short time. Take a breather and try again in a few minutes.', [['OK']]);
+      if (st === 403 && d.error === 'device_limit') return sxNotice('Device limit reached', 'This account has been used on ' + (d.limit || 3) + ' devices this month, the most allowed. Watch on one of those, or ask an admin to reset your devices.', [['Ask for help', function(){ sxHelp('device-limit'); }, true], ['OK']]);
+      if (st === 403 && d.error === 'locked') return sxNotice('Not unlocked yet', 'Finish the lessons before this one first.', [['OK']]);
+      if (st === 403 && d.error === 'browser') return sxNotice('Use Google Chrome', 'Videos play in Google Chrome (or Brave). Built-in app browsers can\u2019t play them.', [['OK']]);
+      if (st === 403 && (d.error === 'no_access' || d.error === 'discord')) return sxNotice(d.error === 'discord' ? 'Discord didn\u2019t answer' : 'No member access', d.error === 'discord' ? 'We couldn\u2019t confirm your access with Discord just now. Try again in a minute.' : 'Your Discord account doesn\u2019t have member access right now.', [['OK']]);
+      if (st === 423 || st === 403) return;   // timed out / held / probation: their own screens are already up
+      sxNotice('Video unavailable', 'The video couldn\u2019t start. Check your connection and try again.', [['OK']]);
+    }).catch(function(){ fail && fail(); toast('The video couldn\u2019t start. Check your connection and try again.'); });
+  }
+  // the play code in the video's watermark: the viewer code and this play's code (S-…), drifting
+  function sxMark(pl, d){
+    if (sxAdmin() || noWm()) return;
+    var old = pl.querySelector('.vwm.sx-code'); if (old) old.remove();
+    var t = el('span','vwm sm sx-code', '@' + (d.code || '') + ' \u00b7 ' + d.session); t.setAttribute('aria-hidden','true'); pl.appendChild(t);
+    var move = function(){ if (!t.isConnected){ clearInterval(mt); return; } var W = pl.clientWidth || 800, H = pl.clientHeight || 450;
+      t.style.transform = 'translate3d(' + Math.round(W * (6 + Math.random() * 60) / 100) + 'px,' + Math.round(H * (12 + Math.random() * 70) / 100) + 'px,0)'; };
+    move(); var mt = setInterval(move, 7000);
+  }
+  // the playing device's heartbeat (every 60 s while the player is on the page); the first one after real playback
+  // carries the play code, so the server knows the link was used to watch (download tools take links and never play)
+  function sxBeat(node, P, again){
+    var beat = function(){
+      if (!node.isConnected){ clearInterval(P.beatT); return; }
+      sxPost('/api/progress', { action:'beat', device:SX.device, s: P.played ? P.sid : undefined }).then(function(j){
+        if (j._status === 409){ pauseAll(); clearInterval(P.beatT);
+          sxNotice('Playing on another device', 'This account started a video somewhere else, so it stopped here.', [['Watch here instead', function(){ again(true); }, true], ['OK']]); }
+      }).catch(function(){});
+    };
+    clearInterval(P.beatT); P.beatT = setInterval(beat, 60000);
+    return beat;
+  }
+  /* an uploaded lesson video from the vault: no link until Play is pressed */
+  function sxVault(v, pl, key){
+    var P = { sid:'', played:false, beatT:0, rekeyed:false, busy:false }, beat = function(){};
+    var start = function(take, then){
+      if (P.busy) return; P.busy = true;
+      sxKey(key, take, function(d){
+        P.busy = false; P.sid = d.session; P.played = false; var at = v.currentTime || 0;
+        v.src = d.url; sxMark(pl, d); beat = sxBeat(v, P, start);
+        if (at) v.addEventListener('loadedmetadata', function once(){ v.removeEventListener('loadedmetadata', once); try { v.currentTime = at; } catch (e) {} });
+        try { var pp = v.play(); if (pp && pp.catch) pp.catch(function(){}); } catch (e) {}
+        if (then) then();
+      }, function(){ P.busy = false; });
+    };
+    v.addEventListener('playing', function(){ if (P.sid && !P.played){ P.played = true; beat(); } });
+    // the link ran out (a long pause) or the network dropped: get a fresh one once, at the same spot
+    v.addEventListener('error', function(){ if (!P.sid || P.rekeyed) return; P.rekeyed = true; v._sxRetry = true; start(false); }, true);
+    return start;
+  }
+  /* a YouTube lesson from the vault: the video id comes with the play; onId builds the player */
+  function sxYtVault(holder, pl, key, onId, isPlaying){
+    var P = { sid:'', played:false, beatT:0, busy:false, built:false }, beat = function(){};
+    var start = function(take, then){
+      if (P.busy) return; P.busy = true;
+      sxKey(key, take, function(d){
+        P.busy = false; P.sid = d.session; P.played = false; sxMark(pl, d); beat = sxBeat(holder, P, start);
+        if (!P.built){ P.built = true; onId(d.yt); }
+        var w = setInterval(function(){ if (!holder.isConnected){ clearInterval(w); return; } if (isPlaying() && !P.played){ P.played = true; clearInterval(w); beat(); } }, 1000);
+        if (typeof then === 'function') then();
+      }, function(){ P.busy = false; });
+    };
+    return function(then){ start(false, then); };
   }
 
   var vid = document.querySelector('.moon video');
@@ -3495,14 +3769,17 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       status.className='wstat'; stTxt.textContent = free ? 'Skip through freely. Hand in your notes and mark-ups whenever you\'re ready.' : pc ? ('Watched ' + pc + '% \u00b7 finish the video to complete it') : 'Watch the full video to complete this ' + (id==='lx'?'lesson':'lecture');
       stFill.style.width = pc + '%';
     }
-    if (src && ytId(src)){
+    if (src && (ytId(src) || /^vault-yt:/.test(src))){
       // YouTube link, shown as just the video: YouTube's own controls, title, logo, links and suggestions are hidden
       // and can't be clicked. The site's own controls go on top, with the same rules as an uploaded video:
       // no skipping ahead on the first watch, and the lesson completes when it ends.
       var yst = watch[cur.key] || (watch[cur.key] = { max:0, pos:0 }), yt = null, ydur = 0, yplaying = false;
       var holder = el('div','yt'), host2 = el('div'); holder.appendChild(host2);
       var ycover = el('button','yt-cover'); ycover.type = 'button'; ycover.setAttribute('aria-label','Play video'); ycover.innerHTML = playSvg;
-      elvPoster(pl, cur, src, function(){ var tries = 0; (function go(){ if (holder.classList.contains('playing')) return; if (yt && yt.getPlayerState){ ycover.click(); return; } if (++tries < 40) setTimeout(go, 250); })(); });
+      var yGo = function(){ var tries = 0; (function go(){ if (holder.classList.contains('playing')) return; if (yt && yt.getPlayerState){ ycover.click(); return; } if (++tries < 40) setTimeout(go, 250); })(); };
+      // a vault lesson: the video id comes with the play (after the checks), then the player is built
+      var yVault = /^vault-yt:/.test(src) ? sxYtVault(holder, pl, src.slice(9), function(vid){ yBuild(vid); }, function(){ return yplaying; }) : null;
+      elvPoster(pl, cur, src, function(){ if (yVault && !yt) return yVault(yGo); yGo(); });
       var yclick = el('div','yt-click');                                   // sits over the video: clicks never reach YouTube
       var ctl = el('div','ytc'), bPlay = el('button','ytb'), tTime = el('span','ytt','0:00'), bar = el('div','ytbar'), bWat = el('i','w'), bNow = el('i','n'),
           bMute = el('button','ytb'), bFull = el('button','ytb'), bRate = el('button','ytb ytr', speedLabel()), bCC = el('button','ytb ytcc','CC'), bQ = el('button','ytb ytq', ytqLabel());
@@ -3548,10 +3825,10 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         }
         yt.seekTo(to, true); seekFlash(pl, d);
       }, function(){ return yplaying; });
-      loadYT().then(function(YT){
+      var yBuild = function(yvid){ loadYT().then(function(YT){
         if (!host2.isConnected) return;
         var ywarned = false, ylast = 0, ysave = 0, ywall = 0;
-        yt = new YT.Player(host2, { videoId: ytId(src), width:'100%', height:'100%',
+        yt = new YT.Player(host2, { videoId: yvid, width:'100%', height:'100%',
           playerVars: { controls:0, disablekb:1, fs:0, rel:0, modestbranding:1, playsinline:1, iv_load_policy:3, cc_load_policy: CC ? 1 : 0, cc_lang_pref:'en', showinfo:0,
                         start: Math.floor(yst.pos || 0), origin: location.origin },
           events: {
@@ -3584,14 +3861,17 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
           if (d){ paintStatus(yst.max / d); bWat.style.width = (Math.min(1, yst.max / d) * 100) + '%'; bNow.style.width = (Math.min(1, t / d) * 100) + '%'; tTime.textContent = fmtT(t) + ' / ' + fmtT(d); }
           if (Date.now() - ysave > 3000){ ysave = Date.now(); saveWatch(); }
         }, 400);
-      }).catch(function(){ var box = el('div','perr'); box.appendChild(el('b',null,'Video unavailable')); box.appendChild(el('span',null,'The video didn\'t load. Check your connection and refresh.')); pl.appendChild(box); });
+      }).catch(function(){ var box = el('div','perr'); box.appendChild(el('b',null,'Video unavailable')); box.appendChild(el('span',null,'The video didn\'t load. Check your connection and refresh.')); pl.appendChild(box); }); };
+      if (!yVault) yBuild(ytId(src));
       addVideoMarks(pl);
     } else if (src && !looksLikeVideoFile(src)){
       var bx = el('div','perr'); bx.setAttribute('role','alert'); bx.appendChild(el('b',null,'This link isn\'t a video file'));
       bx.appendChild(el('span',null,'Use a YouTube link, or upload the MP4 in Admin \u2192 Lectures.')); pl.appendChild(bx);
     } else if (src){
-      var v = document.createElement('video'); v.src = src; v.controls = true; v.playsInline = true; v.preload = 'metadata';
-      elvPoster(pl, cur, src, function(){ try { var pp = v.play(); if (pp && pp.catch) pp.catch(function(){}); } catch (e) {} });
+      var v = document.createElement('video'), vk = /^vault:/.test(src) ? src.slice(6) : '', vStart = null;
+      if (vk) vStart = sxVault(v, pl, vk); else v.src = src;   // vault videos get their own short-lived link when Play is pressed
+      v.controls = true; v.playsInline = true; v.preload = 'metadata';
+      elvPoster(pl, cur, src, function(){ if (vStart) return vStart(); try { var pp = v.play(); if (pp && pp.catch) pp.catch(function(){}); } catch (e) {} });
       v.setAttribute('controlsList','nodownload noplaybackrate noremoteplayback'); v.disablePictureInPicture = true; v.disableRemotePlayback = true; addCaptions(v, cur.captions);
       v.addEventListener('contextmenu', function(e){ e.preventDefault(); });
       var st = watch[cur.key] || (watch[cur.key] = { max:0, pos:0 }), last = 0, warned = false, saveT = 0, lastW = 0;
@@ -3630,6 +3910,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         }
       });
       v.addEventListener('error', function(){
+        if (v._sxRetry){ v._sxRetry = false; return; }   // the vault is fetching a fresh link
         var code = v.error ? v.error.code : 0, msg;
         if (code === 4) msg = 'This video can\'t play in Chrome. It\'s likely an HEVC/H.265 file: re-export it as an H.264 MP4 and upload it again.';
         else if (code === 2) msg = 'The video couldn\'t load. Check your connection and refresh the page.';
@@ -3830,7 +4111,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     var m = String(u || '').match(/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/|youtube-nocookie\.com\/embed\/)([\w-]{11})/i);
     return m ? m[1] : '';
   }
-  function looksLikeVideoFile(u){ return /\.(mp4|m4v|mov|webm)(\?|#|$)/i.test(u) || /blob\.vercel-storage\.com\//i.test(u) || /^blob:/.test(u) || /^[\w.\/-]+\.mp4$/i.test(u); }
+  function looksLikeVideoFile(u){ return /^vault:/.test(u) || /\.(mp4|m4v|mov|webm)(\?|#|$)/i.test(u) || /blob\.vercel-storage\.com\//i.test(u) || /^blob:/.test(u) || /^[\w.\/-]+\.mp4$/i.test(u); }
   var ytPlayers = [], ytReady = null;
   function loadYT(){
     if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
@@ -4064,7 +4345,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   // a simple player for rewatching (no completion tracking here: that happens in Lectures)
   function miniPlayer(src, cc){
     var pl = el('div','player');
-    if (src && ytId(src)){
+    if (src && (ytId(src) || /^vault-yt:/.test(src))){
       var holder = el('div','yt'), h2 = el('div'); holder.appendChild(h2);
       var cover = el('button','yt-cover'); cover.type = 'button'; cover.setAttribute('aria-label','Play video'); cover.innerHTML = playSvg;
       var click = el('div','yt-click'), bar = el('div','vm-bar'), fill = el('i'); bar.appendChild(fill);
@@ -4073,16 +4354,24 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       cover.addEventListener('click', tog); click.addEventListener('click', tog);
       bar.addEventListener('click', function(e){ if (!yt || !yt.getDuration) return; var r = bar.getBoundingClientRect(); yt.seekTo(Math.max(0, (e.clientX - r.left) / r.width) * yt.getDuration(), true); });
       addSeeker(pl, function(d){ if (!yt || !yt.getDuration || !yt.getDuration()) return; yt.seekTo(Math.max(0, Math.min(yt.getDuration() - 0.5, yt.getCurrentTime() + d)), true); seekFlash(pl, d); }, function(){ return playing; });
-      loadYT().then(function(YT){
+      var mBuild = function(mvid, then){ loadYT().then(function(YT){
         if (!h2.isConnected) return;
-        yt = new YT.Player(h2, { videoId: ytId(src), width:'100%', height:'100%',
+        yt = new YT.Player(h2, { videoId: mvid, width:'100%', height:'100%',
           playerVars: { controls:0, disablekb:1, fs:0, rel:0, modestbranding:1, playsinline:1, iv_load_policy:3, origin: location.origin },
-          events: { onReady: function(){ ytPlayers.push(yt); ytWatchSize(holder, function(){ return yt; })(); }, onStateChange: function(e){ if (e.data === 1 && CC) ytCapFont(yt, holder._ytk || 1); playing = e.data === 1 || e.data === 3; holder.classList.toggle('playing', playing); if (playing) ytStarted(holder); } } });
+          events: { onReady: function(){ ytPlayers.push(yt); ytWatchSize(holder, function(){ return yt; })(); if (then) then(); }, onStateChange: function(e){ if (e.data === 1 && CC) ytCapFont(yt, holder._ytk || 1); playing = e.data === 1 || e.data === 3; holder.classList.toggle('playing', playing); if (playing) ytStarted(holder); } } });
         var t = setInterval(function(){ if (!holder.isConnected){ clearInterval(t); ytPlayers = ytPlayers.filter(function(x){ return x !== yt; }); try { yt.destroy(); } catch(e) {} return; }
           if (yt.getCurrentTime && yt.getDuration && yt.getDuration()) fill.style.width = (yt.getCurrentTime() / yt.getDuration() * 100) + '%'; }, 500);
-      }).catch(function(){ var bx = el('div','perr'); bx.appendChild(el('b',null,'Video unavailable')); pl.appendChild(bx); });
+      }).catch(function(){ var bx = el('div','perr'); bx.appendChild(el('b',null,'Video unavailable')); pl.appendChild(bx); }); };
+      if (/^vault-yt:/.test(src)){   // a vault lesson: the video id comes with the play, after the checks
+        var mv = sxYtVault(holder, pl, src.slice(9), function(vid){ mBuild(vid, function(){ try { yt.playVideo(); } catch (e) {} }); }, function(){ return playing; });
+        var mFirst = function(e){ if (yt) return; e.stopImmediatePropagation(); e.preventDefault(); mv(); };
+        cover.addEventListener('click', mFirst, true); click.addEventListener('click', mFirst, true);
+      } else mBuild(ytId(src));
     } else if (src && looksLikeVideoFile(src)){
-      var v = document.createElement('video'); v.src = src; v.controls = true; v.playsInline = true; v.preload = 'metadata'; addCaptions(v, cc);
+      var v = document.createElement('video'), vk = /^vault:/.test(src) ? src.slice(6) : ''; v.controls = true; v.playsInline = true; v.preload = 'metadata'; addCaptions(v, cc);
+      if (vk){ var vs = sxVault(v, pl, vk), vc = el('button','yt-cover sx-cover'); vc.type = 'button'; vc.setAttribute('aria-label','Play video'); vc.innerHTML = playSvg;
+        vc.addEventListener('click', function(){ vs(false, function(){ vc.remove(); }); }); pl.appendChild(vc); }
+      else v.src = src;
       v.setAttribute('controlsList','nodownload noplaybackrate noremoteplayback'); v.disablePictureInPicture = true; v.addEventListener('contextmenu', function(e){ e.preventDefault(); });
       addSeeker(pl, function(d){ if (!v.duration) return; v.currentTime = Math.max(0, Math.min(v.duration - 0.5, v.currentTime + d)); seekFlash(pl, d); }, function(){ return !v.paused; });
       pl.appendChild(v);
@@ -8598,6 +8887,168 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     });
     return wrap;
   }
+  /* ---------- Admin → Security (the same tools as Akon v2 / Elevare) ---------- */
+  var SXA = { tab:'now', data:null, kind:'', q:'', member:'' };
+  function sxWhen(t){ var d = new Date(typeof t === 'number' ? t : Date.parse(t)); return isNaN(d) ? '' : fmtDay(d.toISOString()) + ' ' + d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }); }
+  function sxName(id){ var D = SXA.data || {}, u = (D.users || {})[id]; return (D.names || {})[id] || (u && (u.name || u.username)) || id; }
+  function sxAct(payload, done, btn){ if (btn) btn.disabled = true;
+    return adminPost(payload).then(function(j){ if (done) done(j); }).catch(function(e){ toast('Didn\u2019t work: ' + (e.message || e)); }).finally(function(){ if (btn) btn.disabled = false; }); }
+  function sxBtn(label, fn, cls){ var b = el('button','btn-s' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.addEventListener('click', function(){ fn(b); }); return b; }
+  function sxRow(title, note, acts, chip){ var r = el('div','sx-row'); if (chip) r.appendChild(el('span','chip' + (chip[1] ? ' warn' : ''), chip[0]));
+    var tx = el('div'); tx.appendChild(el('b',null,title)); if (note) tx.appendChild(el('span','adm-note',note)); r.appendChild(tx);
+    if (acts && acts.length){ var a = el('div','sx-acts'); acts.forEach(function(x){ a.appendChild(x); }); r.appendChild(a); } return r; }
+  function sxCard(title, note){ var c = el('section','adm-card'); c.appendChild(el('h3',null,title)); if (note) c.appendChild(el('p','adm-note',note)); return c; }
+  function sxLoad(){ return fetch('/api/admin/members?security=1', { credentials:'same-origin', cache:'no-store' }).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }).then(function(j){ SXA.data = j; return j; }); }
+  function securityAdmin(){
+    var wrap = el('div','sx-admin');
+    wrap.appendChild(seg([['now','Right now'],['log','Security log'],['member','Member'],['leak','Leak response'],['watch','Watchlist'],['health','Health']], SXA.tab, function(v){ SXA.tab = v; draw(); }));
+    wrap.lastChild.classList.add('sx-tabs');
+    var body = el('div'); wrap.appendChild(body);
+    var draw = function(){ body.textContent = ''; var D = SXA.data;
+      if (!D){ body.appendChild(el('p','adm-note','Loading\u2026')); sxLoad().then(draw).catch(function(){ body.textContent = ''; body.appendChild(el('p','adm-note','Couldn\u2019t load. Refresh to try again.')); }); return; }
+      var re = function(){ SXA.data = null; draw(); };
+      ({ now:tNow, log:tLog, member:tMember, leak:tLeak, watch:tWatch, health:tHealth })[SXA.tab](body, D, re);
+    };
+    draw(); return wrap;
+  }
+  function tNow(body, D, re){
+    var c1 = sxCard('Watching now', 'Everyone playing a video right now (one device per account). Stop ends their video; the device slot goes too.');
+    if (!(D.live || []).length) c1.appendChild(el('p','adm-note','Nobody is watching right now.'));
+    (D.live || []).forEach(function(v){ c1.appendChild(sxRow(sxName(v.uid), (v.title || v.item) + ' \u00b7 ' + v.sid + ' \u00b7 @' + v.code + ' \u00b7 since ' + sxWhen(v.t0) + [v.country, v.ip].filter(Boolean).map(function(x){ return ' \u00b7 ' + x; }).join(''),
+      [sxBtn('Stop', function(b){ sxAct({ action:'stop', uid:v.uid }, function(){ toast('Stopped.'); re(); }, b); })])); });
+    body.appendChild(c1);
+    var open = (D.help || []).filter(function(h){ return !h.done; });
+    var c2 = sxCard('Help requests' + (open.length ? ' (' + open.length + ')' : ''), 'Members can ask for help even while timed out or held for review. Reply in Discord, then mark it done.');
+    if (!(D.help || []).length) c2.appendChild(el('p','adm-note','No help requests.'));
+    (D.help || []).slice(0, 30).forEach(function(h){ c2.appendChild(sxRow(h.name + ' \u00b7 @' + h.code, '\u201c' + h.text + '\u201d \u00b7 ' + h.state + ' \u00b7 ' + sxWhen(h.t) + (h.done ? ' \u00b7 done by ' + h.done.by : ''),
+      h.done ? [] : [sxBtn('Done', function(b){ sxAct({ action:'help-done', id:h.id }, re, b); }), sxBtn('Member', function(){ SXA.member = h.uid; SXA.tab = 'member'; admRender(); })], h.done ? ['Done'] : ['Open', 1])); });
+    body.appendChild(c2);
+    var c3 = sxCard('Held for review', 'Sign-ins stopped at the door: on the watchlist, a browser or network used by a banned account, or a brand-new Discord account. Let them in (not asked again for these reasons) or ban.');
+    if (!(D.holds || []).length) c3.appendChild(el('p','adm-note','Nobody is waiting.'));
+    (D.holds || []).forEach(function(h){ c3.appendChild(sxRow((h.name || h.uid) + ' \u00b7 ' + h.uid, (h.reasons || []).join(' \u00b7 ') + ' \u00b7 ' + sxWhen(h.t),
+      [sxBtn('Let in', function(b){ sxAct({ action:'hold-approve', uid:h.uid }, function(){ toast('Let in.'); re(); }, b); }, 'pri'),
+       sxBtn('Ban', function(b){ if (!confirm('Ban ' + (h.name || h.uid) + '? Other accounts on the same browser are held for review too.')) return; sxAct({ action:'hold-ban', uid:h.uid }, function(j){ toast('Banned' + (j.held && j.held.length ? '; ' + j.held.length + ' linked account(s) held' : '') + '.'); re(); }, b); }, 'danger')])); });
+    body.appendChild(c3);
+    var c4 = sxCard('Timed out', 'Automatic timeouts: 10 minutes after developer tools are caught twice in an hour, 1 hour after ' + 3 + ' ripping signals in an hour. Lifting also clears their counters.');
+    var ids = Object.keys(D.timeouts || {}); if (!ids.length) c4.appendChild(el('p','adm-note','Nobody is timed out.'));
+    ids.forEach(function(id){ c4.appendChild(sxRow(sxName(id) + ' \u00b7 ' + id, Math.ceil(D.timeouts[id] / 60) + ' min left', [sxBtn('Lift timeout', function(b){ sxAct({ action:'untimeout', uid:id }, function(){ toast('Lifted.'); re(); }, b); })])); });
+    body.appendChild(c4);
+    var c5 = sxCard('Blocked', 'Blocked in Admin, in BANNED_USERS in Vercel, or in api/_security.js (the last two can only be undone there).');
+    if (!(D.blocked || []).length) c5.appendChild(el('p','adm-note','Nobody is blocked.'));
+    (D.blocked || []).forEach(function(id){ c5.appendChild(sxRow(sxName(id) + ' \u00b7 ' + id, '', [sxBtn('Unblock', function(b){ sxAct({ action:'block', userId:id, on:false }, function(){ toast('Unblocked.'); re(); }, b); }), sxBtn('Member', function(){ SXA.member = id; SXA.tab = 'member'; admRender(); })], ['Blocked', 1])); });
+    body.appendChild(c5);
+  }
+  function tLog(body, D, re){
+    var c = sxCard('Security log', 'Every sign-in check, refusal and detection. Red ones are ripping signals: they go to the staff chat' + (D.webhook ? '' : ' (not connected: add DISCORD_STAFF_WEBHOOK in Vercel)') + ' and count toward the automatic timeout.');
+    var kinds = {}; (D.alerts || []).forEach(function(a){ kinds[a.kind] = (kinds[a.kind] || 0) + 1; });
+    var f = el('div','sx-in'), sel = el('select'); sel.appendChild(new Option('All events (' + (D.alerts || []).length + ')', ''));
+    Object.keys(kinds).sort().forEach(function(k){ sel.appendChild(new Option(((D.labels || {})[k] || k) + ' (' + kinds[k] + ')', k)); }); sel.value = SXA.kind;
+    var q = inputEl('text', SXA.q, 'Search name, ID, network\u2026'); f.appendChild(sel); f.appendChild(q);
+    f.appendChild(sxBtn('Refresh', re)); f.appendChild(sxBtn('Clear log', function(b){ if (!confirm('Clear the whole security log? Each member\u2019s own history (the Report) is kept.')) return; sxAct({ action:'alerts-clear' }, re, b); }, 'danger'));
+    c.appendChild(f); var list = el('div'); c.appendChild(list); body.appendChild(c);
+    var rip = D.rip || [];
+    var paint = function(){ list.textContent = ''; var n = 0, qq = SXA.q.toLowerCase();
+      (D.alerts || []).forEach(function(a){ if (SXA.kind && a.kind !== SXA.kind) return;
+        if (qq && [a.name, a.uid, a.id, a.ip, a.detail, a.country, a.city].join(' ').toLowerCase().indexOf(qq) < 0) return; if (++n > 200) return;
+        var who = a.uid || a.id;
+        list.appendChild(sxRow((a.name || who || a.ip || 'Not signed in'), sxWhen(a.t || a.at) + ' \u00b7 ' + (a.detail || '') + [a.city, a.country, a.ip].filter(Boolean).map(function(x){ return ' \u00b7 ' + x; }).join(''),
+          who ? [sxBtn('Member', function(){ SXA.member = who; SXA.tab = 'member'; admRender(); })] : [], [(D.labels || {})[a.kind] || a.kind, rip.indexOf(a.kind) >= 0])); });
+      if (!n) list.appendChild(el('p','adm-note','Nothing matches.')); };
+    sel.addEventListener('change', function(){ SXA.kind = sel.value; paint(); }); q.addEventListener('input', function(){ SXA.q = q.value; paint(); }); paint();
+  }
+  function tMember(body, D, re){
+    var c = sxCard('Look up a member', 'A Discord ID, a viewer code (@ABC123), a play code (S-\u2026) or a sign-in code (P-\u2026).');
+    var f = el('div','sx-in'), q = inputEl('text', SXA.member, 'Discord ID or code'); f.appendChild(q);
+    var go = sxBtn('Look up', function(b){ var v = q.value.trim(); if (!v) return;
+      if (/^\d{5,25}$/.test(v)){ SXA.member = v; show(v); return; }
+      sxAct({ action:'trace', q:v }, function(j){ if (j.members && j.members.length){ SXA.member = j.members[0].uid; q.value = SXA.member; show(SXA.member); } else toast('No member found for that code.'); }, b); }, 'pri');
+    f.appendChild(go); q.addEventListener('keydown', function(e){ if (e.key === 'Enter') go.click(); }); c.appendChild(f); body.appendChild(c);
+    var out = el('div'); body.appendChild(out);
+    var show = function(uid){ out.textContent = ''; out.appendChild(el('p','adm-note','Loading\u2026'));
+      fetch('/api/admin/members?evidence=' + uid, { credentials:'same-origin', cache:'no-store' }).then(function(r){ return r.json(); }).then(function(E){ out.textContent = '';
+        var u = E.user || {}, m = E.member || {}, c2 = sxCard((m.displayName || u.name || uid) + ' \u00b7 @' + E.code);
+        var kv = el('dl','sx-kv'), add = function(k, v){ if (v == null || v === '') return; kv.appendChild(el('dt',null,k)); kv.appendChild(el('dd',null,String(v))); };
+        add('Discord ID', uid); add('Username', m.username || u.username); add('Email', m.email || u.email); add('Discord account made', E.created ? fmtDay(new Date(E.created).toISOString()) : '');
+        add('First seen', u.first ? sxWhen(u.first) : ''); add('Last sign-in', u.last ? sxWhen(u.last) : '');
+        add('Last network', [u.ip, u.net, u.city, u.country].filter(Boolean).join(' \u00b7 ') + (u.vpn ? ' (VPN / hosting)' : ''));
+        add('Rules agreed', E.agreement ? sxWhen(E.agreement.t || E.agreement.at) : 'not yet'); add('Devices (30 days)', Object.keys(E.devices || {}).length + ' of ' + (D.deviceLimit || 3));
+        add('Status', [E.blocked ? 'blocked' : '', E.held ? 'held for review' : '', (D.timeouts || {})[uid] ? 'timed out' : '', E.vpnTrusted ? 'trusted VPN' : '', (D.relaxed || []).indexOf(uid) >= 0 ? 'extensions allowed' : '', E.watch ? 'on the watchlist' : ''].filter(Boolean).join(', ') || 'normal');
+        c2.appendChild(kv);
+        var acts = el('div','sx-acts'); acts.style.marginTop = '14px';
+        var done = function(msg){ return function(){ toast(msg); SXA.data = null; sxLoad().then(function(){ show(uid); }); }; };
+        acts.appendChild(sxBtn('Sign out everywhere', function(b){ sxAct({ action:'revoke', uid:uid }, done('Signed out everywhere.'), b); }));
+        acts.appendChild(sxBtn('Reset devices', function(b){ sxAct({ action:'devices-reset', uid:uid }, done('Devices reset.'), b); }));
+        if ((D.timeouts || {})[uid]) acts.appendChild(sxBtn('Lift timeout', function(b){ sxAct({ action:'untimeout', uid:uid }, done('Timeout lifted.'), b); }));
+        acts.appendChild(sxBtn(E.vpnTrusted ? 'Stop trusting VPN' : 'Trust VPN', function(b){ sxAct({ action:'vpn-trust', uid:uid, on:!E.vpnTrusted }, done('Saved.'), b); }));
+        var rel = (D.relaxed || []).indexOf(uid) >= 0;
+        acts.appendChild(sxBtn(rel ? 'Block extensions again' : 'Allow extensions', function(b){ sxAct({ action:'relax', uid:uid, on:!rel }, done('Saved.'), b); }));
+        acts.appendChild(sxBtn('Link account\u2026', function(b){ var o = prompt('Discord ID of their related account (family / household). No account-sharing alerts between them.'); if (!o) return; sxAct({ action:'link', uid:uid, other:o.trim(), on:true }, done('Linked.'), b); }));
+        acts.appendChild(sxBtn('Download report', function(){ sxReport(E); }));
+        acts.appendChild(E.blocked ? sxBtn('Unblock', function(b){ sxAct({ action:'block', userId:uid, on:false }, done('Unblocked.'), b); }) :
+          sxBtn('Block', function(b){ if (!confirm('Block ' + uid + '? They\u2019re signed out at once; other accounts on the same browser are held for review.')) return; sxAct({ action:'block', userId:uid, on:true }, done('Blocked.'), b); }, 'danger'));
+        c2.appendChild(acts); out.appendChild(c2);
+        var c3 = sxCard('History', 'Sign-ins, plays, alerts and help requests, newest first (the last 3,000 are kept).');
+        (E.history || []).slice(0, 120).forEach(function(h){ c3.appendChild(sxRow(sxWhen(h.t || h.at), h.type === 'play' ? (h.title || h.item) + ' \u00b7 ' + h.sid : h.type === 'alert' ? (h.detail || '') : h.type === 'help' ? '\u201c' + h.text + '\u201d' : (h.event || '') + (h.name ? ' \u00b7 ' + h.name : ''),
+          null, [h.type === 'alert' ? h.kind : h.type, h.type === 'alert' && (D.rip || []).indexOf(h.kind) >= 0])); });
+        if (!(E.history || []).length) c3.appendChild(el('p','adm-note','Nothing recorded yet.'));
+        out.appendChild(c3);
+      }).catch(function(){ out.textContent = ''; out.appendChild(el('p','adm-note','Couldn\u2019t load that member.')); });
+    };
+    if (SXA.member) show(SXA.member);
+  }
+  // one text file with everything on a member (identity, agreement, devices, sign-in codes, full activity, raw data)
+  function sxReport(E){
+    var u = E.user || {}, m = E.member || {}, L = [];
+    L.push('THE PROJECT \u00b7 MEMBER EVIDENCE REPORT', 'Generated ' + new Date(E.generated).toISOString(), '');
+    L.push('Discord ID: ' + E.uid, 'Viewer code: @' + E.code, 'Name: ' + (m.displayName || u.name || ''), 'Username: ' + (m.username || u.username || ''), 'Email: ' + (m.email || u.email || ''),
+      'Discord account created: ' + (E.created ? new Date(E.created).toISOString() : ''), 'First seen: ' + (u.first ? new Date(u.first).toISOString() : ''),
+      'Rules agreed: ' + (E.agreement ? JSON.stringify(E.agreement) : 'no'), 'Blocked: ' + !!E.blocked, 'Held: ' + (E.held ? JSON.stringify(E.held) : 'no'), '');
+    L.push('DEVICES (last 30 days)'); Object.keys(E.devices || {}).forEach(function(k){ var d = E.devices[k] || {}; L.push('  ' + k + ' first ' + new Date(d.first).toISOString() + ' last ' + new Date(d.last).toISOString() + ' ' + (d.ip || '') + ' ' + (d.ua || '')); });
+    L.push('', 'SIGN-IN CODES'); (E.signinCodes || []).forEach(function(x){ L.push('  ' + x.sic + ' ' + new Date(x.t).toISOString() + ' ' + (x.ip || '')); });
+    L.push('', 'ACTIVITY (newest first)');
+    (E.history || []).forEach(function(h){ L.push('  ' + new Date(h.t || Date.parse(h.at)).toISOString() + '  ' + (h.type || '') + '  ' + (h.kind || h.event || '') + '  ' + (h.title || h.detail || h.text || '') + '  ' + (h.sid || '') + '  ' + [h.ip, h.city, h.country].filter(Boolean).join(' ') + '  ' + (h.ua || '')); });
+    L.push('', 'RAW DATA', JSON.stringify(E, null, 1));
+    downloadBlob(new Blob([L.join('\n')], { type:'text/plain' }), 'theproject-report-' + E.uid + '-' + new Date().toISOString().slice(0, 10) + '.txt');
+  }
+  function tLeak(body, D, re){
+    var c = sxCard('One-click leak response', 'Paste anything off a leaked copy: the viewer code (@ABC123), the play code (S-\u2026), a sign-in code (P-\u2026) or a Discord ID. In one step the member is blocked, signed out everywhere, their video stops, other accounts on the same browser are held for review, the evidence is frozen, and the staff chat is told.');
+    var f = el('div','sx-in'), q = inputEl('text','', '@ABC123, S-1A2B3C4D, P-\u2026 or a Discord ID'), note = inputEl('text','', 'Note (where it was found)');
+    f.appendChild(q); f.appendChild(note);
+    f.appendChild(sxBtn('Trace first', function(b){ sxAct({ action:'trace', q:q.value }, function(j){ res.textContent = '';
+      if (!j.members.length) { res.appendChild(el('p','adm-note','Nobody matches that.')); return; }
+      j.members.forEach(function(x){ res.appendChild(sxRow(x.name + ' \u00b7 ' + x.uid, '@' + x.code)); });
+      j.plays.slice(0, 20).forEach(function(p){ res.appendChild(sxRow(p.sid + ' \u00b7 ' + (p.title || p.item), sxWhen(p.t) + ' \u00b7 ' + [p.name, p.ip, p.city, p.country].filter(Boolean).join(' \u00b7 '))); }); }, b); }));
+    f.appendChild(sxBtn('Respond to leak', function(b){ if (!q.value.trim()) return; if (!confirm('Block the member this belongs to, sign them out everywhere and freeze the evidence?')) return;
+      sxAct({ action:'leak', q:q.value, note:note.value }, function(j){ toast('Done: ' + (j.leak.name || j.leak.uid) + ' blocked.'); re(); }, b); }, 'danger'));
+    c.appendChild(f); var res = el('div'); c.appendChild(res); body.appendChild(c);
+    var c2 = sxCard('Past leak responses'); if (!(D.leaks || []).length) c2.appendChild(el('p','adm-note','None yet.'));
+    (D.leaks || []).forEach(function(l){ c2.appendChild(sxRow((l.name || l.uid) + ' \u00b7 @' + l.code, sxWhen(l.t) + ' \u00b7 found by ' + l.via + ' \u00b7 by ' + l.by + (l.note ? ' \u00b7 ' + l.note : '') + (l.undone ? ' \u00b7 undone by ' + l.undone.by : ''),
+      l.undone ? [] : [sxBtn('Undo', function(b){ if (!confirm('Undo this leak response (unblock them)?')) return; sxAct({ action:'leak-undo', id:l.id }, re, b); })], l.undone ? ['Undone'] : ['Blocked', 1])); });
+    body.appendChild(c2);
+  }
+  function tWatch(body, D, re){
+    var c = sxCard('Watchlist', 'Discord IDs seen in leak servers and the like (' + (D.watchTotal || 0) + ' saved). A listed ID is held for review at sign-in; members already in are held right away. Paste a whole server\u2019s member list if you like.');
+    var ta = inputEl('textarea','', 'Discord IDs, any format'); ta.rows = 4; var note = inputEl('text','', 'Note (e.g. which server)');
+    var f = el('div','sx-in'); f.appendChild(ta); c.appendChild(f); var f2 = el('div','sx-in'); f2.appendChild(note);
+    f2.appendChild(sxBtn('Add to watchlist', function(b){ sxAct({ action:'watch-add', ids:ta.value, note:note.value }, function(j){ toast('Added ' + j.added + (j.held.length ? '; ' + j.held.length + ' member(s) held' : '') + '.'); re(); }, b); }, 'pri'));
+    c.appendChild(f2); body.appendChild(c);
+    var c2 = sxCard('Recently added'); if (!(D.watch || []).length) c2.appendChild(el('p','adm-note','The watchlist is empty.'));
+    (D.watch || []).slice(0, 100).forEach(function(w){ c2.appendChild(sxRow(w.uid, (w.note || '') + ' \u00b7 by ' + w.by + ' \u00b7 ' + sxWhen(w.t), [sxBtn('Remove', function(b){ sxAct({ action:'watch-del', uid:w.uid }, re, b); })])); });
+    body.appendChild(c2);
+  }
+  function tHealth(body, D, re){
+    var c = sxCard('Health', 'Checked now. The staff chat also gets a summary once a day.'); body.appendChild(c); c.appendChild(el('p','adm-note','Checking\u2026'));
+    fetch('/api/admin/members?health=1', { credentials:'same-origin', cache:'no-store' }).then(function(r){ return r.json(); }).then(function(H){ c.removeChild(c.lastChild);
+      (H.checks || []).forEach(function(k){ c.appendChild(sxRow(k.name, k.fix || '', null, [k.ok ? 'OK' : 'Fix', !k.ok])); });
+      if (H.day && H.day.plays != null) c.appendChild(el('p','adm-note','Last 24 h: ' + H.day.watchers + ' watched ' + H.day.plays + ' video(s); ' + H.day.alerts + ' security event(s), ' + H.day.timeouts + ' timeout(s), ' + H.day.leaks + ' leak response(s).'));
+      if (H.daily) c.appendChild(el('p','adm-note','Last daily summary: ' + sxWhen(H.daily.t) + (H.daily.sent ? ' (sent)' : ' (not sent)')));
+      (H.settings || []).forEach(function(x){ c.appendChild(sxRow(x.name, x.set ? 'set' : 'not set', null, [x.set ? 'Set' : 'Missing', !x.set])); });
+    }).catch(function(){ c.appendChild(el('p','adm-note','Couldn\u2019t check.')); });
+    var c2 = sxCard('Staff chat', D.webhook ? 'Connected. Ripping signals post there, tagging ALERT_PING if it\u2019s set.' : 'Not connected: add the staff-chat webhook URL as DISCORD_STAFF_WEBHOOK in Vercel.');
+    c2.appendChild(sxBtn('Send a test alert', function(b){ sxAct({ action:'test-alert' }, function(){ toast('Sent. Check the staff chat.'); }, b); })); body.appendChild(c2);
+    var c3 = sxCard('Limits', 'Devices per member: ' + (D.deviceLimit || 3) + ' per 30 days (DEVICE_LIMIT). Different videos per day: ' + (D.dailyLimit || 30) + ' (DAILY_VIDEO_LIMIT). 40 plays and 600 requests per 10 minutes per member; 20 sign-ins per 10 minutes per network.');
+    body.appendChild(c3);
+  }
   /* ---------- admin panel ---------- */
   function canAdmin(){ return !!(SESSION && SESSION.isAdmin) || DEMO_MODE; }
   var adm = { content:null, sec:'journal', dirty:false, members:null };
@@ -10085,6 +10536,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     else if (adm.sec === 'backups') body.appendChild(backupsView());
     else if (adm.sec === 'watcher') body.appendChild(watcherAdmin());
     else if (adm.sec === 'testimonials') body.appendChild(testimonialsAdmin());
+    else if (adm.sec === 'security') body.appendChild(securityAdmin());
     else body.appendChild(membersView());
   }
   var ADM_LAST = {};
@@ -10626,6 +11078,8 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         not_member:'That Discord account isn\'t in The Project server.',
         no_access:'Your Discord account doesn\'t have member access yet.',
         discord:'Discord didn\'t respond. Try again in a moment.',
+        review:'This sign-in is waiting for an admin to approve it (a new account, or a browser or network used by another member). Ask an admin in Discord.',
+        probation_vpn:'This account can\u2019t sign in through a VPN or proxy. Turn it off and try again.', probation_country:'This account can only sign in from its approved country.',
         browser:'Sign in from Google Chrome.', idle:ENDED.idle, elsewhere:ENDED.elsewhere, expired:ENDED.expired, blocked:ENDED.blocked,
         server:'Something went wrong on our side. Try again in a moment.',
         setup:'Sign-in isn\'t set up yet. Add the missing setting in Vercel, then redeploy.'
@@ -10697,6 +11151,8 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         SESSION = j; loadPreview();
         if (j.needsMfa) setTimeout(function(){ toast('Admin tools are off: turn on two-factor authentication in Discord (User Settings \u2192 My Account), then sign in again.'); }, 1500);
         if (j.timeout){ showTimeout(j.timeout); return; }
+        if (j.held){ sxStop('review', j.held.reason); return; }
+        setTimeout(sxVmScore, 4000);
         // developer tools already open (e.g. opened, then the page refreshed): don't load any lesson data until they're closed
         var touchDev = /Android|iPhone|iPad|iPod|Mobile|CriOS/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         var dtOpen = trapOpen;   // the debugger trap only (window size can't fool it: full screen, zoom, side panels)
