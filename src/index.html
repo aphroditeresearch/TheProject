@@ -4631,6 +4631,12 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         awk.forEach(function(m){ var x = store[m.id]; if (!x || !Array.isArray(x.lessons)) return; x.lessons = x.lessons.filter(function(l){ if (!l.from) return true; parked.push(l); return false; }); });
         mark(); toast('Put back. Press Save modules to publish it.'); admRender(); });
       box.appendChild(pb); }
+    var placedN = Object.keys(placed).length;
+    if (placedN){ var pa = el('button','btn-s','\u21a9 Put back all ' + placedN + ' placed old lecture' + (placedN === 1 ? '' : 's') + ' (every module)'); pa.type = 'button';
+      pa.addEventListener('click', function(){ if (!confirm('Put back every old lecture from every module, the free ones too? Uploaded videos and homework stay with each one for when you place it again. Lessons you made yourself stay where they are.')) return;
+        Object.keys(store).forEach(function(mid){ var x = store[mid]; if (!x || !Array.isArray(x.lessons)) return; x.lessons = x.lessons.filter(function(l){ if (!l.from) return true; parked.push(l); return false; }); });
+        mark(); toast('All put back. Press Save modules to publish it.'); admRender(); });
+      box.appendChild(pa); }
     var ch = '';
     list.forEach(function(o){
       if (o.ch !== ch){ ch = o.ch; box.appendChild(el('div','mod-old-ch', ch)); }
