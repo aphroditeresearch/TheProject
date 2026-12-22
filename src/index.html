@@ -4614,6 +4614,8 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     var list = oldList(), placed = {};
     Object.keys(store).forEach(function(mid){ (store[mid].lessons || []).forEach(function(l){ if (l.from) placed[l.from] = mid; }); });
     var left = list.filter(function(o){ return !placed[o.from]; });
+    if (!Array.isArray(adm.content.parked)) adm.content.parked = [];
+    var parked = adm.content.parked, parkOf = function(from){ return parked.filter(function(p){ return p.from === from; })[0]; };
     var box = el('section','adm-ch mod-old' + (MODED.old ? ' open' : ''));
     var hd = el('button','mod-ed-h'); hd.type = 'button';
     hd.appendChild(el('b',null,'Old lectures to place'));
@@ -4621,19 +4623,29 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     hd.addEventListener('click', function(){ MODED.old = !MODED.old; admRender(); });
     box.appendChild(hd);
     if (!MODED.old) return box;
-    box.appendChild(el('p','adm-note','Pick a module for each one. Its title, notes and homework move with it, and members who finished the old lecture keep it finished, with their hand-ins and your feedback. Upload the video in the module afterwards.'));
+    box.appendChild(el('p','adm-note','Pick a module for each one. Its title, notes and homework move with it, and members who finished the old lecture keep it finished, with their hand-ins and your feedback. Upload the video in the module afterwards. A lesson you put back keeps its uploaded video for when you place it again.'));
+    var awk = MODS.filter(function(m){ return m.tier === 'awakened'; }), inAwk = 0;
+    awk.forEach(function(m){ ((store[m.id] || {}).lessons || []).forEach(function(l){ if (l.from) inAwk++; }); });
+    if (inAwk){ var pb = el('button','btn-s','\u21a9 Put back the ' + inAwk + ' lesson' + (inAwk === 1 ? '' : 's') + ' in the Awakened modules (' + awk.map(function(m){ return m.num; }).filter(Boolean).join(', ') + ')'); pb.type = 'button';
+      pb.addEventListener('click', function(){ if (!confirm('Put back every old lecture placed in the Awakened modules? Uploaded videos and homework are kept with them for when you place them again. The free modules aren\u2019t touched.')) return;
+        awk.forEach(function(m){ var x = store[m.id]; if (!x || !Array.isArray(x.lessons)) return; x.lessons = x.lessons.filter(function(l){ if (!l.from) return true; parked.push(l); return false; }); });
+        mark(); toast('Put back. Press Save modules to publish it.'); admRender(); });
+      box.appendChild(pb); }
     var ch = '';
     list.forEach(function(o){
       if (o.ch !== ch){ ch = o.ch; box.appendChild(el('div','mod-old-ch', ch)); }
       var row = el('div','mod-old-r' + (placed[o.from] ? ' done' : ''));
-      var t = el('div','mod-old-t'); t.appendChild(el('b',null, o.title)); t.appendChild(el('span',null, o.homework ? 'Homework: ' + o.homework.slice(0, 90) + (o.homework.length > 90 ? '\u2026' : '') : 'No homework'));
+      var pk = parkOf(o.from);
+      var t = el('div','mod-old-t'); t.appendChild(el('b',null, o.title)); t.appendChild(el('span',null, (pk && pk.video ? '\u2713 Video kept \u00b7 ' : '') + (o.homework ? 'Homework: ' + o.homework.slice(0, 90) + (o.homework.length > 90 ? '\u2026' : '') : 'No homework')));
       row.appendChild(t);
       if (placed[o.from]){ var pm = MODS.filter(function(m){ return m.id === placed[o.from]; })[0]; row.appendChild(el('span','mod-old-in', '\u2713 In ' + (pm ? (pm.num ? 'Module ' + pm.num : pm.title) : 'a module'))); }
       else {
         var sel = el('select','mod-mv'); sel.setAttribute('aria-label','Place ' + o.title + ' in a module'); var o0 = el('option',null,'Place in\u2026'); o0.value = ''; sel.appendChild(o0);
         MODS.forEach(function(m){ var op = el('option',null, (m.num ? m.num + '  ' : '') + ((store[m.id] && store[m.id].title) || m.title) + ' \u00b7 ' + TIER_LABEL[m.tier]); op.value = m.id; sel.appendChild(op); });
         sel.addEventListener('change', function(){ if (!sel.value) return; var to = store[sel.value] || (store[sel.value] = { title:'', sub:'', desc:'', cover:'', lessons:[] }); if (!Array.isArray(to.lessons)) to.lessons = [];
-          to.lessons.push({ id: rid('l'), title: o.title, summary: o.summary, homework: o.homework, from: o.from, video:'', captions:'', mins:0, at: new Date().toISOString() });
+          var back = parkOf(o.from);
+          if (back){ parked.splice(parked.indexOf(back), 1); to.lessons.push(back); }
+          else to.lessons.push({ id: rid('l'), title: o.title, summary: o.summary, homework: o.homework, from: o.from, video:'', captions:'', mins:0, at: new Date().toISOString() });
           mark(); toast('Placed in ' + sel.options[sel.selectedIndex].text.split(' \u00b7 ')[0] + '. Save to publish it.'); admRender(); });
         row.appendChild(sel);
       }
@@ -4696,7 +4708,10 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
           acts.appendChild(upb); acts.appendChild(dnb);
           var mv = el('select','mod-mv'); mv.setAttribute('aria-label','Move to another module'); var o0 = el('option',null,'Move to\u2026'); o0.value = ''; mv.appendChild(o0);
           MODS.forEach(function(m2){ if (m2.id === m.id) return; var o = el('option',null, (m2.num ? m2.num + '  ' : '') + ((store[m2.id] && store[m2.id].title) || m2.title)); o.value = m2.id; mv.appendChild(o); });
-          mv.addEventListener('change', function(){ if (!mv.value) return; var to = store[mv.value] || (store[mv.value] = { title:'', sub:'', desc:'', cover:'', lessons:[] }); if (!Array.isArray(to.lessons)) to.lessons = [];
+          if (l.from){ var ob = el('option',null,'\u21a9 Back to old lectures'); ob.value = '__back'; mv.appendChild(ob); }
+          mv.addEventListener('change', function(){ if (!mv.value) return;
+            if (mv.value === '__back'){ if (!Array.isArray(adm.content.parked)) adm.content.parked = []; adm.content.parked.push(x.lessons.splice(li, 1)[0]); mark(); toast('Put back. Save to publish it.'); admRender(); return; }
+            var to = store[mv.value] || (store[mv.value] = { title:'', sub:'', desc:'', cover:'', lessons:[] }); if (!Array.isArray(to.lessons)) to.lessons = [];
             to.lessons.push(x.lessons.splice(li, 1)[0]); mark(); toast('Moved. Save to publish it.'); admRender(); });
           acts.appendChild(mv); acts.appendChild(delBtn(function(){ x.lessons.splice(li, 1); mark(); admRender(); }));
           cols.appendChild(acts); row.appendChild(cols); box.appendChild(row);

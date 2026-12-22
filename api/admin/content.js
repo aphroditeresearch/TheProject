@@ -12,6 +12,15 @@ const date = (v) => { const s = str(v, 40); return s && !isNaN(Date.parse(s)) ? 
 const monday = (d) => { const t = new Date(d + 'T12:00:00Z'); const back = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - back); return t.toISOString().slice(0, 10); };
 const role = (v) => (typeof v === 'string' && /^\d{5,25}$/.test(v.trim()) ? v.trim() : null);
 
+// one module lesson, as saved
+function modLesson(l) {
+  const out = { id: id(l && l.id), title: str(l && l.title, 160), summary: str(l && l.summary, 4000),
+    video: url(l && l.video), captions: url(l && l.captions), mins: Math.max(0, Math.min(1440, Math.round(Number(l && l.mins) || 0))), at: date(l && l.at),
+    // the homework set for this lesson, and the old lecture it came from (members' completions and hand-ins carry over)
+    homework: str(l && l.homework, 4000), from: /^[\w-]{1,64}$/.test(String((l && l.from) || '')) ? String(l.from) : '' };
+  if (!out.homework) delete out.homework; if (!out.from) delete out.from;
+  return out;
+}
 function clean(c) {
   c = c && typeof c === 'object' ? c : {};
   const arr = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []);
@@ -61,14 +70,12 @@ function clean(c) {
       require('../_modules').MODULES.forEach((m) => {
         const x = src[m.id]; if (!x || typeof x !== 'object') return;
         out[m.id] = { title: str(x.title, 80), sub: str(x.sub, 60), desc: str(x.desc, 600), cover: url(x.cover),
-          lessons: arr(x.lessons, 300).map((l) => ({ id: id(l && l.id), title: str(l && l.title, 160), summary: str(l && l.summary, 4000),
-            video: url(l && l.video), captions: url(l && l.captions), mins: Math.max(0, Math.min(1440, Math.round(Number(l && l.mins) || 0))), at: date(l && l.at),
-            // the homework set for this lesson, and the old lecture it came from (members' completions and hand-ins carry over)
-            homework: str(l && l.homework, 4000), from: /^[\w-]{1,64}$/.test(String((l && l.from) || '')) ? String(l.from) : '' }))
-            .map((l) => { if (!l.homework) delete l.homework; if (!l.from) delete l.from; return l; }).filter((l) => l.id && l.title) };
+          lessons: arr(x.lessons, 300).map(modLesson).filter((l) => l.id && l.title) };
       });
       return out;
     })(),
+    // lessons put back from a module (kept with their uploaded video and homework until they're placed again)
+    parked: arr(c.parked, 300).map(modLesson).filter((l) => l.id && l.title && l.from),
     updatedAt: new Date().toISOString(),
   };
 }
