@@ -117,12 +117,13 @@ async function loadSessLog(n) {
   catch (e) { return []; }
 }
 // the community rules every member agrees to before getting in (same gate as Akon v2 / Elevare). Raise RULES_V when they change.
-const RULES_V = 1;
+// The text is the shared core's (Akon v2 / Elevare) word for word; {CODE} becomes the member's viewer code.
+const RULES_V = 2;
 const RULES_TEXT = [
-  'What you see here stays here. Do not record, screenshot, download, share, resell or re-upload any lesson or breakdown, in full or in part.',
+  'What you see here stays here. Do not record, screenshot, download, share, resell or re-upload any lesson, in full or in part.',
   'Your account is yours alone. Do not share your login, and do not show lessons to others on your screen, in person or in calls.',
-  'Every page and video carries your Discord ID as a watermark, and every view is logged with your account, time and network.',
-  'Breaking these rules means a permanent ban from The Project and its Discord.',
+  'Every video is watermarked with your viewer code {CODE} and every view is logged with your account, time and network.',
+  'Breaking these rules means a permanent ban from The Project and its Discord, and the owner may take further action.',
   'Respect the community: what is shared here stays here.',
   'Sign-ins, network, device and viewing activity are logged for security and may be used as evidence if these rules are broken.',
 ].join('\n');

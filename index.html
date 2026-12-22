@@ -2654,7 +2654,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     <div class="d2-rule" aria-hidden="true"><i></i><b></b><i></i></div>
     <h2 class="ag-tag" id="ag-h">Community rules</h2>
     <ol class="ag-rules" id="ag-list"></ol>
-    <div class="ag-code"><span>Your watermark</span><b id="ag-id"></b><em>Printed on every page and video you open.</em></div>
+    <div class="ag-code"><span>Your viewer code</span><b id="ag-id"></b><em>Printed on every video you watch.</em></div>
   </div>
   <div class="ag-bar">
     <label class="ag-chk"><input type="checkbox" id="ag-chk"><span>I&#x2019;ve read these rules and agree to follow them.</span></label>
@@ -11017,7 +11017,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   function showAgree(){
     var v = document.getElementById('agree-v'), ol = document.getElementById('ag-list'); ol.textContent = '';
     String((SESSION.rules || {}).text || '').split('\n').forEach(function(line){ line = line.trim(); if (line) ol.appendChild(el('li',null,line)); });
-    document.getElementById('ag-id').textContent = (user().id || '');
+    document.getElementById('ag-id').textContent = SESSION.code || '';
     document.getElementById('ag-chk').checked = false; document.getElementById('ag-go').disabled = true;
     scrim.hidden = true; gateV.hidden = true; v.hidden = false; window.scrollTo(0, 0);
   }

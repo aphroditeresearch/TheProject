@@ -372,7 +372,7 @@ module.exports = async (req, res) => {
   if (action === 'agree') {   // the community rules gate (same as Akon v2 / Elevare)
     const L3 = require('./_lib');
     if (Number(body.v) !== L3.RULES_V) return json(res, 409, { error: 'rules_changed', v: L3.RULES_V });
-    const rec = { v: L3.RULES_V, t: Date.now(), ip: L3.clientIp(req), ua: String(req.headers['user-agent'] || '').slice(0, 160) };
+    const rec = { v: L3.RULES_V, t: Date.now(), ip: L3.clientIp(req), code: require('./_sec').memberCode(uid), ua: String(req.headers['user-agent'] || '').slice(0, 160) };
     await L3.kv(['HSET', 'agreements', uid, JSON.stringify(rec)]);
     await L3.sessLog('agreed', L3.readSession(req), req);
     return json(res, 200, { ok: true });

@@ -58,7 +58,7 @@ module.exports = async (req, res) => {
     if (!staff) { standing = await SEC.standing(s.user.id); held = await SEC.isHeld(s.user.id); }
     relaxed = Number(await SEC.r('SISMEMBER', 'relaxed', s.user.id)) === 1;
   } catch (e) {}
-  json(res, 200, { user: s.user, roles: s.roles, progress, isAdmin: isAdmin(s), needsMfa: adminNoMfa, ip: clientIp(req), timeout, agreed, rules: agreed ? undefined : { v: L2.RULES_V, text: L2.RULES_TEXT },
+  json(res, 200, { user: s.user, roles: s.roles, progress, isAdmin: isAdmin(s), needsMfa: adminNoMfa, ip: clientIp(req), timeout, agreed, rules: agreed ? undefined : { v: L2.RULES_V, text: L2.RULES_TEXT.split('{CODE}').join(code) },
     code, sic, standing, held: held ? { reason: SEC.reason('review') } : null, relaxed }, cookies);
 };
 
