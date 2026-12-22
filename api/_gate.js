@@ -309,6 +309,10 @@ async function loadActivity(n) {
   return raw.map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean);
 }
 function findItem(content, key) {
+  if (/^ml:/.test(key)) {   // a module lesson (Modules 00 – 13 and the series)
+    const f = require('./_modules').findLesson(content, key);
+    return f ? { kind: 'lesson', item: Object.assign({}, f.lesson, { title: (f.module.num ? 'Module ' + f.module.num + ' \u00b7 ' : f.module.title + ' \u00b7 ') + f.lesson.title }), video: f.lesson.video || '', mod: f } : null;
+  }
   if (/^hw:/.test(key)) {
     const h = (content.homework || []).find((x) => 'hw:' + x.id === key);
     return h ? { kind: 'homework', item: h, video: '' } : null;

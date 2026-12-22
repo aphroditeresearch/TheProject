@@ -62,7 +62,10 @@ function clean(c) {
         const x = src[m.id]; if (!x || typeof x !== 'object') return;
         out[m.id] = { title: str(x.title, 80), sub: str(x.sub, 60), desc: str(x.desc, 600), cover: url(x.cover),
           lessons: arr(x.lessons, 300).map((l) => ({ id: id(l && l.id), title: str(l && l.title, 160), summary: str(l && l.summary, 4000),
-            video: url(l && l.video), captions: url(l && l.captions), mins: Math.max(0, Math.min(1440, Math.round(Number(l && l.mins) || 0))), at: date(l && l.at) })).filter((l) => l.id && l.title) };
+            video: url(l && l.video), captions: url(l && l.captions), mins: Math.max(0, Math.min(1440, Math.round(Number(l && l.mins) || 0))), at: date(l && l.at),
+            // the homework set for this lesson, and the old lecture it came from (members' completions and hand-ins carry over)
+            homework: str(l && l.homework, 4000), from: /^[\w-]{1,64}$/.test(String((l && l.from) || '')) ? String(l.from) : '' }))
+            .map((l) => { if (!l.homework) delete l.homework; if (!l.from) delete l.from; return l; }).filter((l) => l.id && l.title) };
       });
       return out;
     })(),

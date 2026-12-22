@@ -37,7 +37,7 @@ const { signAll, makeSigner } = require('../_blob');
 const C = require('../_coach');
 
 const ID = /^\d{5,25}$/;
-const KEY = /^(bd:|hw:)?[\w-]{1,64}$/;
+const KEY = /^(bd:|hw:|ml:)?[\w-]{1,64}$/;
 
 // mark done / undo for one member (shared by 'complete' and 'bulk')
 async function setDone(userId, keys, done, who) {

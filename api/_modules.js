@@ -83,7 +83,7 @@ function lessonOpen(found, level, progress, admin) {
   if (!tierOpen(found.module.tier, level)) return false;
   if (found.index === 0) return true;
   const prev = found.module.lessons[found.index - 1];
-  return !!(progress && progress['ml:' + prev.id]);
+  return !!(progress && (progress['ml:' + prev.id] || (prev.from && progress[prev.from])));
 }
 
 module.exports = { ROLE, LEVELS, TIER_NAME, MODULES, BY_ID, levelOf, canSignIn, isPaid, tierOpen, modulesOf, findLesson, lessonOpen };

@@ -359,13 +359,15 @@ module.exports = async (req, res) => {
 
     const found = findItem(content, lessonId);
     if (!found) return json(res, 404, { error: 'no_lesson' });
-    if (!access.all[lessonId] || !access.all[lessonId].open) return json(res, 403, { error: 'locked' });
+    if (found.mod) {   // module lessons: the member's role opens the module, and the lessons before it are done
+      if (!admin && !require('./_modules').lessonOpen(found.mod, require('./_modules').levelOf(s.roles, false), await loadProgress(uid), false)) return json(res, 403, { error: 'locked' });
+    } else if (!access.all[lessonId] || !access.all[lessonId].open) return json(res, 403, { error: 'locked' });
     const skippable = found.kind === 'breakdown';   // breakdowns and advanced lectures can be skipped through and handed in without watching to the end
     if (found.video && !admin && !skippable) {
       const prog = await loadProgress(uid);
-      if (!prog[lessonId]) return json(res, 409, { error: 'watch_first' });
+      if (!prog[lessonId] && !(found.mod && found.mod.lesson.from && prog[found.mod.lesson.from])) return json(res, 409, { error: 'watch_first' });
     }
-    const prev = subs[lessonId];
+    const prev = subs[lessonId] || (found.mod && found.mod.lesson.from ? subs[found.mod.lesson.from] : null);
     if (prev && prev.status === 'approved') return json(res, 409, { error: 'already_approved' });
     const now = new Date().toISOString();
     const sub = {

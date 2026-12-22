@@ -2261,6 +2261,15 @@ input,select,textarea{border-radius:0}
 /* ---------------- v2 journal (Notion / Discord style) ---------------- */
 .j2{display:flex;flex-wrap:wrap;min-height:640px;border:1px solid var(--line);background:var(--panel)}
 /* ---- the notebook side of the journal: channels, lecture notes, markups, the daily plan ---- */
+.mod-old{border:1px solid rgba(157,179,206,.35)}
+.mod-old-ch{margin:18px 0 6px;font:600 10.5px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.mod-old-r{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+.mod-old-r.done{opacity:.55}
+.mod-old-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.mod-old-t b{font-size:14px}.mod-old-t span{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mod-old-in{font-size:12.5px;color:#3DD68C;white-space:nowrap}
+.mod-mv{min-height:34px;max-width:220px;background:var(--panel);color:var(--ink);border:1px solid var(--line-2);padding:0 8px;font:500 13px var(--sans)}
+.mod-from{display:block;text-transform:none;letter-spacing:.01em;font-family:var(--sans);font-size:12.5px;color:#9DB3CE}
+@media (max-width:600px){.mod-old-r{flex-wrap:wrap}.mod-mv{max-width:100%;width:100%}}
 .nb-cat{display:flex;align-items:center;gap:4px}.nb-cat>span{flex:1}
 .nb-plus{appearance:none;border:0;background:none;color:var(--dim);font:500 16px/1 var(--sans);width:22px;height:22px;cursor:pointer;letter-spacing:0}.nb-plus:hover{color:var(--ink)}
 .nb-more{font-size:14px}
@@ -2820,7 +2829,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         <button type="button" data-g="journal" data-sec="journal" aria-pressed="true">Journal</button>
         <button type="button" data-g="content" data-sec="modules" aria-pressed="false">Modules</button>
         <button type="button" data-g="content" data-sec="announcements" aria-pressed="false">Announcements</button>
-        <button type="button" data-g="content" data-sec="lectures" aria-pressed="false">Lectures</button>
+        <button type="button" data-g="content" data-sec="lectures" aria-pressed="false" hidden>Lectures</button>
         <button type="button" data-g="content" data-sec="breakdowns" aria-pressed="false">Breakdowns</button>
         <button type="button" data-g="content" data-sec="advanced" aria-pressed="false">Advanced</button>
         <button type="button" data-g="wins" data-sec="payouts" aria-pressed="false">Payouts<span class="nb" data-w="payouts" hidden></span></button>
@@ -4205,7 +4214,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (acts.childNodes.length) pane.appendChild(acts);
     if (cur.lesson && id === 'mx') pane.appendChild(nbLessonPanel(cur));
     else if (cur.lesson && id === 'lx') pane.appendChild(notesPanel(cur));
-    if (cur.lesson && id !== 'mx') pane.appendChild(handinPanel(cur, !src || !needs || !!doneSet[cur.key], id));   // lectures: optional homework hand-in
+    if (cur.lesson && (id !== 'mx' || cur.lesson.homework || cur.lesson.sub)) pane.appendChild(handinPanel(cur, !src || !needs || !!doneSet[cur.key], id));   // lectures: optional homework hand-in
     saveCurrent();
   }
 
@@ -4239,7 +4248,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     var bd = track === 'bx', hwk = track === 'hw', key = it.key, word = bd ? 'mark-ups' : 'homework', unit = bd ? 'breakdown' : track === 'ax' ? 'lecture' : 'lesson';
     var l = it.lesson, sub = l.sub || null, st = sub ? sub.status : 'none', approve = SETTINGS.unlockMode === 'approve';
     var box = el('section','handin'); box.setAttribute('aria-label','Notes and ' + word);
-    var hd = el('div','hi-h'); hd.appendChild(el('h4',null, track === 'lx' ? 'Homework' : 'Notes & ' + word));
+    var hd = el('div','hi-h'); hd.appendChild(el('h4',null, track === 'lx' || track === 'mx' ? 'Homework' : 'Notes & ' + word));
     var chip = el('span','chip' + (st==='approved' ? ' ok' : st==='returned' ? ' warn' : st==='submitted' ? ' wait' : ''),
       st==='approved' ? 'Approved' : st==='returned' ? 'Sent back' : st==='submitted' ? (approve ? 'Waiting for review' : 'Handed in') : 'Not handed in');
     hd.appendChild(chip); box.appendChild(hd);
@@ -4248,7 +4257,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     else if (st === 'returned') line = 'Sent back ' + fmtDay(sub.reviewedAt) + '. Make the changes below and hand it in again to unlock the next ' + unit + '.';
     else if (st === 'submitted') line = 'Handed in ' + fmtDay(sub.submittedAt) + (approve ? '. The next ' + unit + ' unlocks once it\'s approved.' : '. The next ' + unit + ' is unlocked.');
     else if (l.passed) line = 'Optional here: this is already unlocked for you.';
-    else if (track === 'lx') line = 'Optional: hand in your homework and attachments for your mentor to review. Finishing the video unlocks the next lesson.';
+    else if (track === 'lx' || track === 'mx') line = 'Optional: hand in your homework and attachments for your mentor to review. Finishing the video unlocks the next lesson.';
     else line = hwk ? 'Hand in your notes and your homework. Your mentor will review it.' : approve ? 'Hand in your notes and ' + word + '. The next ' + unit + ' unlocks once they\'re approved.' : 'Hand in your notes and ' + word + ' to unlock the next ' + unit + '.';
     if (hwk && st === 'submitted') line = 'Handed in ' + fmtDay(sub.submittedAt) + '. Your mentor will review it.';
     if (hwk && st === 'returned') line = 'Sent back ' + fmtDay(sub.reviewedAt) + '. Make the changes below and hand it in again.';
@@ -4540,12 +4549,15 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     var items = (m.lessons || []).map(function(l, i){
       var prev = i ? m.lessons[i - 1] : null, lk = !!prev && !doneSet[prev.key] && !adminView();
       return { key: l.key, num: i + 1, title: l.title, fullTitle: l.title, video: l.video || '', captions: l.captions || '', summary: l.summary || '',
-        locked: lk, lockMsg: lk ? 'Finish \u201c' + prev.title + '\u201d to unlock this.' : '', lesson: { id: l.id, passed: !!doneSet[l.key] }, mins: l.mins || 0, cover: m.cover || '', thumb: /^vault/.test(l.video || '') ? '/api/content?thumb=' + encodeURIComponent(l.key) : '',
+        locked: lk, lockMsg: lk ? 'Finish \u201c' + prev.title + '\u201d to unlock this.' : '', lesson: { id: l.id, passed: !!doneSet[l.key], homework: l.homework || '', sub: l.sub || null }, mins: l.mins || 0, cover: m.cover || '', thumb: /^vault/.test(l.video || '') ? '/api/content?thumb=' + encodeURIComponent(l.key) : '',
         kicker: (m.num ? 'Module ' + m.num : m.title) + ' \u00b7 Lesson ' + (i + 1) };
     });
     return [{ id: m.id, name: m.title, locked:false, lockMsg:'', items: items }];
   }
+  // a lesson moved over from the old lectures counts as done if the member finished the old one
+  function modLegacy(){ (MODS || []).forEach(function(m){ (m.lessons || []).forEach(function(l){ if (l.from && doneSet[l.from] && !doneSet[l.key]) doneSet[l.key] = doneSet[l.from]; }); }); }
   function renderModules(id){
+    modLegacy();
     var one = document.getElementById('mod-one'), grid = document.getElementById('mods'), fr = document.getElementById('mods-free');
     var m = id && MODS.filter(function(x){ return x.id === id; })[0];
     if (m && !m.open){ if (!isPaidMember()) upgradeBox(m); else toast(modTitle(m) + ' opens with the ' + TIER_LABEL[m.tier] + ' role in Discord.'); try { history.replaceState(null, '', '#modules'); } catch (e) {} m = null; }
@@ -4584,6 +4596,46 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
 
   /* ---------- Admin → Content → Modules ---------- */
   var MODED = { open:null };
+  // the old lectures (before Modules), each to be placed in a module: title, notes and homework come along; the video doesn't
+  function oldList(){
+    var out = [];
+    ((adm.content && adm.content.curriculum) || []).forEach(function(ch){ (ch.lessons || []).forEach(function(l){
+      if (l.parts && l.parts.length) l.parts.forEach(function(p){ out.push({ from:p.id, ch:ch.name, title: l.title + ' \u00b7 ' + (p.title || 'Part'), summary: p.summary || l.summary || '', homework: p.homework || l.homework || '' }); });
+      else out.push({ from:l.id, ch:ch.name, title:l.title, summary:l.summary || '', homework:l.homework || '' }); }); });
+    return out;
+  }
+  function oldTitle(id){ var o = oldList().filter(function(x){ return x.from === id; })[0]; return o ? o.title : id; }
+  function oldLectures(store, mark){
+    var list = oldList(), placed = {};
+    Object.keys(store).forEach(function(mid){ (store[mid].lessons || []).forEach(function(l){ if (l.from) placed[l.from] = mid; }); });
+    var left = list.filter(function(o){ return !placed[o.from]; });
+    var box = el('section','adm-ch mod-old' + (MODED.old ? ' open' : ''));
+    var hd = el('button','mod-ed-h'); hd.type = 'button';
+    hd.appendChild(el('b',null,'Old lectures to place'));
+    hd.appendChild(el('span','adm-note', left.length ? left.length + ' of ' + list.length + ' still to place  ' + (MODED.old ? '\u2013' : '+') : 'All ' + list.length + ' placed \u2713  ' + (MODED.old ? '\u2013' : '+')));
+    hd.addEventListener('click', function(){ MODED.old = !MODED.old; admRender(); });
+    box.appendChild(hd);
+    if (!MODED.old) return box;
+    box.appendChild(el('p','adm-note','Pick a module for each one. Its title, notes and homework move with it, and members who finished the old lecture keep it finished, with their hand-ins and your feedback. Upload the video in the module afterwards.'));
+    var ch = '';
+    list.forEach(function(o){
+      if (o.ch !== ch){ ch = o.ch; box.appendChild(el('div','mod-old-ch', ch)); }
+      var row = el('div','mod-old-r' + (placed[o.from] ? ' done' : ''));
+      var t = el('div','mod-old-t'); t.appendChild(el('b',null, o.title)); t.appendChild(el('span',null, o.homework ? 'Homework: ' + o.homework.slice(0, 90) + (o.homework.length > 90 ? '\u2026' : '') : 'No homework'));
+      row.appendChild(t);
+      if (placed[o.from]){ var pm = MODS.filter(function(m){ return m.id === placed[o.from]; })[0]; row.appendChild(el('span','mod-old-in', '\u2713 In ' + (pm ? (pm.num ? 'Module ' + pm.num : pm.title) : 'a module'))); }
+      else {
+        var sel = el('select','mod-mv'); sel.setAttribute('aria-label','Place ' + o.title + ' in a module'); var o0 = el('option',null,'Place in\u2026'); o0.value = ''; sel.appendChild(o0);
+        MODS.forEach(function(m){ var op = el('option',null, (m.num ? m.num + '  ' : '') + ((store[m.id] && store[m.id].title) || m.title) + ' \u00b7 ' + TIER_LABEL[m.tier]); op.value = m.id; sel.appendChild(op); });
+        sel.addEventListener('change', function(){ if (!sel.value) return; var to = store[sel.value] || (store[sel.value] = { title:'', sub:'', desc:'', cover:'', lessons:[] }); if (!Array.isArray(to.lessons)) to.lessons = [];
+          to.lessons.push({ id: rid('l'), title: o.title, summary: o.summary, homework: o.homework, from: o.from, video:'', captions:'', mins:0, at: new Date().toISOString() });
+          mark(); toast('Placed in ' + sel.options[sel.selectedIndex].text.split(' \u00b7 ')[0] + '. Save to publish it.'); admRender(); });
+        row.appendChild(sel);
+      }
+      box.appendChild(row);
+    });
+    return box;
+  }
   function modulesEditor(){
     var wrap = el('div','adm-list mod-ed');
     if (!adm.content.modules || typeof adm.content.modules !== 'object' || Array.isArray(adm.content.modules)) adm.content.modules = {};
@@ -4593,6 +4645,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     function mark(){ adm.dirty = true; bar.querySelector('span').textContent = 'Unsaved changes'; }
     wrap.appendChild(el('p','adm-note','Free (Grounded): Modules 00 \u2013 03. Awakened: 04 \u2013 08 and the members\u2019 series. Illuminated: 09 \u2013 11. Enlightened: 12 \u2013 13. Lessons inside a module open one after another.'));
     if (!MODS.length) wrap.appendChild(el('p','adm-note','Loading the modules\u2026 refresh if this stays.'));
+    wrap.appendChild(oldLectures(store, mark));
     MODS.forEach(function(m){
       var x = store[m.id] || (store[m.id] = { title:'', sub:'', desc:'', cover:'', lessons:[] });
       if (!Array.isArray(x.lessons)) x.lessons = [];
@@ -4623,7 +4676,9 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
           var row = el('div','adm-row'); row.appendChild(el('span','n', (m.num || '') + (m.num ? '.' : '') + (li + 1)));
           var cols = el('div','cols');
           var t = inputEl('text', l.title, 'Lesson title'); t.addEventListener('input', function(){ l.title = t.value; mark(); }); cols.appendChild(fld('Title', t));
-          var sm = inputEl('textarea', l.summary, 'A few lines under the video'); sm.rows = 2; sm.addEventListener('input', function(){ l.summary = sm.value; mark(); }); cols.appendChild(fld('Summary', sm));
+          var sm = inputEl('textarea', l.summary, 'A few lines under the video'); sm.rows = 2; sm.addEventListener('input', function(){ l.summary = sm.value; mark(); }); cols.appendChild(fld('Notes (under the video)', sm));
+          var hwk = inputEl('textarea', l.homework, 'Optional. What members hand in for this lesson (they can attach screenshots).'); hwk.rows = 2; hwk.addEventListener('input', function(){ l.homework = hwk.value; mark(); }); cols.appendChild(fld('Homework', hwk));
+          if (l.from) cols.appendChild(el('span','adm-note mod-from', 'From the old lecture \u201c' + oldTitle(l.from) + '\u201d \u00b7 members who finished it keep it finished, and their hand-ins show here' + (l.video ? '' : ' \u00b7 needs a video')));
           cols.appendChild(fld('Video', videoField(l.video, 'lessons', function(v){ l.video = v; mark(); }), 'Members watch it through before the next lesson opens.'));
           cols.appendChild(fld('Captions', captionsField(l.captions, 'lessons', function(v){ l.captions = v; mark(); })));
           var mi = inputEl('number', l.mins || '', 'Minutes'); mi.min = 0; mi.max = 1440; mi.addEventListener('input', function(){ l.mins = Math.max(0, parseInt(mi.value, 10) || 0); mark(); });
@@ -4633,7 +4688,12 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
           upb.addEventListener('click', function(){ x.lessons.splice(li - 1, 0, x.lessons.splice(li, 1)[0]); mark(); admRender(); });
           var dnb = el('button','btn-s','\u2193'); dnb.type = 'button'; dnb.disabled = li === x.lessons.length - 1; dnb.setAttribute('aria-label','Move down');
           dnb.addEventListener('click', function(){ x.lessons.splice(li + 1, 0, x.lessons.splice(li, 1)[0]); mark(); admRender(); });
-          acts.appendChild(upb); acts.appendChild(dnb); acts.appendChild(delBtn(function(){ x.lessons.splice(li, 1); mark(); admRender(); }));
+          acts.appendChild(upb); acts.appendChild(dnb);
+          var mv = el('select','mod-mv'); mv.setAttribute('aria-label','Move to another module'); var o0 = el('option',null,'Move to\u2026'); o0.value = ''; mv.appendChild(o0);
+          MODS.forEach(function(m2){ if (m2.id === m.id) return; var o = el('option',null, (m2.num ? m2.num + '  ' : '') + ((store[m2.id] && store[m2.id].title) || m2.title)); o.value = m2.id; mv.appendChild(o); });
+          mv.addEventListener('change', function(){ if (!mv.value) return; var to = store[mv.value] || (store[mv.value] = { title:'', sub:'', desc:'', cover:'', lessons:[] }); if (!Array.isArray(to.lessons)) to.lessons = [];
+            to.lessons.push(x.lessons.splice(li, 1)[0]); mark(); toast('Moved. Save to publish it.'); admRender(); });
+          acts.appendChild(mv); acts.appendChild(delBtn(function(){ x.lessons.splice(li, 1); mark(); admRender(); }));
           cols.appendChild(acts); row.appendChild(cols); box.appendChild(row);
         });
         var add = el('button','btn-s','+ Add lesson'); add.type = 'button';
@@ -10422,6 +10482,8 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     cur.forEach(function(ch, ci){ ch.lessons.forEach(function(l, li){
       if (l.parts && l.parts.length) l.parts.forEach(function(p){ idx[p.id] = { ch:ch, ci:ci, li:li, title: partTitle(l, p), label: ch.name + ' \u00b7 ' + (li+1) + '. ' + partTitle(l, p) }; });
       else idx[l.id] = { ch:ch, ci:ci, li:li, title:l.title, label: ch.name + ' \u00b7 ' + (li+1) + '. ' + l.title }; }); });
+    (MODS || []).forEach(function(m, mi){ (m.lessons || []).forEach(function(l, li){ var nm = m.num ? 'Module ' + m.num : m.title;
+      idx[l.key] = { ch:{ name:nm, lessons:m.lessons }, ci:100 + mi, li:li, title:l.title, label: nm + ' \u00b7 ' + (li + 1) + '. ' + l.title }; }); });
     adminBreakdowns().forEach(function(b){ idx['bd:' + b.id] = { title:b.title, label: bdSlot(b) + ' \u00b7 ' + weekLabel(b.week) + ' \u00b7 ' + (b.title || '') }; });
     return idx;
   }
@@ -11401,7 +11463,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     document.querySelectorAll('#adm-nav button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.sec === adm.sec ? 'true' : 'false'); });
     var gb = document.querySelector('#adm-nav button[data-sec="' + adm.sec + '"]'), g = gb ? gb.dataset.g : 'coach', subs = 0;
     document.querySelectorAll('#adm-grp button').forEach(function(b){ b.classList.toggle('on', b.dataset.g === g); b.setAttribute('aria-pressed', b.dataset.g === g ? 'true' : 'false'); });
-    document.querySelectorAll('#adm-nav button').forEach(function(b){ var on = b.dataset.g === g; b.hidden = !on; if (on) subs++; });
+    document.querySelectorAll('#adm-nav button').forEach(function(b){ var on = b.dataset.g === g && b.dataset.sec !== 'lectures'; b.hidden = !on; if (on) subs++; });   // the old Lectures editor is retired (Modules replaced it)
     document.getElementById('adm-nav').hidden = subs < 2;
     var body = document.getElementById('adm-body'); body.textContent = '';
     if (adm.sec === 'announcements') body.appendChild(crud({ key:'announcements', noun:'announcement', addTitle:'New announcement', addLabel:'Post announcement', savedMsg:'Announcement posted.', idPrefix:'an', bodyField:'body',
@@ -11445,7 +11507,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       prepare: function(it){ it.kind = 'advanced'; it.week = ''; it.day = ''; return null; },
       sort: function(a,b){ return bdOrderKey(a).localeCompare(bdOrderKey(b)); },
       meta:function(b){ return (b.section || 'Advanced') + ' \u00b7 added ' + fmtDay(b.createdAt) + (b.video ? ' \u00b7 video' : ''); } }));
-    else if (adm.sec === 'lectures') body.appendChild(lecturesEditor());
+    else if (adm.sec === 'lectures'){ adm.sec = 'modules'; body.appendChild(modulesEditor()); }
     else if (adm.sec === 'modules') body.appendChild(modulesEditor());
     else if (adm.sec === 'coach'){ adm.sec = 'journal'; return admRender(); }
     else if (adm.sec === 'review') body.appendChild(reviewView());
