@@ -34,6 +34,16 @@ Discord is only used to sign in, for roles, and for two feeds: **`DISCORD_PAYOUT
 - **Host lock**: preview deployments are refused unless `ALLOW_PREVIEW=1` or they're the `v2` branch (`PREVIEW_BRANCH`); set `SITE_HOSTS=05project.com,www.05project.com` to refuse any other host.
 - Videos keep playing when the window loses focus (alt-tab). Every page carries the member's faint tiled watermark (Discord ID · @username), like Elevare.
 
+### v2: the page is built (edit src/index.html, then `npm run site`)
+- **Edit `src/index.html`**, never the built copy. Then run `npm install` once and `npm run site` (rebuilds `api/_site.js`) and commit both.
+  `npm run check` fails if `api/_site.js` is out of date.
+- `api/page.js` serves `/` (see `vercel.json` rewrites), same as Akon v2 / Elevare: **signed-in members get the whole site; everyone else
+  gets the sign-in screens and an empty skeleton** (element ids only: no text, no layout, no content of the members' area).
+- Both versions are minified and every page script is **obfuscated** (javascript-obfuscator, the same settings as Elevare), so the
+  code can't be read back or fed to a tool to rebuild the site. `src/` and `dev/` never reach the live site (`.vercelignore`).
+- Right-click (Chrome's menu, which has Inspect), developer-tools shortcuts, view source, save, print, dragging, text selection and
+  copying are blocked site-wide, and developer tools caught open empty the portal (see the security notes below).
+
 ### v2: Modules
 The portal opens on **Modules**: cards for Module 00 – 13, then Daily Breakdowns, Weekly Outlooks, QnA, Masterclasses and Psychology
 (`api/_modules.js` has the list and the rules). Who sees what, by Discord role (higher roles include the lower ones; admins see all):

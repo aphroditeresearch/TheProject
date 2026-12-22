@@ -15,3 +15,6 @@ dev.log
 /progress.js
 /session.js
 /upload.js
+# the page's source and its build tools (the live site serves the built, obfuscated copy in api/_site.js)
+src/
+dev/

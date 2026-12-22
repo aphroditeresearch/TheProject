@@ -1444,6 +1444,11 @@ img,video{-webkit-user-drag:none;user-drag:none}
 .mc-lock{display:inline-flex;align-items:center;gap:5px;background:rgba(5,8,12,.78);color:#D7DEE6;border:1px solid rgba(255,255,255,.12)}
 .mc-lock svg{width:12px;height:12px}
 .mc.locked .mc-cov{filter:saturate(.55) brightness(.6)}
+.mc{position:relative}
+.mc.fr .mc-cov,.mc.fr .mc-b{filter:blur(7px) saturate(.6) brightness(.7);pointer-events:none;user-select:none}
+.mc-cta{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;font:600 13px var(--sans);color:#E6EBF0}
+.mc-cta svg{width:18px;height:18px;opacity:.85}
+.mc.fr:hover .mc-cta span{text-decoration:underline}
 .mc-b{display:flex;flex-direction:column;gap:8px;padding:14px 16px 14px;flex:1}
 .mc-b h4{margin:0;font:600 15px/1.3 var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mc-d{margin:0;font-size:13px;line-height:1.45;color:#B9C2CC;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
@@ -4288,18 +4293,20 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     return c;
   }
   function modCard(m){
-    var lk = !m.open, card = el('article','mc' + (lk ? ' locked' : '')); card.tabIndex = 0; card.setAttribute('role','link');
+    var lk = !m.open, fr = lk && !isPaidMember(), card = el('article','mc' + (lk ? ' locked' : '') + (fr ? ' fr' : '')); card.tabIndex = 0; card.setAttribute('role','link');
     card.setAttribute('aria-label', modTitle(m) + (lk ? ' (locked: ' + TIER_LABEL[m.tier] + ')' : ''));
     var cov = modCover(m); card.appendChild(cov);
-    if (lk){ var b = el('span','mc-lock'); b.innerHTML = lockSvg; b.appendChild(document.createTextNode(' ' + TIER_LABEL[m.tier])); cov.appendChild(b); }
+    if (lk && !fr){ var b = el('span','mc-lock'); b.innerHTML = lockSvg; b.appendChild(document.createTextNode(' ' + TIER_LABEL[m.tier])); cov.appendChild(b); }
     else if (modIsNew(m)) cov.appendChild(el('span','mc-new','New lesson'));
     var body = el('div','mc-b'); body.appendChild(el('h4',null, modTitle(m)));
-    body.appendChild(el('p','mc-d', m.desc || (lk ? 'Opens with the ' + TIER_LABEL[m.tier] + ' role.' : '')));
+    body.appendChild(el('p','mc-d', fr ? 'Members only. Upgrade to see what this module covers.' : m.desc || (lk ? 'Opens with the ' + TIER_LABEL[m.tier] + ' role.' : '')));
     if (lk){ var up = el('div','mc-up', isPaidMember() ? 'Opens with the ' + TIER_LABEL[m.tier] + ' role' : 'Upgrade to unlock'); body.appendChild(up); }
     else { var d = modDone(m), pc = m.count ? Math.round(d / m.count * 100) : 0, pr = el('div','mc-p'), bar = el('span','mc-bar'), fill = el('i');
       fill.style.width = pc + '%'; bar.appendChild(fill); pr.appendChild(bar); pr.appendChild(el('span','mc-pc', pc + '%')); body.appendChild(pr); }
     body.appendChild(el('div','mc-m', m.count ? modMeta(m) : 'Lessons coming soon'));
     card.appendChild(body);
+    // free members: the other modules are blurred, with one line
+    if (fr){ var cta = el('div','mc-cta'); cta.innerHTML = lockSvg; cta.appendChild(el('span',null,'Click Upgrade to learn more')); card.appendChild(cta); card.setAttribute('aria-label', 'Locked. Click Upgrade to learn more.'); }
     var go = function(){ if (lk){ if (!isPaidMember()) upgradeBox(m); else toast(modTitle(m) + ' opens with the ' + TIER_LABEL[m.tier] + ' role in Discord.'); return; } location.hash = '#modules/' + m.id; };
     card.addEventListener('click', go); card.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
     return card;
@@ -4315,7 +4322,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (!MODS.length) emptyState(host, 'Loading modules\u2026', '');
     var fr = document.getElementById('mods-free'); fr.textContent = ''; fr.hidden = isPaidMember();
     if (!fr.hidden){
-      var t = el('div','mf-t'); t.appendChild(el('b',null,'Free plan')); t.appendChild(el('span',null,'Modules 00 \u2013 03 are yours. Upgrade for every module, the daily breakdowns, weekly outlooks, QnA, masterclasses, the journal and more.'));
+      var t = el('div','mf-t'); t.appendChild(el('b',null,'Free plan')); t.appendChild(el('span',null,'Modules 00 \u2013 03 are yours. Upgrade to unlock everything.'));
       fr.appendChild(t); var ub = el('button','d2-btn mf-go','Upgrade'); ub.type = 'button'; ub.addEventListener('click', function(){ upgradeBox(); }); fr.appendChild(ub);
     }
   }
@@ -4347,7 +4354,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     [['Lifetime', 'One payment, yours for good', UPGRADE.lifetime], ['Monthly', 'Billed every month', UPGRADE.monthly]].forEach(function(p){
       var a = el('a','ug-plan'); a.href = p[2]; a.target = '_blank'; a.rel = 'noopener'; a.appendChild(el('b',null,p[0])); a.appendChild(el('span',null,p[1])); x.appendChild(a); });
     sxNotice(m ? 'Unlock ' + modTitle(m) : 'Unlock the full Project',
-      'You\u2019re on the free plan (Modules 00 \u2013 03). Members get Modules 04 \u2013 08 straight away, then Illuminated and Enlightened modules as they rise, plus the daily breakdowns, weekly outlooks, QnA, masterclasses, psychology, the journal, the Watcher, news and wins. Pay with LaunchPass and your Discord role updates at once.',
+      'Unlock every module, the breakdowns, QnA, masterclasses and the journal. Access updates as soon as you pay.',
       [['I\u2019ve paid: refresh my access', function(){ upgradeCheck(); }, true], ['Not now']], { extra: x });
   }
   function upgradeCheck(){
@@ -8796,7 +8803,9 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     host.appendChild(box);
     if (list.length > 12){ var mb = el('button','btn-s', FBP.more ? 'Show fewer' : 'Show all ' + list.length); mb.type = 'button'; mb.addEventListener('click', function(){ FBP.more = !FBP.more; renderFbProfile(); }); host.appendChild(mb); }
   }
-  function renderContentViews(){ paintPreview(); renderCurriculum(); renderHomework(); renderBreakdowns(); renderCompletions(); renderAnnouncements(); renderProfileExtras(); paintFb(); }
+  // visitors who aren't signed in get only an empty skeleton of the members' area (api/page.js): nothing to draw into
+  function skeletonOnly(){ var pv = document.getElementById('portal-view'); return !!(pv && pv.hasAttribute('data-skeleton')); }
+  function renderContentViews(){ if (skeletonOnly()) return; paintPreview(); renderCurriculum(); renderHomework(); renderBreakdowns(); renderCompletions(); renderAnnouncements(); renderProfileExtras(); paintFb(); }
 
 
 
@@ -11147,7 +11156,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   (function(){ var tb = document.querySelector('.tabs'); if (tb){ tb.addEventListener('scroll', function(){ tabFade(); moveInk(); }, { passive:true }); window.addEventListener('resize', tabFade); setTimeout(tabFade, 600); } })();
   // the market session right now (New York time), shown in the top bar
   function paintSession(){
-    var box = document.getElementById('sess'); if (!box) return;
+    var box = document.getElementById('sess'); if (!box || !box.querySelector('b')) return;
     var parts = {}; try { new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', weekday:'short', hour:'2-digit', minute:'2-digit', hour12:false }).formatToParts(new Date()).forEach(function(p){ parts[p.type] = p.value; }); } catch(e){ return; }
     var h = (+parts.hour) % 24, m = +parts.minute, t = h * 60 + m, d = parts.weekday, name, live = true;
     var closed = d === 'Sat' || (d === 'Fri' && t >= 17 * 60) || (d === 'Sun' && t < 18 * 60);

@@ -178,7 +178,8 @@ module.exports = async (req, res) => {
   out.modules = MOD.modulesOf(content).map((m) => {
     const open = MOD.tierOpen(m.tier, level);
     const mins = m.lessons.reduce((t, l) => t + (Number(l.mins) || 0), 0);
-    const o = { id: m.id, num: m.num, title: m.title, sub: m.sub, desc: m.desc, tier: m.tier, group: m.group || 'core', open,
+    // a locked module sends only its number, name and tier (no description, no lessons)
+    const o = { id: m.id, num: m.num, title: m.title, sub: m.sub, desc: open ? m.desc : '', tier: m.tier, group: m.group || 'core', open,
       count: m.lessons.length, mins, cover: m.cover ? { url: m.cover } : null,
       lessons: open ? m.lessons.map((l) => {
         const v = String(l.video || '');
