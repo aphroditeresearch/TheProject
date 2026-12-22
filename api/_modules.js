@@ -19,25 +19,25 @@ const TIER_LEVEL = { free: 1, awakened: 2, paid: 2, illuminated: 3, enlightened:
 const TIER_NAME = { free: 'Free', awakened: 'Awakened', paid: 'Members', illuminated: 'Illuminated', enlightened: 'Enlightened' };
 
 const MODULES = [
-  { id: 'm00', num: '00', title: 'Your Journey Starts Here', sub: 'Start here', tier: 'free' },
-  { id: 'm01', num: '01', title: 'Beginner Content', sub: 'Absolute beginner', tier: 'free' },
-  { id: 'm02', num: '02', title: 'Platform & Execution', sub: 'Platform & execution', tier: 'free' },
-  { id: 'm03', num: '03', title: 'Trading Foundations', sub: 'Trading foundations', tier: 'free' },
-  { id: 'm04', num: '04', title: 'Market Structure', sub: 'Market structure', tier: 'awakened' },
-  { id: 'm05', num: '05', title: 'Core Methodologies', sub: 'Core methodology', tier: 'awakened' },
-  { id: 'm06', num: '06', title: 'Entries', sub: 'Entries', tier: 'awakened' },
-  { id: 'm07', num: '07', title: 'Narrative and Bias', sub: 'Narrative & bias', tier: 'awakened' },
-  { id: 'm08', num: '08', title: 'Order Blocks & Mitigations', sub: 'Order blocks & mitigation', tier: 'awakened' },
-  { id: 'm09', num: '09', title: 'Illuminated Framework', sub: 'Illuminated framework', tier: 'illuminated' },
-  { id: 'm10', num: '10', title: 'Risk Management', sub: 'Risk management', tier: 'illuminated' },
-  { id: 'm11', num: '11', title: 'How to Trade Prop Firms', sub: 'Prop firms', tier: 'illuminated' },
-  { id: 'm12', num: '12', title: 'Enlightened Lectures', sub: 'Enlightened only', tier: 'enlightened' },
-  { id: 'm13', num: '13', title: 'Enlightened Breakdowns', sub: 'Enlightened only', tier: 'enlightened' },
+  { id: 'm00', num: '00', title: 'Your Journey Starts Here', sub: 'Start here', tier: 'free', cover: '/covers/m00.webp' },
+  { id: 'm01', num: '01', title: 'Beginner Content', sub: 'Absolute beginner', tier: 'free', cover: '/covers/m01.webp' },
+  { id: 'm02', num: '02', title: 'Platform & Execution', sub: 'Platform & execution', tier: 'free', cover: '/covers/m02.webp' },
+  { id: 'm03', num: '03', title: 'Trading Foundations', sub: 'Trading foundations', tier: 'free', cover: '/covers/m03.webp' },
+  { id: 'm04', num: '04', title: 'Market Structure', sub: 'Market structure', tier: 'awakened', cover: '/covers/m04.webp' },
+  { id: 'm05', num: '05', title: 'Core Methodologies', sub: 'Core methodology', tier: 'awakened', cover: '/covers/m05.webp' },
+  { id: 'm06', num: '06', title: 'Entries', sub: 'Entries', tier: 'awakened', cover: '/covers/m06.webp' },
+  { id: 'm07', num: '07', title: 'Narrative and Bias', sub: 'Narrative & bias', tier: 'awakened', cover: '/covers/m07.webp' },
+  { id: 'm08', num: '08', title: 'Order Blocks & Mitigations', sub: 'Order blocks & mitigation', tier: 'awakened', cover: '/covers/m08.webp' },
+  { id: 'm09', num: '09', title: 'Illuminated Framework', sub: 'Illuminated framework', tier: 'illuminated', cover: '/covers/m09.webp' },
+  { id: 'm10', num: '10', title: 'Risk Management', sub: 'Risk management', tier: 'illuminated', cover: '/covers/m10.webp' },
+  { id: 'm11', num: '11', title: 'How to Trade Prop Firms', sub: 'Prop firms', tier: 'illuminated', cover: '/covers/m11.webp' },
+  { id: 'm12', num: '12', title: 'Enlightened Lectures', sub: 'Enlightened only', tier: 'enlightened', cover: '/covers/m12.webp' },
+  { id: 'm13', num: '13', title: 'Enlightened Breakdowns', sub: 'Enlightened only', tier: 'enlightened', cover: '/covers/m13.webp' },
   { id: 'daily', num: '', title: 'Daily Breakdowns', sub: 'Every trading day', tier: 'paid', group: 'series' },
   { id: 'weekly', num: '', title: 'Weekly Outlooks', sub: 'Every week', tier: 'paid', group: 'series' },
   { id: 'qna', num: '', title: 'QnA', sub: 'Your questions, answered', tier: 'paid', group: 'live' },
   { id: 'masterclass', num: '', title: 'Masterclasses', sub: 'Deep dives', tier: 'paid', group: 'live' },
-  { id: 'psychology', num: '', title: 'Psychology', sub: 'Psychology & discipline', tier: 'paid', group: 'live' },
+  { id: 'psychology', num: '', title: 'Psychology', sub: 'Psychology & discipline', tier: 'paid', group: 'live', cover: '/covers/psychology.webp' },
 ];
 const BY_ID = {}; MODULES.forEach((m) => { BY_ID[m.id] = m; });
 
@@ -62,7 +62,7 @@ function modulesOf(content) {
   return MODULES.map((m) => {
     const s = saved[m.id] || {};
     return Object.assign({}, m, {
-      title: s.title || m.title, sub: s.sub || m.sub, desc: s.desc || '', cover: s.cover || '',
+      title: s.title || m.title, sub: s.sub || m.sub, desc: s.desc || '', cover: s.cover || m.cover || '',
       lessons: (Array.isArray(s.lessons) ? s.lessons : []).filter((l) => l && l.id && l.title),
     });
   });

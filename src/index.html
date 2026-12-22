@@ -1426,7 +1426,7 @@ img,video{-webkit-user-drag:none;user-drag:none}
 .mods-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:16px}
 .mc{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;transition:border-color .2s,transform .2s}
 .mc:hover,.mc:focus-visible{border-color:#2A3644;transform:translateY(-2px);outline:none}
-.mc-cov{position:relative;aspect-ratio:16/10;overflow:hidden;display:grid;place-items:center;isolation:isolate;
+.mc-cov{position:relative;aspect-ratio:16/9;overflow:hidden;display:grid;place-items:center;isolation:isolate;
   background:radial-gradient(120% 90% at 30% 20%,#173A7A 0%,#0C2154 45%,#061232 100%)}
 .mc-cov::before{content:'';position:absolute;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .016' numOctaves='4' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .62 0 0 0 0 1 0 0 0 1.25 -.42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") center/cover;opacity:.9}
 .mc-cov::after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(80% 70% at 50% 50%,transparent 40%,rgba(3,8,20,.55) 100%)}
@@ -1507,6 +1507,8 @@ img,video{-webkit-user-drag:none;user-drag:none}
 .mxl.lk .mxl-b{cursor:default}
 .mxl-th{position:relative;flex:none;width:96px;aspect-ratio:16/10;border-radius:6px;overflow:hidden;display:grid;place-items:center;
   background:radial-gradient(120% 90% at 30% 20%,#173A7A 0%,#0C2154 50%,#061232 100%)}
+.mxl-th.cov{background-size:cover;background-position:center}
+.mxl-th.cov .mxl-n{display:none}
 .mxl-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mxl-n{font:800 18px var(--sans);font-style:normal;color:rgba(240,245,250,.85)}
 .mxl-th.img .mxl-n{display:none}
@@ -4404,6 +4406,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       card.appendChild(hd);
       var row = el('div','mxl-b'); row.tabIndex = 0; row.setAttribute('role','button'); if (isCur) row.setAttribute('aria-current','true');
       var th = el('span','mxl-th'); th.appendChild(el('i','mxl-n', String(it.num)));
+      if (MOD_OPEN && MOD_OPEN.cover){ th.style.backgroundImage = 'url("' + String(MOD_OPEN.cover).replace(/["\\]/g, '') + '")'; th.classList.add('cov'); }
       if (it.thumb && !it.locked){ var im = new Image(); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.onload = function(){ th.classList.add('img'); }; im.onerror = function(){ im.remove(); }; im.src = it.thumb; th.appendChild(im); }
       if (done){ var ck = el('span','mxl-ck'); ck.innerHTML = checkSvg; th.appendChild(ck); }
       row.appendChild(th);
@@ -4431,7 +4434,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     var items = (m.lessons || []).map(function(l, i){
       var prev = i ? m.lessons[i - 1] : null, lk = !!prev && !doneSet[prev.key] && !adminView();
       return { key: l.key, num: i + 1, title: l.title, fullTitle: l.title, video: l.video || '', captions: l.captions || '', summary: l.summary || '',
-        locked: lk, lockMsg: lk ? 'Finish \u201c' + prev.title + '\u201d to unlock this.' : '', lesson: { id: l.id, passed: !!doneSet[l.key] }, mins: l.mins || 0, thumb: /^vault/.test(l.video || '') ? '/api/content?thumb=' + encodeURIComponent(l.key) : '',
+        locked: lk, lockMsg: lk ? 'Finish \u201c' + prev.title + '\u201d to unlock this.' : '', lesson: { id: l.id, passed: !!doneSet[l.key] }, mins: l.mins || 0, cover: m.cover || '', thumb: /^vault/.test(l.video || '') ? '/api/content?thumb=' + encodeURIComponent(l.key) : '',
         kicker: (m.num ? 'Module ' + m.num : m.title) + ' \u00b7 Lesson ' + (i + 1) };
     });
     return [{ id: m.id, name: m.title, locked:false, lockMsg:'', items: items }];
@@ -4496,9 +4499,9 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         var de = inputEl('textarea', x.desc, 'What this module covers (shows on its card).'); de.rows = 3; de.addEventListener('input', function(){ x.desc = de.value; mark(); });
         f.appendChild(fld('Title', ti)); f.appendChild(fld('Line under the number', su)); f.appendChild(fld('Description', de));
         // cover picture (optional)
-        var cv = el('div','vid'), cn = el('span','adm-note', x.cover ? '\u2713 Custom cover' : 'House cover (the module number on the cloud background)');
+        var cv = el('div','vid'), cn = el('span','adm-note', x.cover ? '\u2713 Custom cover' : (m.cover ? 'The TPx cover for this module' : 'House cover (the module number on the cloud background)'));
         var cu = el('label','up','Upload cover'), cf = el('input'); cf.type = 'file'; cf.accept = 'image/png,image/jpeg,image/webp'; cu.appendChild(cf);
-        var cr = el('button','lnk','Use house cover'); cr.type = 'button'; cr.hidden = !x.cover; cr.addEventListener('click', function(){ x.cover = ''; mark(); admRender(); });
+        var cr = el('button','lnk','Use the TPx cover'); cr.type = 'button'; cr.hidden = !x.cover; cr.addEventListener('click', function(){ x.cover = ''; mark(); admRender(); });
         cf.addEventListener('change', function(){ var file = cf.files && cf.files[0]; cf.value = ''; if (!file) return;
           if (file.size > 8 * 1024 * 1024){ toast('That picture is too big (8 MB max).'); return; }
           cn.textContent = 'Uploading\u2026';
@@ -4652,6 +4655,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     var go = el('div','pgo'), pb = el('span','play'); pb.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
     var pl2 = el('span','pl'); pl2.appendChild(el('b',null,'Play')); pl2.appendChild(el('span',null, cur.fullTitle || cur.title || '')); go.appendChild(pb); go.appendChild(pl2); ps.appendChild(go);
     var id = src && ytId(src);
+    if (!id && cur.cover){ th.style.backgroundImage = 'url("' + String(cur.cover).replace(/["\\]/g, '') + '")'; ps.classList.add('hasimg'); }
     if (id){ var im = new Image(); im.onload = function(){ if (im.naturalWidth > 200){ th.style.backgroundImage = 'url(' + im.src + ')'; ps.classList.add('hasimg'); } else if (!/hqdefault/.test(im.src)) im.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; };
       im.onerror = function(){ if (!/hqdefault/.test(im.src)) im.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; }; im.src = 'https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg'; }
     var fire = function(ev){ if (ev) ev.preventDefault(); ps.classList.add('gone'); setTimeout(function(){ ps.remove(); }, 260); start(); };
