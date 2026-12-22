@@ -33,10 +33,10 @@ const MODULES = [
   { id: 'm11', num: '11', title: 'How to Trade Prop Firms', sub: 'Prop firms', tier: 'illuminated', cover: '/covers/m11.webp' },
   { id: 'm12', num: '12', title: 'Enlightened Lectures', sub: 'Enlightened only', tier: 'enlightened', cover: '/covers/m12.webp' },
   { id: 'm13', num: '13', title: 'Enlightened Breakdowns', sub: 'Enlightened only', tier: 'enlightened', cover: '/covers/m13.webp' },
-  { id: 'daily', num: '', title: 'Daily Breakdowns', sub: 'Every trading day', tier: 'paid', group: 'series' },
-  { id: 'weekly', num: '', title: 'Weekly Outlooks', sub: 'Every week', tier: 'paid', group: 'series' },
-  { id: 'qna', num: '', title: 'QnA', sub: 'Your questions, answered', tier: 'paid', group: 'live' },
-  { id: 'masterclass', num: '', title: 'Masterclasses', sub: 'Deep dives', tier: 'paid', group: 'live' },
+  { id: 'daily', num: '', title: 'Daily Breakdowns', sub: 'Every trading day', tier: 'paid', group: 'series', cover: '/covers/daily.webp' },
+  { id: 'weekly', num: '', title: 'Weekly Outlooks', sub: 'Every week', tier: 'paid', group: 'series', cover: '/covers/weekly.webp' },
+  { id: 'qna', num: '', title: 'QnA', sub: 'Your questions, answered', tier: 'paid', group: 'live', cover: '/covers/qna.webp' },
+  { id: 'masterclass', num: '', title: 'Masterclasses', sub: 'Deep dives', tier: 'paid', group: 'live', cover: '/covers/masterclass.webp' },
   { id: 'psychology', num: '', title: 'Psychology', sub: 'Psychology & discipline', tier: 'paid', group: 'live', cover: '/covers/psychology.webp' },
 ];
 const BY_ID = {}; MODULES.forEach((m) => { BY_ID[m.id] = m; });
