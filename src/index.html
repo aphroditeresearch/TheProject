@@ -1540,6 +1540,34 @@ img,video{-webkit-user-drag:none;user-drag:none}
 .mod-ed-m.open{border-color:#2A3644}
 @media (max-width:600px){ .mods-grid{grid-template-columns:1fr 1fr;gap:10px} .mc-b{padding:10px 11px} .mc-b h4{font-size:13px} .mc-d{font-size:12px} .mc-big{font-size:18px} .mc-sub{font-size:7px;letter-spacing:.2em} .ug{grid-template-columns:1fr} }
 @media (max-width:380px){ .mods-grid{grid-template-columns:1fr} }
+/* ---- phones: module cards, tabs, journal channels, wins total, watcher ---- */
+.j2-stog{display:none}
+@media (max-width:760px){
+  .j2-stog{display:inline-flex;align-items:center;gap:6px;margin-left:auto;min-height:34px;padding:0 12px;border:1px solid var(--line-2);background:none;color:var(--ink);font:600 12.5px var(--sans);cursor:pointer}
+  .j2-side:not(.open) .j2-sbody{display:none}
+  .j2-sbody{display:flex;flex-direction:column;gap:6px}
+  .j2-side{padding-bottom:12px}
+  .j2-side-h{margin-bottom:0;border-bottom:0;padding-bottom:2px}
+  .j2-side.open .j2-side-h{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+  .j2-page{padding:24px 16px 44px}
+  .nb-ef{gap:18px}.nb-a{font-size:13px;padding:4px 0}
+  .nb-lnl{max-height:none}
+  .win-sum{flex-direction:column;align-items:flex-start;gap:6px}
+  .wt{width:auto;max-width:none;margin:0}
+}
+@media (max-width:600px){
+  #signout{white-space:nowrap;padding:0 10px}
+  .viewas select{max-width:150px}
+  .adm-note{text-transform:none;letter-spacing:.01em;font-size:13px;line-height:1.5}
+}
+@media (max-width:600px){
+  .mc-b h4{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3;min-height:2.6em}
+  .mc-d:empty{display:none}.mc-d{min-height:0}
+  .tabs.fr{-webkit-mask:linear-gradient(90deg,#000 80%,transparent);mask:linear-gradient(90deg,#000 80%,transparent)}
+  .tabs.fl{-webkit-mask:linear-gradient(90deg,transparent,#000 20%);mask:linear-gradient(90deg,transparent,#000 20%)}
+  .tabs.fl.fr{-webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+}
+
 
 .sx-wall{z-index:260;background:rgba(5,7,10,.86)}
 .sx-wall p{margin:0;color:var(--muted);line-height:1.55}
@@ -4545,6 +4573,10 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       else toast('Your Discord role hasn\u2019t changed yet. It can take a minute after paying; try again shortly.');
     }).catch(function(){ toast('Couldn\u2019t check. Try again in a moment.'); });
   }
+  (function(){ var t = document.querySelector('.tabs'); if (!t) return;
+    var f = function(){ t.classList.toggle('fl', t.scrollLeft > 4); t.classList.toggle('fr', t.scrollLeft + t.clientWidth < t.scrollWidth - 4); };
+    t.addEventListener('scroll', f, { passive:true }); window.addEventListener('resize', f); setTimeout(f, 300); setInterval(f, 2000);
+    var a = t.querySelector('.tab.on, .tab[aria-current]'); })();
   function paintPaidTabs(){
     var paid = isPaidMember();
     PAID_VIEWS.forEach(function(v){ var t = document.querySelector('.tab[data-tab="' + v + '"]'); if (!t) return; t.classList.toggle('tab-lk', !paid); });
@@ -6058,6 +6090,12 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     drawList();
     nbSideLectures(side, D, host);
     side.appendChild(j2Btn('Export journal','nb-exp', function(){ nbExport(D); }));
+    // phones: the channel list folds away under a button, and closes when a channel is picked
+    var sbody = el('div','j2-sbody'); while (head.nextSibling) sbody.appendChild(head.nextSibling); side.appendChild(sbody);
+    var stog = el('button','j2-stog', J2.sideOpen ? 'Close' : 'Channels \u25be'); stog.type = 'button'; stog.setAttribute('aria-expanded', J2.sideOpen ? 'true' : 'false');
+    stog.addEventListener('click', function(){ J2.sideOpen = !J2.sideOpen; side.classList.toggle('open', J2.sideOpen); stog.textContent = J2.sideOpen ? 'Close' : 'Channels \u25be'; stog.setAttribute('aria-expanded', J2.sideOpen ? 'true' : 'false'); });
+    head.appendChild(stog); side.classList.toggle('open', !!J2.sideOpen);
+    sbody.addEventListener('click', function(ev){ if (ev.target.closest && ev.target.closest('.j2-day')) J2.sideOpen = false; }, true);
     wrap.appendChild(side);
     // ---- right: the page ----
     var main = el('article','j2-page');

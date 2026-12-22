@@ -1005,3 +1005,11 @@ lived in its menu, so they're no longer offered on right-click. Phones are uncha
   uses the roles from their last sign-in.
 - Sign-in diamond on iPhone: when the phone refuses to autoplay (Low Power Mode, data saver) it used to show a play
   button on the diamond. Now the diamond shows as a still picture instead and starts moving on the first tap.
+
+## Journal notebook (from Elevare)
+`api/_notebook.js`, reached through `/api/member` (no new function):
+- Lecture notes: posted under each module lesson's video (stamped with the moment), stored per lesson and shown in the Journal under Lectures / Breakdowns. Free members can post under free lessons only.
+- Daily Thesis (#daily-plan: game plan, check-in, streak), Hindsight markups, and the member's own categories and channels.
+- Mentors reply under any entry (coaching thread item `n:<channel>.<entry>`); admins see every member's notes on a lesson.
+- Export: the whole journal as one HTML file.
+Admins: the "View as" switch in the top bar shows the site as Grounded (free), Awakened, Illuminated or Enlightened.
