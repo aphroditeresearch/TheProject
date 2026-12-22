@@ -473,7 +473,8 @@ a{color:var(--blue);text-underline-offset:3px}
 .empty svg{color:var(--blue-dim)}
 .empty b{color:var(--ink);font-size:17px;font-weight:600}
 /* profile */
-.profile{width:100%;max-width:600px;border:1px solid var(--line);background:var(--panel);overflow:hidden}
+.main[data-view="profile"] .view-h{max-width:600px;margin-left:auto;margin-right:auto;width:100%}
+.profile{width:100%;max-width:600px;margin-left:auto;margin-right:auto;border:1px solid var(--line);background:var(--panel);overflow:hidden}
 .pf-banner{position:relative;height:170px;background:#000 center/cover no-repeat}
 .pf-banner.art{background-image:url("poster.jpg");background-position:65% 30%}
 .pf-banner.art::after{content:"";position:absolute;inset:0;background:#426185;mix-blend-mode:color;opacity:.74}
@@ -2124,6 +2125,31 @@ body *:not(em):not(i){font-style:normal!important;font-stretch:100%!important}
 .d2-tick .tst-amt,.tst.in-scene.d2-tick .tst-amt{order:2;font:700 22px/1 var(--sans);color:var(--silver);text-shadow:0 0 18px rgba(157,179,206,.45)}
 .d2-tick .tst-firm{display:none}
 .d2-tick .tst-av,.tst.in-scene.d2-tick .tst-av{width:30px;height:30px;font-size:12px;background:var(--blue-dim)}
+/* the strip, cleaned up: one glass bar inside the frame, a fixed label, even one-line items */
+.tst.d2-tick{left:56px;right:56px;bottom:52px;height:60px;border:1px solid rgba(231,234,238,.08);
+  background:linear-gradient(180deg,rgba(7,9,13,.72),rgba(5,7,10,.9));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.d2-tick .tst-head{height:100%;padding:0 24px;border-right:1px solid rgba(231,234,238,.07);gap:12px}
+.d2-tick .tst-head::before{flex:none}
+.d2-tick .tst-kick{white-space:nowrap;max-width:none;color:#8A95A3}
+.d2-tick .tst-vp{-webkit-mask:linear-gradient(90deg,transparent,#000 110px,#000 calc(100% - 110px),transparent);mask:linear-gradient(90deg,transparent,#000 110px,#000 calc(100% - 110px),transparent)}
+.d2-tick .tst-card,.tst.in-scene.d2-tick .tst-card{position:relative;max-width:none;gap:10px;padding:0 30px;margin:0;border:0}
+.d2-tick .tst-card::after{content:"";position:absolute;right:-2px;top:50%;width:4px;height:4px;margin-top:-2px;background:rgba(157,179,206,.35);transform:rotate(45deg)}
+.d2-tick .tst-card blockquote,.tst.in-scene.d2-tick .tst-card blockquote{max-width:260px;font-size:12.5px;line-height:1.3;color:#AEB7C2;-webkit-line-clamp:1;white-space:normal}
+.d2-tick .tst-card figcaption b{font-size:12.5px;font-weight:600;color:var(--ink)}
+.d2-tick .tst-amt,.tst.in-scene.d2-tick .tst-amt{font:700 18px/1 var(--sans);letter-spacing:-.01em;text-shadow:none}
+.d2-tick .tst-kick2{font-size:8.5px;letter-spacing:.22em;color:#6F7B89}
+.d2-tick .tst-st{font-size:9.5px}
+.d2-tick .tst-av,.tst.in-scene.d2-tick .tst-av{width:26px;height:26px;font-size:11px;background:#1B2430}
+.tst-go{border-left:1px solid rgba(231,234,238,.07);color:#B9C2CC}
+#gate-view.door2 .d2-big{-webkit-mask:linear-gradient(180deg,#000 55%,rgba(0,0,0,.35) 88%);mask:linear-gradient(180deg,#000 55%,rgba(0,0,0,.35) 88%)}
+@media (max-width:700px){
+  body .tst.d2-tick{left:26px;right:26px;bottom:30px;height:56px}
+  .d2-tick .tst-head{display:none}
+  .d2-tick .tst-vp{-webkit-mask:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
+  .d2-tick .tst-card,.tst.in-scene.d2-tick .tst-card{padding:0 22px}
+  .d2-tick .tst-card blockquote,.tst.in-scene.d2-tick .tst-card blockquote{max-width:180px}
+  .tst-go{padding:0 14px}
+}
 @keyframes d2in{from{opacity:0}to{opacity:1}}
 @keyframes d2land{from{opacity:0;transform:translate(14px,-22px)}to{opacity:1;transform:none}}
 @keyframes d2fade{from{opacity:0}to{opacity:1}}
@@ -2206,6 +2232,54 @@ input,select,textarea{border-radius:0}
 
 /* ---------------- v2 journal (Notion / Discord style) ---------------- */
 .j2{display:flex;flex-wrap:wrap;min-height:640px;border:1px solid var(--line);background:var(--panel)}
+/* ---- the notebook side of the journal: channels, lecture notes, markups, the daily plan ---- */
+.nb-cat{display:flex;align-items:center;gap:4px}.nb-cat>span{flex:1}
+.nb-plus{appearance:none;border:0;background:none;color:var(--dim);font:500 16px/1 var(--sans);width:22px;height:22px;cursor:pointer;letter-spacing:0}.nb-plus:hover{color:var(--ink)}
+.nb-more{font-size:14px}
+.nb-empty .j2-dn{color:var(--dim)}
+.nb-new,.nb-exp{appearance:none;border:0;background:none;color:var(--dim);font:500 12.5px var(--sans);text-align:left;padding:8px 10px;cursor:pointer}.nb-new:hover,.nb-exp:hover{color:var(--ink)}
+.nb-exp{margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+.nb-mod .j2-mn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;display:inline-block;vertical-align:bottom}
+.nb-dlg{position:fixed;inset:0;z-index:90;background:rgba(3,5,8,.72);display:grid;place-items:center;padding:20px}
+.nb-dlg-c{width:min(380px,100%);display:flex;flex-direction:column;gap:12px;padding:22px;background:var(--panel);border:1px solid var(--line-2)}
+.nb-menu{position:absolute;z-index:91;min-width:180px;display:flex;flex-direction:column;padding:6px;background:var(--panel);border:1px solid var(--line-2);box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.nb-menu button{appearance:none;border:0;background:none;color:var(--ink);font:500 13px var(--sans);text-align:left;padding:9px 10px;cursor:pointer}.nb-menu button:hover{background:rgba(157,179,206,.08)}
+.nb-dots{padding:0 12px;font-size:16px}
+.nb-stream{display:flex;flex-direction:column;margin-top:18px;border-top:1px solid var(--line)}
+.nb-e{padding:14px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.nb-e.pend{opacity:.55}
+.nb-eh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;font-size:13.5px}
+.nb-eh small{color:var(--dim);font-size:12px}
+.nb-t{appearance:none;border:1px solid var(--line-2);background:rgba(97,125,157,.12);color:var(--blue-hi);font:600 12px var(--sans);padding:3px 9px;cursor:pointer}.nb-t:hover{border-color:var(--blue-hi);color:#fff}
+.nb-x{margin:0;font-size:15px;line-height:1.65;color:#C9D0D8;white-space:pre-wrap;overflow-wrap:anywhere}
+.nb-ef{display:flex;gap:14px}
+.nb-a{appearance:none;border:0;background:none;padding:0;color:var(--dim);font:500 12.5px var(--sans);cursor:pointer}.nb-a:hover{color:var(--ink)}
+.nb-comp{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+.nb-comp .j2-drop{padding:10px 12px}
+.nb-form{margin:16px 0 4px;padding:18px;border:1px solid var(--line-2);background:#070A0E;display:flex;flex-direction:column;gap:12px}
+.nb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nb-full{grid-column:1/-1}
+.nb-win{display:flex;align-items:center;gap:8px}.nb-win input{flex:1;color-scheme:dark}
+.nb-news{display:flex;flex-direction:column;gap:6px}
+.nb-n{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#C9D0D8}.nb-n b{min-width:64px}
+.nb-err{margin:0;color:#F2555A;font-size:13px}.nb-err:empty{display:none}
+.nb-stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:18px}
+.nb-card{border:1px solid var(--line-2);background:#070A0E;border-left:3px solid var(--blue)}
+.nb-card.gp.bull,.nb-card.ci.yes,.nb-card.mk.bull{border-left-color:#3DD68C}.nb-card.gp.bear,.nb-card.ci.no,.nb-card.mk.bear{border-left-color:#F2555A}.nb-card.ci.partly{border-left-color:#E5B454}
+.nb-ct{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 14px;font-size:14px}
+.nb-ck{font:600 10.5px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.nb-cm{color:var(--muted);font-size:12.5px}.nb-cm:last-child{margin-left:auto}
+.nb-cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.nb-cg span{background:#070A0E;padding:8px 14px;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px}.nb-cg b{font-size:13.5px;font-weight:500;color:var(--ink)}
+.nb-ln .ln-h{flex-wrap:wrap;gap:8px 14px;justify-content:flex-start}.nb-ln .nb-jl{margin-left:auto}.nb-ln .nb-sw{margin-left:0}
+.nb-cg span:last-child:nth-child(odd){grid-column:1/-1}
+.nb-ln .nb-lnl{padding:0 16px}.nb-pv{margin:0;padding:0 16px 14px}.nb-ln .nb-comp{margin:0;padding:12px 16px 16px;border-top:1px solid var(--line)}.nb-ln .nb-lnl .j2-dim{margin:14px 0}
+.nb-jl{font-size:12.5px;color:var(--blue-hi);text-decoration:none}.nb-jl:hover{color:#fff}
+.nb-sw{display:inline-flex;margin-left:auto;border:1px solid var(--line-2)}
+.nb-sw button{appearance:none;border:0;background:none;color:var(--muted);font:500 12px var(--sans);padding:6px 10px;cursor:pointer}.nb-sw button.on{background:rgba(97,125,157,.24);color:#fff}
+.nb-lnl{display:flex;flex-direction:column;max-height:420px;overflow:auto}
+.nb-lnl .nb-e:last-child{border-bottom:0}
+.nb-who{display:flex;gap:10px;align-items:baseline;margin:12px 0 0;font-size:13px;color:var(--muted)}.nb-who b{color:var(--ink)}
+@media (max-width:760px){.nb-grid,.nb-cg{grid-template-columns:minmax(0,1fr)}.nb-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .j2-side{flex:0 0 260px;display:flex;flex-direction:column;gap:6px;padding:16px 12px 20px;background:#06090C;border-right:1px solid var(--line);box-sizing:border-box}
 .j2-side-h{display:flex;align-items:center;gap:10px;padding:2px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
 .j2-side-h b{font-size:14px;letter-spacing:.02em}
@@ -2516,14 +2590,14 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
             <span class="badge" id="bell-n" hidden>0</span></button>
             <div class="ntf" id="ntf" hidden role="dialog" aria-label="Notifications"></div></div>
-          <label class="viewas" id="viewas" hidden title="See the site the way a member on that step does"><select id="viewas-s" aria-label="View the site as">
-            <option value="">Admin view</option><option value="1">As Awakened</option><option value="2">As Illuminated</option><option value="3">As Enlightened</option></select></label>
+          <label class="viewas" id="viewas" hidden title="See the site the way a member with that role does"><select id="viewas-s" aria-label="View the site as">
+            <option value="">Admin view</option><option value="g">As Grounded (free)</option><option value="a">As Awakened</option><option value="i">As Illuminated</option><option value="e">As Enlightened</option></select></label>
           <button class="ghost" id="signout" type="button">Sign out</button>
         </div>
       </div>
     </div>
 
-    <div class="pv-bar" id="pv-bar" hidden><span><b id="pv-name">Awakened</b> preview &#xb7; locked and blurred the way a member on this step sees it. Nothing is marked done, and hand-ins are off.</span><button class="btn-s" type="button" id="pv-off">Back to admin view</button></div>
+    <div class="pv-bar" id="pv-bar" hidden><span><b id="pv-name">Awakened</b> preview &#xb7; what a member with this role sees, locks and blur included. Nothing is marked done, and hand-ins are off.</span><button class="btn-s" type="button" id="pv-off">Back to admin view</button></div>
     <div class="annc" id="annc" aria-label="Announcements"></div>
 
     <!-- MODULES: the cards (Module 00 – 13 and the members' series), and one module's lessons -->
@@ -3545,7 +3619,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   // admins: "View as" a member step (stored in this browser); '' = the normal admin view
   var PREVIEW = '';
   function previewKey(){ return 'theproject.preview.' + ((SESSION && SESSION.user && SESSION.user.id) || ''); }
-  function loadPreview(){ PREVIEW = ''; if (!(SESSION && SESSION.isAdmin)) return; try { PREVIEW = localStorage.getItem(previewKey()) || ''; } catch(e) {} if (!/^[1-9]$/.test(PREVIEW)) PREVIEW = ''; }
+  function loadPreview(){ PREVIEW = ''; if (!(SESSION && SESSION.isAdmin)) return; try { PREVIEW = localStorage.getItem(previewKey()) || ''; } catch(e) {} if (!/^[gaie]$/.test(PREVIEW)) PREVIEW = ''; }
   function contentUrl(){ return '/api/content' + (PREVIEW ? '?as=' + PREVIEW : ''); }
   // true when the admin is looking at the site as admin (not previewing as a member)
   function adminView(){ return !!(SESSION && SESSION.isAdmin) && !PREVIEW; }
@@ -4019,6 +4093,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
           if (Date.now() - ysave > 3000){ ysave = Date.now(); saveWatch(); }
         }, 400);
       }).catch(function(){ var box = el('div','perr'); box.appendChild(el('b',null,'Video unavailable')); box.appendChild(el('span',null,'The video didn\'t load. Check your connection and refresh.')); pl.appendChild(box); }); };
+      PLAYER = { key:cur.key, time:function(){ try { return yt && yt.getCurrentTime ? yt.getCurrentTime() || 0 : 0; } catch (e) { return 0; } }, seek:function(t){ try { if (yt && yt.seekTo){ yt.seekTo(t, true); yt.playVideo(); } } catch (e) {} } };
       if (!yVault) yBuild(ytId(src));
       addVideoMarks(pl);
     } else if (src && !looksLikeVideoFile(src)){
@@ -4033,6 +4108,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       v.addEventListener('contextmenu', function(e){ e.preventDefault(); });
       var st = watch[cur.key] || (watch[cur.key] = { max:0, pos:0 }), last = 0, warned = false, saveT = 0, lastW = 0;
       v.playbackRate = v.defaultPlaybackRate = SPEED;
+      PLAYER = { key:cur.key, time:function(){ return v.currentTime || 0; }, seek:function(t){ try { v.currentTime = t; var pp = v.play(); if (pp && pp.catch) pp.catch(function(){}); } catch (e) {} } };
       v.addEventListener('ratechange', function(){ if (SPEEDS.indexOf(v.playbackRate) < 0) v.playbackRate = SPEED; });   // only 1x, 1.5x or 2x
       addSeeker(pl, function(d){
         if (!v.duration) return; var to = Math.max(0, Math.min(v.duration - 0.5, v.currentTime + d));
@@ -4099,7 +4175,8 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (id !== 'mx') acts.appendChild(nb);
     if (cur.link){ var a = el('a','pbtn','Open link'); a.href=cur.link; a.target='_blank'; a.rel='noopener'; acts.appendChild(a); }
     if (acts.childNodes.length) pane.appendChild(acts);
-    if (cur.lesson && (id === 'lx' || id === 'mx')) pane.appendChild(notesPanel(cur));
+    if (cur.lesson && id === 'mx') pane.appendChild(nbLessonPanel(cur));
+    else if (cur.lesson && id === 'lx') pane.appendChild(notesPanel(cur));
     if (cur.lesson && id !== 'mx') pane.appendChild(handinPanel(cur, !src || !needs || !!doneSet[cur.key], id));   // lectures: optional homework hand-in
     saveCurrent();
   }
@@ -4342,7 +4419,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   var UPGRADE = { lifetime:'https://www.launchpass.com/theproject/lifetime', monthly:'https://www.launchpass.com/theproject/monthly' };
   var TIER_LABEL = { free:'Free', awakened:'Awakened', illuminated:'Illuminated', enlightened:'Enlightened', paid:'Members' };
   var PAID_VIEWS = ['journal','watcher','news','wins','profile'];
-  function isPaidMember(){ return DEMO_MODE || adminView() || !!(SESSION && SESSION.paid) || !!ACCESS.paid; }
+  function isPaidMember(){ if (PREVIEW) return PREVIEW !== 'g'; return DEMO_MODE || adminView() || !!(SESSION && SESSION.paid) || !!ACCESS.paid; }
   function modTitle(m){ return m.num ? 'Module ' + m.num + ' \u2014 ' + m.title : m.title; }
   function modDone(m){ return (m.lessons || []).filter(function(l){ return doneSet[l.key]; }).length; }
   function fmtMins(n){ n = Math.round(n || 0); if (!n) return ''; var h = Math.floor(n / 60), m = n % 60; return h ? h + 'h' + (m ? ' ' + m + 'm' : '') : m + 'm'; }
@@ -5463,6 +5540,439 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   function j2Money(n){ n = +n || 0; var a = Math.abs(n); return (n < 0 ? '\u2212$' : '$') + a.toLocaleString('en-US', { minimumFractionDigits: a % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
   function j2Pnl(n, el2){ var s = el('b','j2-pnl ' + (n > 0 ? 'up' : n < 0 ? 'dn' : ''), (n > 0 ? '+' : '') + j2Money(n)); if (el2) el2.appendChild(s); return s; }
   function j2Btn(text, cls, fn){ var b = el('button','j2-b' + (cls ? ' ' + cls : ''), text); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
+  /* ---------- the notebook side of the journal (as in Elevare): lecture notes, Hindsight markups, the Daily Thesis,
+     and the member's own categories and #channels. Stored by /api/member (api/_notebook.js). ---------- */
+  var NB = { by:{}, open:{}, cur:null, edit:null, files:[], busy:false, lnOpen:{} };
+  function nbWho(D){ return D.me ? 'me' : D.member.id; }
+  function nbQs(who){ return who === 'me' ? '' : '&uid=' + encodeURIComponent(who); }
+  function nbStore(who){ return NB.by[who] || (NB.by[who] = { ix:null, ent:{}, busy:false }); }
+  function nbGet(q){ return fetch('/api/member?' + q, { credentials:'same-origin', cache:'no-store' }).then(function(r){ return r.ok ? r.json() : Promise.reject(r.status); }); }
+  function nbPost(body){ return memberPost(Object.assign({ action:'nb' }, body)); }
+  function nbLoad(who, cb){
+    var st = nbStore(who); if (st.busy) return; st.busy = true;
+    if (!BACKEND || DEMO_MODE){ st.busy = false; st.ix = nbDemoIx(); cb(); return; }
+    nbGet('nb=1' + nbQs(who)).then(function(d){ st.busy = false; st.ix = d; cb(); }, function(){ st.busy = false; st.ix = { cats:[], mk:[], chans:[], lessons:{}, plan:null, failed:true }; cb(); });
+  }
+  function nbDemoIx(){ return { cats:['Daily Thesis','Hindsight','Notes'], mk:['Hindsight'], chans:[{ id:'aaaaaaaaaaa1', cat:'Daily Thesis', name:'daily-plan', t:'plan', n:0 },{ id:'aaaaaaaaaaa2', cat:'Hindsight', name:'hindsight-markups', t:'hs', n:0 },{ id:'aaaaaaaaaaa3', cat:'Notes', name:'general', t:'note', n:0 }], lessons:{}, plan:{ streak:0, best:0, plans:0 } }; }
+  function nbSlug(s){ return String(s || '').toLowerCase().replace(/['\u2019]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0, 32) || 'notes'; }
+  function nbClock(t){ t = Math.max(0, Math.floor(t || 0)); var h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, x = t % 60; return (h ? h + ':' + String(m).padStart(2,'0') : m) + ':' + String(x).padStart(2,'0'); }
+  function nbWhen(at){ var d = new Date(at); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month:'short', day:'numeric' }) + ' \u00b7 ' + d.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' }); }
+  // the lessons as journal channels: core modules under Lectures, the series under Breakdowns
+  function nbLessonsOf(group){
+    var out = [];
+    (MODS || []).forEach(function(m){ if (!m.open || !(m.lessons || []).length) return;
+      if ((group === 'core') !== ((m.group || 'core') === 'core')) return;
+      out.push({ m:m, lessons:m.lessons }); });
+    return out;
+  }
+  function nbLesson(key){
+    for (var i = 0; i < (MODS || []).length; i++){ var m = MODS[i]; for (var j = 0; j < (m.lessons || []).length; j++) if (m.lessons[j].key === key) return { m:m, l:m.lessons[j], i:j }; }
+    return null;
+  }
+  function nbModName(m){ return m.num ? 'Module ' + m.num : m.title; }
+  // open a lesson (optionally at a moment in its video)
+  function nbOpenLesson(key, t){
+    var f = nbLesson(key); if (!f) { toast('That lesson isn\u2019t open for you.'); return; }
+    if (t){ var w = watch[key] || (watch[key] = { max:0, pos:0 }); w.pos = Math.max(0, t - 2); }
+    current.mx = key; saveCurrent();
+    if (location.hash === '#modules/' + f.m.id) renderModules(f.m.id); else location.hash = '#modules/' + f.m.id;
+    window.scrollTo(0, 0);
+  }
+  // ---- the sidebar ----
+  function nbRow(side, label, small, on, fn, cls){
+    var a = el('a','j2-day' + (on ? ' on' : '') + (cls ? ' ' + cls : '')); a.href = '#journal';
+    a.appendChild(el('span','j2-h','#')); a.appendChild(el('span','j2-dn', label)); if (small) a.appendChild(el('small',null, small));
+    a.addEventListener('click', function(ev){ ev.preventDefault(); fn(); }); side.appendChild(a); return a;
+  }
+  function nbGo(host, ch){ J2.view = 'nb'; NB.cur = ch; NB.edit = null; NB.files = []; J2.form = J2.recap = J2.none = false; j2Draw(host); window.scrollTo(0, 0); }
+  function nbSideTop(side, D, host){
+    var who = nbWho(D), st = nbStore(who);
+    if (!st.ix){ if (!st.busy) nbLoad(who, function(){ j2Draw(host); }); side.appendChild(el('p','j2-empty','Loading your channels\u2026')); return; }
+    var ix = st.ix, needle = (J2.q || '').trim().toLowerCase();
+    ix.cats.forEach(function(cat){
+      var chans = ix.chans.filter(function(c){ return c.cat === cat && (!needle || c.name.indexOf(needle) !== -1 || cat.toLowerCase().indexOf(needle) !== -1); });
+      if (needle && !chans.length) return;
+      var hd = el('div','j2-cat nb-cat'); hd.appendChild(el('span',null, cat));
+      if (D.me){
+        var plus = el('button','nb-plus','+'); plus.type = 'button'; plus.title = 'New channel in ' + cat; plus.setAttribute('aria-label', plus.title);
+        plus.addEventListener('click', function(){ nbAsk('New channel', (ix.mk || []).indexOf(cat) >= 0 ? 'e.g. week-of-dec-15' : 'e.g. ideas', '', function(v){
+          nbPost({ op:'chan', cat:cat, name:v }).then(function(r){ ix.chans.push(r.chan); nbGo(host, r.chan.id); }, nbErr); }); });
+        hd.appendChild(plus);
+        if (!chans.some(function(c){ return c.t === 'plan'; })){
+          var mo = el('button','nb-plus nb-more','\u22ef'); mo.type = 'button'; mo.title = 'Rename or delete ' + cat; mo.setAttribute('aria-label', mo.title);
+          mo.addEventListener('click', function(){ nbMenu(mo, [['Rename category', function(){ nbAsk('Rename category', '', cat, function(v){ nbPost({ op:'renamecat', from:cat, name:v }).then(function(){ st.ix = null; j2Draw(host); }, nbErr); }); }],
+            ['Delete category', function(){ if (!confirm('Delete \u201c' + cat + '\u201d and every channel and entry in it? This can\u2019t be undone.')) return; nbPost({ op:'delcat', name:cat }).then(function(){ st.ix = null; if (J2.view === 'nb') J2.view = 'day'; j2Draw(host); }, nbErr); }]]); });
+          hd.appendChild(mo);
+        }
+      }
+      side.appendChild(hd);
+      chans.forEach(function(c){
+        var small = c.t === 'plan' && ix.plan && ix.plan.streak ? '\ud83d\udd25 ' + ix.plan.streak : c.n ? String(c.n) : '';
+        nbRow(side, c.name, small, J2.view === 'nb' && NB.cur === c.id, function(){ nbGo(host, c.id); }, c.n ? '' : 'nb-empty');
+      });
+    });
+    if (D.me && !needle){
+      var nc = el('button','nb-new','+ New category'); nc.type = 'button';
+      nc.addEventListener('click', function(){ nbAsk('New category', 'e.g. Backtesting', '', function(v){
+        var mk = confirm('Make \u201c' + v + '\u201d a Hindsight category? Every channel in it posts hindsight markups.\n\nOK = Hindsight markups \u00b7 Cancel = ordinary notes');
+        nbPost({ op:'cat', name:v, mk:mk }).then(function(){ st.ix = null; j2Draw(host); }, nbErr); }); });
+      side.appendChild(nc);
+    }
+  }
+  function nbSideLectures(side, D, host){
+    var who = nbWho(D), st = nbStore(who); if (!st.ix) return;
+    var counts = st.ix.lessons || {}, needle = (J2.q || '').trim().toLowerCase();
+    [['core','Lectures'], ['series','Breakdowns']].forEach(function(g){
+      var groups = nbLessonsOf(g[0]).map(function(x){ return { m:x.m, lessons: x.lessons.filter(function(l){ return (D.me || counts[l.key]) && (!needle || l.title.toLowerCase().indexOf(needle) !== -1 || nbSlug(l.title).indexOf(needle) !== -1); }) }; })
+        .filter(function(x){ return x.lessons.length; });
+      if (!groups.length) return;
+      side.appendChild(el('div','j2-cat', g[1]));
+      groups.forEach(function(x){
+        var n = x.lessons.reduce(function(t, l){ return t + ((counts[l.key] || {}).n || 0); }, 0);
+        var det = el('details','j2-mon nb-mod'), sm = el('summary','j2-mh');
+        sm.appendChild(el('span','j2-mn', nbModName(x.m) + (x.m.num ? ' \u00b7 ' + x.m.title : ''))); sm.appendChild(el('small','j2-mc', n ? n + (n === 1 ? ' note' : ' notes') : ''));
+        det.appendChild(sm);
+        det.open = !!needle || !!NB.lnOpen[x.m.id] || x.lessons.some(function(l){ return J2.view === 'nb' && NB.cur === 'L-' + l.id; });
+        det.addEventListener('toggle', function(){ NB.lnOpen[x.m.id] = det.open; });
+        x.lessons.forEach(function(l){ var c = counts[l.key];
+          nbRow(det, nbSlug(l.title), c && c.n ? String(c.n) : '', J2.view === 'nb' && NB.cur === 'L-' + l.id, function(){ nbGo(host, 'L-' + l.id); }, c && c.n ? '' : 'nb-empty'); });
+        side.appendChild(det);
+      });
+    });
+  }
+  // ---- small dialogs ----
+  function nbAsk(title, ph, val, done){
+    var bg = el('div','nb-dlg'), card = el('form','nb-dlg-c'); bg.appendChild(card);
+    card.appendChild(el('b',null, title));
+    var i = el('input','j2-ta'); i.type = 'text'; i.maxLength = 32; i.placeholder = ph || ''; i.value = val || ''; card.appendChild(i);
+    var acts = el('div','j2-bar'); acts.appendChild(j2Btn('Cancel','', function(){ bg.remove(); }));
+    var ok = j2Btn('Save','pri'); ok.type = 'submit'; acts.appendChild(ok); card.appendChild(acts);
+    card.addEventListener('submit', function(ev){ ev.preventDefault(); var v = i.value.trim(); if (!v) return; bg.remove(); done(v); });
+    bg.addEventListener('click', function(ev){ if (ev.target === bg) bg.remove(); });
+    document.body.appendChild(bg); setTimeout(function(){ i.focus(); i.select(); }, 20);
+  }
+  function nbMenu(anchor, items){
+    var old = document.querySelector('.nb-menu'); if (old) old.remove();
+    var m = el('div','nb-menu'), r = anchor.getBoundingClientRect();
+    items.forEach(function(it){ var b = el('button',null, it[0]); b.type = 'button'; b.addEventListener('click', function(){ m.remove(); it[1](); }); m.appendChild(b); });
+    m.style.top = (r.bottom + window.scrollY + 4) + 'px'; m.style.left = Math.max(8, r.right + window.scrollX - 180) + 'px';
+    document.body.appendChild(m);
+    setTimeout(function(){ document.addEventListener('click', function off(ev){ if (!m.contains(ev.target)){ m.remove(); document.removeEventListener('click', off); } }); }, 0);
+  }
+  var NB_ERR = { locked:'That lesson isn\u2019t open for your role.', upgrade:'The journal is for paid members.', exists:'You already have one with that name.', too_many:'You\u2019ve reached the limit for these.',
+    channel_full:'This channel is full. Start a new one.', need_screenshot:'Add at least one screenshot.', keep_plan:'Daily Thesis keeps your daily plan, so it can\u2019t be deleted.', slow_down:'Slow down a moment, then try again.' };
+  function nbErr(e){ var k = String(e && e.message || e); toast(NB_ERR[k] || 'That didn\u2019t save. Check your connection and try again.'); }
+  // ---- one entry ----
+  function nbEntry(e, o){
+    var row = el('div','nb-e' + (e.pend ? ' pend' : ''));
+    var hd = el('div','nb-eh');
+    var av = el('span','av sm'); setAvatar(av, o.who); hd.appendChild(av);
+    hd.appendChild(el('b',null, o.who.displayName || o.who.username || 'Member'));
+    hd.appendChild(el('small',null, nbWhen(e.at) + (e.ed ? ' \u00b7 edited' : '')));
+    if (e.vt){ var tb = el('button','nb-t','\u25b6 ' + nbClock(e.vt)); tb.type = 'button'; tb.title = 'Jump to this moment';
+      tb.addEventListener('click', function(){ o.onTime(e); }); hd.appendChild(tb); }
+    row.appendChild(hd);
+    if (e.gp) row.appendChild(nbPlanCard(e.gp));
+    if (e.ci) row.appendChild(nbCheckCard(e.ci));
+    if (e.mk) row.appendChild(nbMarkCard(e.mk));
+    if (NB.edit === e.id && o.own){
+      var ta = el('textarea','j2-ta'); ta.rows = 4; ta.value = e.x || ''; row.appendChild(ta);
+      var bar = el('div','j2-bar'); bar.appendChild(j2Btn('Cancel','', function(){ NB.edit = null; o.redraw(); }));
+      bar.appendChild(j2Btn('Save','pri', function(){ o.onEdit(e, ta.value); })); row.appendChild(bar);
+      setTimeout(function(){ ta.focus(); }, 20);
+    } else if (e.x) row.appendChild(el('p','nb-x', e.x));
+    if (e.f && e.f.length) row.appendChild(fileChips(e.f));
+    var ft = el('div','nb-ef');
+    if (o.thread && !e.pend){ var rb = el('button','nb-a', 'Replies'); rb.type = 'button'; var tbox = null;
+      rb.addEventListener('click', function(){ if (tbox){ tbox.remove(); tbox = null; return; } tbox = threadPanel(o.owner, 'n:' + o.ch + '.' + e.id, {}); row.appendChild(tbox); });
+      ft.appendChild(rb); }
+    if (o.own && !e.pend){
+      if (e.x || !(e.gp || e.ci)) { var eb = el('button','nb-a','Edit'); eb.type = 'button'; eb.addEventListener('click', function(){ NB.edit = e.id; o.redraw(); }); ft.appendChild(eb); }
+      var db = el('button','nb-a','Delete'); db.type = 'button'; db.addEventListener('click', function(){ if (confirm('Delete this entry?')) o.onDel(e); }); ft.appendChild(db);
+    }
+    if (ft.firstChild) row.appendChild(ft);
+    return row;
+  }
+  // ---- the daily plan ----
+  var NB_BIAS = [['bull','Bullish'],['bear','Bearish'],['neutral','Neutral']], NB_FOLLOW = [['yes','Yes'],['partly','Partly'],['no','No']];
+  function nbLabel(list, v){ for (var i = 0; i < list.length; i++) if (list[i][0] === v) return list[i][1]; return v || ''; }
+  function nbNyDay(){ try { return new Intl.DateTimeFormat('en-CA', { timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date()); } catch (e) { return todayYmd(); } }
+  function nbSeg(list, get, set){
+    var s = el('div','j2-seg');
+    function draw(){ s.textContent = ''; list.forEach(function(o){ var b = j2Btn(o[1], get() === o[0] ? 'on' : '', function(){ set(o[0]); draw(); }); b.setAttribute('aria-pressed', get() === o[0] ? 'true' : 'false'); s.appendChild(b); }); }
+    draw(); return s;
+  }
+  function nbField(grid, label, node, full){ var w = el('label','j2-f' + (full ? ' nb-full' : '')); w.appendChild(el('span',null, label)); w.appendChild(node); grid.appendChild(w); return w; }
+  function nbPlanForm(box, onSave, onCancel){
+    var last = {}; try { last = JSON.parse(localStorage.getItem('theproject.gp.last') || '{}') || {}; } catch (e) {}
+    var g = { d: nbNyDay(), bias:null, mx: last.mx || 2 };
+    box.appendChild(el('p','j2-k', new Date(g.d + 'T12:00:00').toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' }) + ' \u00b7 before the session'));
+    var grid = el('div','j2-grid nb-grid'); box.appendChild(grid);
+    nbField(grid, 'Bias', nbSeg(NB_BIAS, function(){ return g.bias; }, function(v){ g.bias = v; }));
+    nbField(grid, 'Max trades', nbSeg([['1','1'],['2','2'],['3','3'],['4','4'],['5','5']], function(){ return String(g.mx); }, function(v){ g.mx = +v; }));
+    var dol = el('input','j2-ta'); dol.maxLength = 160; dol.placeholder = 'e.g. PDH 21,450 / Asia high'; nbField(grid, 'Draw on liquidity', dol, true);
+    var lv = el('input','j2-ta'); lv.maxLength = 300; lv.placeholder = 'e.g. 21,300 OB \u00b7 21,410 gap \u00b7 21,520 PDH'; nbField(grid, 'Key levels', lv, true);
+    var wrow = el('div','nb-win'), ws = el('input','j2-ta'), we = el('input','j2-ta'); ws.type = we.type = 'time'; ws.value = last.ws || ''; we.value = last.we || '';
+    wrow.appendChild(ws); wrow.appendChild(el('span',null,'to')); wrow.appendChild(we); nbField(grid, 'Trading window (New York, optional)', wrow);
+    var nbox = el('div','nb-news'); nbox.appendChild(el('span','j2-dim','Loading today\u2019s news\u2026')); nbField(grid, 'High-impact news today', nbox, true);
+    var picked = [];
+    fetch('/api/content?news=ff', { credentials:'same-origin' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(d){
+      nbox.textContent = ''; var today = g.d;
+      var items = d ? (d.items || []).concat(d.next || []).filter(function(x){ if (x.impact !== 'High' || (x.cur && x.cur !== 'USD')) return false;
+        try { return new Intl.DateTimeFormat('en-CA', { timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date(x.at)) === today; } catch (e) { return false; } }) : [];
+      if (!items.length){ nbox.appendChild(el('span','j2-dim','No high-impact USD news today.')); return; }
+      items.forEach(function(x){ var l = el('label','nb-n'), cb = el('input'); cb.type = 'checkbox'; cb.checked = true; var it = { t:x.title, at:x.at }; picked.push(it);
+        cb.addEventListener('change', function(){ var i = picked.indexOf(it); if (cb.checked && i < 0) picked.push(it); else if (!cb.checked && i >= 0) picked.splice(i, 1); });
+        l.appendChild(cb); l.appendChild(el('b',null, new Date(x.at).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit', timeZone:'America/New_York' }))); l.appendChild(el('span',null, x.title)); nbox.appendChild(l); });
+    });
+    var err = el('p','nb-err'); box.appendChild(err);
+    var bar = el('div','j2-bar'); bar.appendChild(j2Btn('Cancel','', onCancel));
+    bar.appendChild(j2Btn('Post plan','pri', function(){
+      if (!g.bias){ err.textContent = 'Pick a bias.'; return; }
+      var win = ws.value && we.value && ws.value < we.value;
+      if ((ws.value || we.value) && !win){ err.textContent = 'The window needs a start before its end.'; return; }
+      try { localStorage.setItem('theproject.gp.last', JSON.stringify({ mx:g.mx, ws:ws.value, we:we.value })); } catch (e) {}
+      var plan = { d:g.d, bias:g.bias, mx:g.mx, dol:dol.value.trim(), lv:lv.value.trim(), nw:picked.slice() }; if (win){ plan.ws = ws.value; plan.we = we.value; }
+      onSave(plan);
+    }));
+    box.appendChild(bar);
+  }
+  function nbCheckForm(box, plan, onSave, onCancel){
+    var c = { d: nbNyDay(), f:null };
+    if (plan) box.appendChild(el('p','j2-k', 'Your plan: ' + nbLabel(NB_BIAS, plan.bias) + (plan.dol ? ' \u00b7 draw ' + plan.dol : '') + (plan.mx ? ' \u00b7 max ' + plan.mx + (plan.mx === 1 ? ' trade' : ' trades') : '')));
+    var grid = el('div','j2-grid nb-grid'); box.appendChild(grid);
+    nbField(grid, 'Did you follow your plan?', nbSeg(NB_FOLLOW, function(){ return c.f; }, function(v){ c.f = v; }), true);
+    var one = el('input','j2-ta'); one.maxLength = 200; one.placeholder = 'One line: what went right, or what pulled you off it'; nbField(grid, 'One line', one, true);
+    var err = el('p','nb-err'); box.appendChild(err);
+    var bar = el('div','j2-bar'); bar.appendChild(j2Btn('Cancel','', onCancel));
+    bar.appendChild(j2Btn('Check in','pri', function(){ if (!c.f){ err.textContent = 'Pick yes, partly or no.'; return; } onSave(c, one.value.trim()); }));
+    box.appendChild(bar);
+  }
+  function nbCard(kind, cls, title, right, cells){
+    var c = el('div','nb-card ' + cls), top = el('div','nb-ct');
+    top.appendChild(el('span','nb-ck', kind)); top.appendChild(el('b',null, title));
+    (right || []).forEach(function(x){ top.appendChild(el('span','nb-cm', x)); }); c.appendChild(top);
+    if (cells && cells.length){ var g = el('div','nb-cg'); cells.forEach(function(x){ var s = el('span',null, x[0]); s.appendChild(el('b',null, x[1])); g.appendChild(s); }); c.appendChild(g); }
+    return c;
+  }
+  function nbDay(d, opt){ return new Date(d + 'T12:00:00').toLocaleDateString('en-US', opt || { weekday:'short', month:'short', day:'numeric' }); }
+  function nbPlanCard(gp){
+    var right = []; if (gp.ws) right.push(gp.ws + '\u2013' + gp.we + ' NY'); if (gp.mx) right.push('max ' + gp.mx + (gp.mx === 1 ? ' trade' : ' trades')); right.push(nbDay(gp.d));
+    var cells = []; if (gp.dol) cells.push(['Draw on liquidity', gp.dol]); if (gp.lv) cells.push(['Key levels', gp.lv]);
+    (gp.nw || []).forEach(function(n){ cells.push(['News', (n.at ? new Date(n.at).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit', timeZone:'America/New_York' }) + ' ' : '') + n.t]); });
+    return nbCard('Game plan', 'gp ' + gp.bias, nbLabel(NB_BIAS, gp.bias), right, cells);
+  }
+  function nbCheckCard(ci){ return nbCard('Check-in', 'ci ' + ci.f, 'Followed the plan: ' + nbLabel(NB_FOLLOW, ci.f), [nbDay(ci.d)]); }
+  function nbMarkCard(mk){ return nbCard('Hindsight', 'mk ' + (mk.dir || ''), (mk.ins || 'Chart') + (mk.set ? ' \u00b7 ' + mk.set : ''), (mk.dir ? [mk.dir === 'bull' ? 'Bullish' : 'Bearish'] : []).concat(['Chart from ' + nbDay(mk.d, { weekday:'short', month:'short', day:'numeric', year:'numeric' })])); }
+  // ---- hindsight markup form ----
+  function nbMarkForm(box, onSave, onCancel){
+    var mk = { d:'', ins:'NQ', set:null, dir:null }, shots = [];
+    box.appendChild(el('p','j2-dim','Pick an old chart, mark it up in TradingView, then post the screenshots with what you see. Your mentor can reply under it.'));
+    var grid = el('div','j2-grid nb-grid'); box.appendChild(grid);
+    var di = el('input','j2-ta'); di.type = 'date'; di.max = nbNyDay(); di.style.colorScheme = 'dark'; nbField(grid, 'Chart date', di);
+    nbField(grid, 'Instrument', nbSeg([['NQ','NQ'],['ES','ES'],['GC','GC'],['YM','YM']], function(){ return mk.ins; }, function(v){ mk.ins = v; }));
+    nbField(grid, 'Setup', nbSeg([['BOS','BOS'],['MITIGATION','Mitigation'],['Chained OBs','Chained OBs'],['DIV + OB','DIV + OB']], function(){ return mk.set; }, function(v){ mk.set = mk.set === v ? null : v; }), true);
+    nbField(grid, 'Bias in hindsight', nbSeg([['bull','Bullish'],['bear','Bearish']], function(){ return mk.dir; }, function(v){ mk.dir = mk.dir === v ? null : v; }));
+    var shotBox = el('div','nb-full'); grid.appendChild(shotBox);
+    nbShots(shotBox, shots, 6);
+    var nt = el('textarea','j2-ta'); nt.rows = 5; nt.maxLength = 8000; nt.placeholder = 'What you marked and why: the draw, the inducement, where price reacted, where you would have entered and what you learned.'; nbField(grid, 'Notes', nt, true);
+    var err = el('p','nb-err'); box.appendChild(err);
+    var bar = el('div','j2-bar'); bar.appendChild(j2Btn('Cancel','', onCancel));
+    bar.appendChild(j2Btn('Post markup','pri', function(){
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(di.value)){ err.textContent = 'Pick the chart\u2019s date.'; return; }
+      if (!shots.length){ err.textContent = 'Add at least one screenshot.'; return; }
+      var out = { d:di.value, ins:mk.ins }; if (mk.set) out.set = mk.set; if (mk.dir) out.dir = mk.dir;
+      onSave(out, nt.value.replace(/\s+$/,''), shots.slice());
+    }));
+    box.appendChild(bar);
+  }
+  // screenshots for an entry: pick, drop or paste images (or a TradingView snapshot link); uploaded when posted
+  function nbShots(box, shots, max){
+    var strip = el('div','j2-strip'), file = el('input'); file.type = 'file'; file.multiple = true; file.hidden = true; file.accept = 'image/png,image/jpeg,image/webp';
+    var drop = el('div','j2-drop'); drop.appendChild(j2Btn('Add screenshots','', function(){ file.value = ''; file.click(); }));
+    drop.appendChild(el('span',null,'or paste them, or a TradingView snapshot link')); drop.appendChild(strip); box.appendChild(drop); box.appendChild(file);
+    function draw(){ strip.textContent = ''; shots.forEach(function(f, i){ var k = el('span','j2-keep'), im = el('img'); im.src = URL.createObjectURL(f); im.alt = 'Screenshot';
+      var x = el('button','j2-kx','\u00d7'); x.type = 'button'; x.setAttribute('aria-label','Remove'); x.addEventListener('click', function(){ shots.splice(i, 1); draw(); });
+      k.appendChild(im); k.appendChild(x); strip.appendChild(k); }); }
+    function add(list){ Array.prototype.forEach.call(list || [], function(f){ if (f && /^image\//.test(f.type) && shots.length < max) shots.push(f); }); draw(); }
+    file.addEventListener('change', function(){ add(file.files); });
+    drop.addEventListener('dragover', function(ev){ ev.preventDefault(); });
+    drop.addEventListener('drop', function(ev){ ev.preventDefault(); add(ev.dataTransfer && ev.dataTransfer.files); });
+    var paste = function(ev){ var cd = ev.clipboardData; if (!cd || !box.isConnected) return; var fs = [];
+      for (var i = 0; i < (cd.items || []).length; i++) if (cd.items[i].kind === 'file' && /^image\//.test(cd.items[i].type)) fs.push(cd.items[i].getAsFile());
+      if (fs.length){ ev.preventDefault(); add(fs); return; }
+      var t = cd.getData('text') || '', m = /tradingview\.com\/x\/([A-Za-z0-9]{4,16})/.exec(t);
+      if (m && typeof tvSnapshot === 'function'){ ev.preventDefault(); tvSnapshot(m[1]).then(function(f){ if (f) add([f]); }, function(){ toast('That TradingView link didn\u2019t load.'); }); } };
+    box.addEventListener('paste', paste);
+    draw(); return { add:add };
+  }
+  function nbUpload(files){
+    var me = uid();
+    return Promise.all((files || []).map(function(f){ return uploadFile(f, 'members/' + me + '/journal/' + Date.now() + '-' + safeName(f.name || 'shot.png'))
+      .then(function(r){ return { url:r.url, name:f.name || 'screenshot', type:f.type || 'image/png', size:f.size || 0 }; }); }));
+  }
+  // ---- a channel's page ----
+  function nbPage(main, D, host){
+    var who = nbWho(D), st = nbStore(who), ch = NB.cur, mine = D.me;
+    if (!st.ix){ main.appendChild(el('p','j2-dim','Loading\u2026')); return; }
+    var lect = /^L-/.test(ch), c = lect ? null : st.ix.chans.filter(function(x){ return x.id === ch; })[0];
+    var lk = lect ? nbLesson('ml:' + ch.slice(2)) : null;
+    if (!c && !lk){ main.appendChild(el('p','j2-dim','This channel is gone.')); return; }
+    var name = lect ? nbSlug(lk.l.title) : c.name;
+    main.appendChild(el('div','j2-eyebrow', '# ' + name + (mine ? '' : ' \u00b7 ' + D.name)));
+    main.appendChild(el('h3','j2-title', lect ? lk.l.title : c.t === 'plan' ? 'Daily plan' : c.t === 'hs' ? 'Hindsight markups' : c.name));
+    main.appendChild(el('p','j2-lead', lect ? nbModName(lk.m) + (lk.m.num ? ' \u00b7 ' + lk.m.title : '') + '. Notes you post under this lesson\u2019s video land here, stamped with the moment in the video.'
+      : c.t === 'plan' ? 'Your game plan before the session and a check-in after. Plan every trading day to keep your streak.'
+      : c.t === 'hs' ? 'Old charts marked up in hindsight, with notes. Your mentor can reply under each one.' : 'Your notes and screenshots, in order.'));
+    var bar = el('div','j2-bar'), panel = el('div','nb-form');
+    if (lect) bar.appendChild(j2Btn('Open lesson','', function(){ nbOpenLesson(lk.l.key, 0); }));
+    if (mine && c && c.t === 'plan'){
+      var p = st.ix.plan || {};
+      bar.appendChild(j2Btn(p.todayPlan ? 'Plan posted today \u2713' : '+ Game plan', p.todayPlan ? '' : 'pri', function(){ NB.form = NB.form === 'gp' ? null : 'gp'; j2Draw(host); }));
+      bar.appendChild(j2Btn(p.todayCheck ? 'Checked in \u2713' : 'Check in', '', function(){ NB.form = NB.form === 'ci' ? null : 'ci'; j2Draw(host); }));
+    }
+    if (mine && c && c.t === 'hs') bar.appendChild(j2Btn('+ Hindsight markup','pri', function(){ NB.form = NB.form === 'mk' ? null : 'mk'; j2Draw(host); }));
+    if (mine && c && c.t !== 'plan'){
+      var more = j2Btn('\u22ef','nb-dots'); more.setAttribute('aria-label','Channel options');
+      more.addEventListener('click', function(){ nbMenu(more, [['Rename channel', function(){ nbAsk('Rename channel', '', c.name, function(v){ nbPost({ op:'rename', ch:c.id, name:v }).then(function(r){ c.name = r.chan.name; j2Draw(host); }, nbErr); }); }],
+        ['Delete channel', function(){ if (!confirm('Delete #' + c.name + ' and everything in it? This can\u2019t be undone.')) return; nbPost({ op:'delchan', ch:c.id }).then(function(){ st.ix.chans = st.ix.chans.filter(function(x){ return x !== c; }); J2.view = 'day'; j2Draw(host); }, nbErr); }]]); });
+      bar.appendChild(more);
+    }
+    if (bar.firstChild) main.appendChild(bar);
+    if (c && c.t === 'plan' && st.ix.plan){ var pl = st.ix.plan, f = pl.follow || {}, sg = el('div','j2-stats nb-stats');
+      [['Streak', (pl.streak || 0) + (pl.streak === 1 ? ' day' : ' days')], ['Best streak', (pl.best || 0) + (pl.best === 1 ? ' day' : ' days')], ['Game plans', String(pl.plans || 0)],
+       ['Followed the plan', (f.yes || 0) + ' yes \u00b7 ' + (f.partly || 0) + ' partly \u00b7 ' + (f.no || 0) + ' no']].forEach(function(x){ var s = el('div','j2-stat'); s.appendChild(el('span','j2-k', x[0])); s.appendChild(el('b',null, x[1])); sg.appendChild(s); });
+      main.appendChild(sg); }
+    var list = st.ent[ch];
+    function post(body, files){
+      var tmp = Object.assign({ id:'p' + Date.now(), at:Date.now(), pend:true }, body.gp ? { gp:body.gp } : {}, body.ci ? { ci:body.ci } : {}, body.mk ? { mk:body.mk } : {}, body.x ? { x:body.x } : {});
+      (st.ent[ch] = st.ent[ch] || []).push(tmp); NB.form = null; j2Draw(host);
+      return nbUpload(files).then(function(f){ return nbPost(Object.assign({ op:'post', ch:ch }, body, f.length ? { f:f } : {})); }).then(function(r){
+        var l = st.ent[ch], i = l.indexOf(tmp); if (i >= 0) l[i] = r.entry;
+        if (c){ c.n = r.n; if (r.plan) st.ix.plan = r.plan; } else { st.ix.lessons = st.ix.lessons || {}; st.ix.lessons['ml:' + ch.slice(2)] = { n:r.n, up:Date.now() }; }
+        j2Draw(host);
+      }, function(e){ st.ent[ch] = st.ent[ch].filter(function(x){ return x !== tmp; }); j2Draw(host); nbErr(e); });
+    }
+    if (mine && NB.form === 'gp') { nbPlanForm(panel, function(plan){ post({ gp:plan }, []); }, function(){ NB.form = null; j2Draw(host); }); main.appendChild(panel); }
+    if (mine && NB.form === 'ci') { var today = (list || []).filter(function(e){ return e.gp && e.gp.d === nbNyDay(); }).pop();
+      nbCheckForm(panel, today && today.gp, function(ci, one){ post({ ci:ci, x:one }, []); }, function(){ NB.form = null; j2Draw(host); }); main.appendChild(panel); }
+    if (mine && NB.form === 'mk') { nbMarkForm(panel, function(mk, x, shots){ post({ mk:mk, x:x }, shots); }, function(){ NB.form = null; j2Draw(host); }); main.appendChild(panel); }
+    var stream = el('div','nb-stream'); main.appendChild(stream);
+    if (!list){
+      stream.appendChild(el('p','j2-dim','Loading\u2026'));
+      if (!st['l' + ch]){ st['l' + ch] = true;
+        var q = lect ? 'nbv=ml:' + ch.slice(2) : 'nbc=' + ch;
+        (BACKEND && !DEMO_MODE ? nbGet(q + nbQs(who)) : Promise.resolve({ entries:[] })).then(function(d){ st['l' + ch] = false; st.ent[ch] = d.entries || []; if (J2.view === 'nb' && NB.cur === ch) j2Draw(host); },
+          function(){ st['l' + ch] = false; st.ent[ch] = []; j2Draw(host); }); }
+    } else if (!list.length) stream.appendChild(el('p','j2-dim', lect ? 'No notes yet. Open the lesson and post notes under the video.' : c.t === 'plan' ? 'No plans yet. Post today\u2019s game plan before the session.' : c.t === 'hs' ? 'No markups yet.' : 'Nothing here yet.'));
+    else {
+      var whoU = mine ? user() : (D.member || {});
+      list.forEach(function(e){ stream.appendChild(nbEntry(e, { own:mine, who:whoU, owner: mine ? uid() : D.member.id, ch:ch, thread: BACKEND && !DEMO_MODE, redraw:function(){ j2Draw(host); },
+        onTime:function(x){ nbOpenLesson('ml:' + ch.slice(2), x.vt); },
+        onEdit:function(x, text){ nbPost({ op:'edit', ch:ch, id:x.id, x:text }).then(function(r){ NB.edit = null; if (r.gone) st.ent[ch] = st.ent[ch].filter(function(y){ return y !== x; }); else Object.assign(x, r.entry); j2Draw(host); }, nbErr); },
+        onDel:function(x){ nbPost({ op:'del', ch:ch, id:x.id }).then(function(r){ st.ent[ch] = st.ent[ch].filter(function(y){ return y !== x; }); if (c) c.n = r.n; else if (st.ix.lessons) st.ix.lessons['ml:' + ch.slice(2)] = { n:r.n }; j2Draw(host); }, nbErr); } })); });
+    }
+    // the composer (plan channels post through their forms; lessons through the video, but a quick note works here too)
+    if (mine && !(c && c.t === 'plan') && !NB.form){
+      var comp = el('div','nb-comp'), ta = el('textarea','j2-ta'); ta.rows = 3; ta.placeholder = lect ? 'Add a note to this lesson \u2014 Enter to post' : 'Write in #' + name + ' \u2014 Enter to post, Shift+Enter for a new line';
+      var shots = [], sb = el('div'); comp.appendChild(ta); comp.appendChild(sb); var sh = nbShots(sb, shots, 6);
+      var send = function(){ var x = ta.value.replace(/\s+$/,''); if (!x.trim() && !shots.length) return; var fs = shots.slice(); ta.value = ''; shots.length = 0; post({ x:x }, fs); };
+      ta.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); send(); } });
+      var cb = el('div','j2-bar'); cb.appendChild(j2Btn('Post','pri', send)); comp.appendChild(cb);
+      main.appendChild(comp);
+    }
+  }
+
+  // ---------- notes under each lesson's video: posted notes that land in the lesson's journal channel ----------
+  var PLAYER = null;   // the player on screen: { key, time(), seek(t) }
+  function nbLessonPanel(cur){
+    var box = el('section','ln nb-ln'); box.setAttribute('aria-label','Your notes');
+    var key = cur.key, ch = 'L-' + key.slice(3), mode = 'mine', list = [], all = null;
+    var h = el('div','ln-h'); h.appendChild(el('b',null,'Notes')); var cnt = el('span','ln-st',''); h.appendChild(cnt);
+    if (isPaidMember() && !PREVIEW){ var jl = el('a','nb-jl','# ' + nbSlug(cur.title) + ' in your journal'); jl.href = '#journal';
+      jl.addEventListener('click', function(ev){ ev.preventDefault(); J2.who = 'me'; J2.view = 'nb'; NB.cur = ch; NB.form = null; location.hash = '#journal'; }); h.appendChild(jl); }
+    if (canAdmin() && !PREVIEW && BACKEND){ var sw = el('div','nb-sw');
+      [['mine','Mine'],['all','Everyone\u2019s']].forEach(function(o){ var b = el('button', o[0] === mode ? 'on' : '', o[1]); b.type = 'button';
+        b.addEventListener('click', function(){ mode = o[0]; Array.prototype.forEach.call(sw.children, function(x){ x.classList.toggle('on', x === b); }); comp.hidden = mode === 'all'; if (mode === 'all' && !all) loadAll(); draw(); }); sw.appendChild(b); });
+      h.appendChild(sw); }
+    box.appendChild(h);
+    var host = el('div','nb-lnl'); box.appendChild(host);
+    var comp = el('div','nb-comp'), ta = el('textarea','j2-ta'); ta.rows = 2; ta.placeholder = 'Write a note \u2014 Enter to post. It\u2019s stamped with the moment in the video.'; comp.appendChild(ta);
+    var shots = [], sb = el('div'); comp.appendChild(sb); nbShots(sb, shots, 6);
+    var cb = el('div','j2-bar');
+    var snap = j2Btn('\u23f1 Save this moment','', function(){ var t = PLAYER && PLAYER.key === key ? PLAYER.time() : 0;
+      if (!(t > 0)){ toast('Start the video, then save the moment you want to keep.'); return; } send('Moment at ' + nbClock(t) + ' in \u201c' + cur.title + '\u201d', [], t); toast('Saved ' + nbClock(t) + ' to your notes.'); });
+    cb.appendChild(snap); cb.appendChild(j2Btn('Post note','pri', function(){ send(); })); comp.appendChild(cb); box.appendChild(comp);
+    ta.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); send(); } });
+    if (PREVIEW){ comp.hidden = true; box.appendChild(el('p','j2-dim nb-pv','Notes are off in preview.')); }
+    function send(text, files, at){
+      if (PREVIEW) return;
+      var x = text != null ? text : ta.value.replace(/\s+$/,''), fs = files || shots.slice(); if (!String(x).trim() && !fs.length) return;
+      var t = at != null ? at : (PLAYER && PLAYER.key === key ? PLAYER.time() : 0);
+      var tmp = { id:'p' + Date.now(), at:Date.now(), x:x, vt: t > 0 ? Math.floor(t) : 0, pend:true }; list.push(tmp);
+      if (text == null){ ta.value = ''; shots.length = 0; sb.textContent = ''; nbShots(sb, shots, 6); }
+      draw();
+      var body = { op:'post', key:key, x:x }; if (t > 0) body.vt = Math.floor(t);
+      if (!BACKEND || DEMO_MODE){ tmp.pend = false; draw(); return; }
+      nbUpload(fs).then(function(f){ if (f.length) body.f = f; return nbPost(body); }).then(function(r){ var i = list.indexOf(tmp); if (i >= 0) list[i] = r.entry; nbBump(key, r.n); draw(); },
+        function(e){ list = list.filter(function(y){ return y !== tmp; }); draw(); nbErr(e); });
+    }
+    function seek(e){ if (PLAYER && PLAYER.key === key) PLAYER.seek(e.vt); else toast('Start the video to jump to that moment.'); }
+    function draw(){
+      host.textContent = '';
+      if (mode === 'all'){
+        if (!all){ host.appendChild(el('p','j2-dim','Loading members\u2019 notes\u2026')); return; }
+        cnt.textContent = all.length + (all.length === 1 ? ' member' : ' members');
+        if (!all.length){ host.appendChild(el('p','j2-dim','No member has posted a note on this lesson yet.')); return; }
+        all.forEach(function(m){ var hd = el('div','nb-who'); hd.appendChild(el('b',null, m.name)); hd.appendChild(el('span',null, m.entries.length + (m.entries.length === 1 ? ' note' : ' notes'))); host.appendChild(hd);
+          m.entries.forEach(function(e){ host.appendChild(nbEntry(e, { own:false, who:{ displayName:m.name, avatar:m.avatar, id:m.uid }, owner:m.uid, ch:ch, thread:true, redraw:draw, onTime:seek })); }); });
+        return;
+      }
+      cnt.textContent = list.length ? list.length + (list.length === 1 ? ' note' : ' notes') : '';
+      if (!list.length){ host.appendChild(el('p','j2-dim','Post notes while you watch. Each one is stamped with the moment in the video' + (isPaidMember() ? ' and saved to your journal.' : '.'))); return; }
+      list.forEach(function(e){ host.appendChild(nbEntry(e, { own:true, who:user(), owner:uid(), ch:ch, thread: BACKEND && !DEMO_MODE && isPaidMember(), redraw:draw, onTime:seek,
+        onEdit:function(x, text){ nbPost({ op:'edit', key:key, id:x.id, x:text }).then(function(r){ NB.edit = null; if (r.gone) list = list.filter(function(y){ return y !== x; }); else Object.assign(x, r.entry); nbBump(key, r.n); draw(); }, nbErr); },
+        onDel:function(x){ nbPost({ op:'del', key:key, id:x.id }).then(function(r){ list = list.filter(function(y){ return y !== x; }); nbBump(key, r.n); draw(); }, nbErr); } })); });
+    }
+    function loadAll(){ nbGet('nbv=' + key + '&all=1').then(function(d){ all = d.members || []; draw(); }, function(){ all = []; draw(); }); }
+    draw();
+    if (BACKEND && !DEMO_MODE && !PREVIEW) nbGet('nbv=' + key).then(function(d){ list = (d.entries || []).concat(list.filter(function(e){ return e.pend; })); draw(); }, function(){});
+    return box;
+  }
+  function nbBump(key, n){ var st = NB.by.me; if (st && st.ix){ st.ix.lessons = st.ix.lessons || {}; if (n === undefined) return; st.ix.lessons[key] = { n:n, up:Date.now() }; st.ent['L-' + key.slice(3)] = null; } }
+
+  // ---------- export: the whole journal as one file the member keeps ----------
+  function nbExport(D){
+    var who = nbWho(D);
+    toast('Preparing your journal\u2026');
+    (BACKEND && !DEMO_MODE ? nbGet('nbx=1' + nbQs(who)) : Promise.resolve({ chans:[] })).then(function(d){
+      var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); };
+      var name = D.name || 'Member', out = ['<!doctype html><meta charset="utf-8"><title>' + esc(name) + ' \u00b7 Trading journal</title>',
+        '<style>body{font:15px/1.6 -apple-system,Segoe UI,Inter,sans-serif;max-width:820px;margin:40px auto;padding:0 20px;color:#111}h1{font-size:26px}h2{margin-top:36px;border-bottom:1px solid #ddd;padding-bottom:6px;font-size:18px}h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#678}.e{margin:14px 0;padding:10px 14px;border-left:3px solid #9DB3CE;background:#f6f8fa}.m{color:#678;font-size:12px}.c{font-weight:600}pre{white-space:pre-wrap;font:inherit;margin:6px 0 0}img{max-width:100%;margin-top:8px;border:1px solid #ddd}</style>',
+        '<h1>' + esc(name) + '\u2019s trading journal</h1><p class="m">Exported ' + new Date().toLocaleString() + '</p>'];
+      var entries = D.entries || [], days = {};
+      entries.forEach(function(e){ (days[e.date] = days[e.date] || []).push(e); });
+      var dk = Object.keys(days).sort();
+      if (dk.length){ out.push('<h3>Trading days</h3>'); dk.forEach(function(day){ out.push('<h2>' + esc(j2Long(day)) + '</h2>');
+        days[day].forEach(function(e){ out.push('<div class="e"><div class="c">' + esc(e.kind === 'none' ? 'No trades' : [e.pair, j2Res(e), e.noPnl ? '' : j2Money(e.pnl), e.account].filter(Boolean).join(' \u00b7 ')) + '</div>' + (e.overview ? '<pre>' + esc(e.overview) + '</pre>' : '') + (e.files || []).filter(function(f){ return /^image\//.test(f.type || ''); }).map(function(f){ return '<img src="' + esc(f.url) + '">'; }).join('') + '</div>'); }); }); }
+      var lessonTitle = function(c){ var f = c.key ? nbLesson(c.key) : null; return f ? nbModName(f.m) + ' \u00b7 ' + f.l.title : (c.name ? '#' + c.name : 'Lesson'); };
+      var cat = '';
+      (d.chans || []).forEach(function(c){
+        if (c.cat !== cat){ cat = c.cat; out.push('<h3>' + esc(cat) + '</h3>'); }
+        out.push('<h2>' + esc(lessonTitle(c)) + '</h2>');
+        c.entries.forEach(function(e){
+          var head = e.gp ? 'Game plan \u00b7 ' + nbLabel(NB_BIAS, e.gp.bias) + ' \u00b7 ' + e.gp.d + (e.gp.dol ? ' \u00b7 draw ' + e.gp.dol : '') + (e.gp.lv ? ' \u00b7 levels ' + e.gp.lv : '')
+            : e.ci ? 'Check-in \u00b7 followed the plan: ' + nbLabel(NB_FOLLOW, e.ci.f) + ' \u00b7 ' + e.ci.d
+            : e.mk ? 'Hindsight \u00b7 ' + (e.mk.ins || '') + (e.mk.set ? ' \u00b7 ' + e.mk.set : '') + ' \u00b7 chart from ' + e.mk.d : '';
+          out.push('<div class="e"><div class="m">' + esc(new Date(e.at).toLocaleString()) + (e.vt ? ' \u00b7 at ' + nbClock(e.vt) + ' in the video' : '') + '</div>' + (head ? '<div class="c">' + esc(head) + '</div>' : '') +
+            (e.x ? '<pre>' + esc(e.x) + '</pre>' : '') + (e.f || []).map(function(f){ return '<img src="' + esc(f.url) + '">'; }).join('') + '</div>');
+        });
+      });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out.join('\n')], { type:'text/html' }));
+      a.download = 'TPx journal - ' + name.replace(/[^\w .-]+/g,'') + ' - ' + todayYmd() + '.html'; document.body.appendChild(a); a.click(); a.remove();
+      toast('Journal exported. Screenshot links in the file work for a few days.');
+    }, function(){ toast('The export didn\u2019t load. Try again.'); });
+  }
 
   function renderJournal(){
     var host = document.getElementById('jr'); if (!host) return;
@@ -5514,6 +6024,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     cl.appendChild(el('span','j2-h','#')); cl.appendChild(el('span','j2-dn','p&l-calendar'));
     cl.addEventListener('click', function(ev){ ev.preventDefault(); J2.view = 'cal'; J2.form = J2.recap = J2.none = false; j2Draw(host); });
     side.appendChild(cl);
+    nbSideTop(side, D, host);
     side.appendChild(el('div','j2-cat','Trading days'));
     var list = el('nav','j2-days'); list.setAttribute('aria-label','Trading days'); side.appendChild(list);
     function drawList(){
@@ -5545,11 +6056,14 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       if (!list.firstChild) list.appendChild(el('p','j2-empty','Nothing matches.'));
     }
     drawList();
+    nbSideLectures(side, D, host);
+    side.appendChild(j2Btn('Export journal','nb-exp', function(){ nbExport(D); }));
     wrap.appendChild(side);
     // ---- right: the page ----
     var main = el('article','j2-page');
     if (J2.view === 'group' && canAdmin() && BACKEND){ main.classList.add('j2-wide'); j2Group(main, host); }
     else if (J2.recap === 'member' && !D.me) j2MemberRecap(main, D, host);
+    else if (J2.view === 'nb') nbPage(main, D, host);
     else if (D.me && !D.journal) j2Setup(main, host);
     else if (J2.view === 'rules') j2Rules(main, D, host);
     else if (J2.view === 'cal') j2Cal(main, D, host);
@@ -8594,10 +9108,10 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (PREVIEW) document.getElementById('pv-name').textContent = sel.options[sel.selectedIndex].text.replace(/^As /,'');
   }
   function setPreview(v){
-    PREVIEW = /^[1-9]$/.test(v) ? v : '';
+    PREVIEW = /^[gaie]$/.test(v) ? v : '';
     try { if (PREVIEW) localStorage.setItem(previewKey(), PREVIEW); else localStorage.removeItem(previewKey()); } catch(e) {}
     loadProgress(); paintPreview(); toast(PREVIEW ? 'Previewing ' + document.getElementById('viewas-s').selectedOptions[0].text.replace(/^As /,'as ') + '.' : 'Back to the admin view.');
-    refreshContent().then(function(){ if ((location.hash || '') === '#advanced' && !advOk()) location.hash = '#lectures'; showView(); });
+    refreshContent().then(function(){ paintPaidTabs(); if (location.hash !== '#modules') location.hash = '#modules'; else showView(); });
   }
   document.getElementById('viewas-s').addEventListener('change', function(e){ setPreview(e.target.value); });
   document.getElementById('pv-off').addEventListener('click', function(){ setPreview(''); });

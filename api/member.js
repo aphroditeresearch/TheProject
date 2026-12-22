@@ -295,6 +295,26 @@ module.exports = async (req, res) => {
       if (Array.isArray(flat)) for (let i = 0; i < flat.length; i += 2) { try { out[flat[i]] = JSON.parse(flat[i + 1]); } catch (e) {} }
       return json(res, 200, { notes: out });
     }
+    // the notebook side of the journal: channels, lecture notes, hindsight markups, the daily plan (api/_notebook.js)
+    const nbq = /[?&](nb|nbc|nbv|nbx)=([\w:-]{1,80})/.exec(req.url || '');
+    if (nbq) {
+      const NB = require('./_notebook'), want = (/[?&]uid=(\d{5,25})/.exec(req.url || '') || [])[1];
+      const who = want && want !== uid ? (isAdmin(s) ? want : null) : uid;
+      if (!who) return json(res, 403, { error: 'forbidden' });
+      const sign = async (entries) => { const files = []; (entries || []).forEach((e) => (e.f || []).forEach((f) => files.push(f))); await signAll(req, files, 'url'); return entries; };
+      if (nbq[1] === 'nb') return json(res, 200, await NB.index(who, who === uid));
+      if (nbq[1] === 'nbc') return json(res, 200, { entries: await sign(await NB.readChannel(who, nbq[2])) });
+      if (nbq[1] === 'nbx') { const chans = await NB.everything(who); for (const c of chans) await sign(c.entries); return json(res, 200, { chans }); }
+      // notes under one lesson: mine, or (mentors, &all=1) every member's
+      if (!NB.LKEY.test(nbq[2])) return json(res, 400, { error: 'bad_key' });
+      if (/[?&]all=1/.test(req.url || '') && isAdmin(s)) {
+        const uids = (await kv(['SMEMBERS', 'nbw:' + nbq[2]])) || [], names = {};
+        for (const u of uids) { try { const m = JSON.parse(await kv(['HGET', 'members', u]) || 'null'); if (m) names[u] = { name: m.displayName || m.username, avatar: m.avatar || null }; } catch (e) {} }
+        const all = await NB.lessonAll(nbq[2], names); for (const m of all) await sign(m.entries);
+        return json(res, 200, { members: all, ch: NB.chanOfKey(nbq[2]) });
+      }
+      return json(res, 200, { entries: await sign(await NB.readChannel(who, NB.chanOfKey(nbq[2]))), ch: NB.chanOfKey(nbq[2]) });
+    }
     if (/[?&]feed=1/.test(req.url || '')) {
       const before = (/[?&]before=([\w:.%-]+)/.exec(req.url || '') || [])[1];
       const posts = await feedList(before ? decodeURIComponent(before) : '', isAdmin(s) ? { id: uid, name: s.user.displayName || s.user.username } : null);
@@ -368,6 +388,16 @@ module.exports = async (req, res) => {
     if (text.trim()) await kv(['HSET', 'lnotes:' + uid, key, JSON.stringify({ text, at: new Date().toISOString() })]);
     else await kv(['HDEL', 'lnotes:' + uid, key]);
     return json(res, 200, { saved: true });
+  }
+  if (action === 'nb') {   // write to the notebook side of the journal (lecture notes, channels, markups, the daily plan)
+    if (!(await rateLimit('nb:' + uid, 240, 600))) return json(res, 429, { error: 'slow_down' });
+    const NB = require('./_notebook'), MODx = require('./_modules');
+    const lectureOnly = !MODx.isPaid(s.roles, isAdmin(s));   // free members: notes under the free modules only (the Journal tab is for paid members)
+    if (lectureOnly && !(/^L-/.test(String(body.ch || '')) || NB.LKEY.test(String(body.key || '')))) return json(res, 403, { error: 'upgrade' });
+    const r = await NB.write({ uid, content: await require('./_gate').contentWithDefaults(), level: MODx.levelOf(s.roles, isAdmin(s)), admin: isAdmin(s) }, body);
+    if (r.error) return json(res, r.status || 400, { error: r.error });
+    if (r.entry && r.entry.f) await signAll(req, r.entry.f, 'url');
+    return json(res, 200, r);
   }
   if (action === 'agree') {   // the community rules gate (same as Akon v2 / Elevare)
     const L3 = require('./_lib');

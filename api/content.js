@@ -187,7 +187,10 @@ module.exports = async (req, res) => {
   out.breakdowns.forEach((b) => vault(b, 'bd:' + b.id));
   // ---- the modules (Module 00 – 14 and the paid series): what this member's role opens; lessons only in open modules ----
   const MOD = require('./_modules');
-  const level = MOD.levelOf(s.roles, admin);
+  // admins: ?as=g|a|i|e shows the modules the way a member with that role sees them (Grounded = the free version)
+  const asRole = isAdmin(s) ? ({ g: 'grounded', a: 'awakened', i: 'illuminated', e: 'enlightened' })[(/[?&]as=([gaie])\b/.exec(req.url || '') || [])[1]] : null;
+  if (asRole) admin = false;
+  const level = MOD.levelOf(asRole ? [MOD.ROLE[asRole]] : s.roles, admin);
   const covers = [];
   out.access = { level, paid: level >= MOD.LEVELS.awakened, tierNames: MOD.TIER_NAME };
   out.modules = MOD.modulesOf(content).map((m) => {

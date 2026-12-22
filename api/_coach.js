@@ -4,7 +4,7 @@
 //   - weekly focus goals, prop accounts, and which mentor a student is assigned to
 const { kv } = require('./_lib');
 
-const ITEM = /^(j:[A-Za-z0-9]{1,40}|h:(bd:|hw:)?[\w-]{1,64}|d:\d{4}-\d{2}-\d{2})$/;
+const ITEM = /^(n:[\w-]{1,70}\.[a-f0-9]{12}|j:[A-Za-z0-9]{1,40}|h:(bd:|hw:)?[\w-]{1,64}|d:\d{4}-\d{2}-\d{2})$/;
 const MAX_MSGS = 300;          // per thread (oldest dropped)
 const parse = (x) => { try { return JSON.parse(x); } catch (e) { return null; } };
 function flatToObj(flat, json) {

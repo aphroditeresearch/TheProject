@@ -28,6 +28,7 @@ function filesIn(msgs) {
 }
 async function itemExists(owner, item) {
   if (item.startsWith('d:')) return true;
+  if (item.startsWith('n:')) return require('./_notebook').entryExists(owner, item);
   if (item.startsWith('j:')) return !!(await loadEntries(owner))[item.slice(2)];
   if (item.startsWith('h:')) return !!(await loadSubs(owner))[item.slice(2)];
   return false;

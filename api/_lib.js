@@ -402,7 +402,7 @@ function freeOk(req) {
   const u = String(req.url || '');
   if (/^\/api\/(session|login|callback|progress)\b/.test(u)) return true;
   if (/^\/api\/content\b/.test(u)) return !/[?&]news=/.test(u);
-  if (/^\/api\/member\b/.test(u)) return req.method === 'GET' ? /[?&]lnotes=1\b/.test(u) : ['agree', 'help', 'flag', 'lesson-note'].includes(bodyAction(req));
+  if (/^\/api\/member\b/.test(u)) return req.method === 'GET' ? (/[?&]lnotes=1\b/.test(u) || /[?&]nbv=ml:/.test(u)) : ['agree', 'help', 'flag', 'lesson-note', 'nb'].includes(bodyAction(req));
   return false;
 }
 const PUBLIC_ROUTES = /^\/api\/(login|callback)\b/;   // signing in and out
