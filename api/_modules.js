@@ -62,7 +62,7 @@ function modulesOf(content) {
   return MODULES.map((m) => {
     const s = saved[m.id] || {};
     return Object.assign({}, m, {
-      title: s.title || m.title, sub: s.sub || m.sub, desc: s.desc || '', cover: s.cover || m.cover || '',
+      title: s.title || m.title, sub: s.sub || m.sub, desc: s.desc || '', cover: s.cover || m.cover || '', label: s.label || '',
       lessons: (Array.isArray(s.lessons) ? s.lessons : []).filter((l) => l && l.id && l.title),
     });
   }).map((m) => {

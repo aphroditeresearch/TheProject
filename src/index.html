@@ -4560,8 +4560,8 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       var prev = i ? m.lessons[i - 1] : null, lk = !!prev && !doneSet[prev.key] && !adminView() && (m.group || 'core') === 'core';
       return { key: l.key, num: i + 1, title: l.title, fullTitle: l.title, video: l.video || '', captions: l.captions || '', summary: l.summary || '',
         locked: lk, lockMsg: lk ? 'Finish \u201c' + prev.title + '\u201d to unlock this.' : '', lesson: { id: l.id, passed: !!doneSet[l.key], homework: l.homework || '', sub: l.sub || null }, mins: l.mins || 0, cover: m.cover || '', thumb: /^vault/.test(l.video || '') ? '/api/content?thumb=' + encodeURIComponent(l.key) : '',
-        kicker: (m.num ? 'Module ' + m.num : m.title) + ' \u00b7 ' + (l.day && (m.group || 'core') !== 'core' ? modDay(l.day) : 'Lesson ' + (i + 1)),
-        label: l.day && (m.group || 'core') !== 'core' ? modDay(l.day) : '' };
+        kicker: (m.num ? 'Module ' + m.num : m.title) + ' \u00b7 ' + (l.day && (m.group || 'core') !== 'core' ? modDay(l.day) : m.label || 'Lesson ' + (i + 1)),
+        label: l.day && (m.group || 'core') !== 'core' ? modDay(l.day) : m.label || '' };
     });
     return [{ id: m.id, name: m.title, locked:false, lockMsg:'', items: items }];
   }
@@ -4771,7 +4771,9 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         var ti = inputEl('text', x.title, m.title); ti.addEventListener('input', function(){ x.title = ti.value; mark(); });
         var su = inputEl('text', x.sub, m.sub); su.addEventListener('input', function(){ x.sub = su.value; mark(); });
         var de = inputEl('textarea', x.desc, 'What this module covers (shows on its card).'); de.rows = 3; de.addEventListener('input', function(){ x.desc = de.value; mark(); });
+        var lb = inputEl('text', x.label, 'Lesson 1, Lesson 2\u2026'); lb.maxLength = 40; lb.addEventListener('input', function(){ x.label = lb.value; mark(); });
         f.appendChild(fld('Title', ti)); f.appendChild(fld('Line under the number', su)); f.appendChild(fld('Description', de));
+        f.appendChild(fld('Label on each lesson', lb, 'Shown instead of \u201cLesson 1, Lesson 2\u2026\u201d on every lesson in this module. Leave empty for the numbers.'));
         // cover picture (optional)
         var cv = el('div','vid'), cn = el('span','adm-note', x.cover ? '\u2713 Custom cover' : (m.cover ? 'The TPx cover for this module' : 'House cover (the module number on the cloud background)'));
         var cu = el('label','up','Upload cover'), cf = el('input'); cf.type = 'file'; cf.accept = 'image/png,image/jpeg,image/webp'; cu.appendChild(cf);
