@@ -4520,13 +4520,13 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     big.appendChild(n); big.appendChild(el('span','mt-l','of training inside The Project'));
     box.appendChild(big);
     var stats = el('div','mt-s');
-    [[lessons.toLocaleString(), lessons === 1 ? 'lesson' : 'lessons'], [hm(by.core), 'in the modules'], [hm(by.series), 'of breakdowns'], [hm(by.live), 'more for members']].forEach(function(x){
+    [[lessons.toLocaleString(), lessons === 1 ? 'lesson' : 'lessons'], [hm(by.core), 'in the modules'], [hm(by.series), 'of breakdowns'], [hm(by.live), 'of live calls']].forEach(function(x){
       if (!x[0] || x[0] === '0m') return; var c = el('div','mt-c'); c.appendChild(el('b',null, x[0])); c.appendChild(el('span',null, x[1])); stats.appendChild(c); });
     box.appendChild(stats);
   }
   function renderModuleGrid(){
     var host = document.getElementById('mods'); host.textContent = '';
-    var sets = [['core','Modules'], ['series','Breakdowns'], ['live','More for members']];
+    var sets = [['core','Modules'], ['series','Breakdowns'], ['live','Live Calls']];
     sets.forEach(function(s){
       var list = MODS.filter(function(m){ return (m.group || 'core') === s[0]; }); if (!list.length) return;
       var sec = el('section','mods-sec'); sec.appendChild(el('h3','mods-h', s[1]));
