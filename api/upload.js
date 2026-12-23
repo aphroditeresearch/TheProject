@@ -17,6 +17,9 @@ const VIDEO_PATH = /^(lessons|breakdowns)\/[\w.\-]{1,120}$/;
 // captions for a video (WebVTT; an .srt is converted to WebVTT when it's played)
 const CAPTIONS = { types: ['text/vtt'], max: 5 * 1024 * 1024 };
 const CAPTIONS_PATH = /^(lessons|breakdowns)\/[\w.\-]{1,116}\.(vtt|srt)$/i;
+// module covers (Admin → Content → Modules): pictures only, admins only
+const COVER = { types: ['image/png', 'image/jpeg', 'image/webp'], max: 15 * 1024 * 1024 };
+const COVER_PATH = /^covers\/[\w.\-]{1,120}$/;
 const MEMBER_PATH = /^members\/(\d{5,25})\/(homework|certs|journal|thread)\/[\w.\-]{1,120}$/;
 // conversation threads: screenshots, drawings on a screenshot, and voice notes
 const THREAD = { types: FILE.types.concat(['audio/webm', 'audio/mp4', 'audio/mpeg', 'audio/ogg', 'audio/wav']), max: 25 * 1024 * 1024 };
@@ -24,6 +27,7 @@ const THREAD = { types: FILE.types.concat(['audio/webm', 'audio/mp4', 'audio/mpe
 function rulesFor(pathname, s) {
   if (CAPTIONS_PATH.test(pathname)) return isAdmin(s) ? CAPTIONS : null;
   if (VIDEO_PATH.test(pathname)) return isAdmin(s) ? VIDEO : null;
+  if (COVER_PATH.test(pathname)) return isAdmin(s) ? COVER : null;
   const m = MEMBER_PATH.exec(pathname);
   if (m && m[1] === s.user.id) return m[2] === 'thread' ? THREAD : FILE;
   return null;
