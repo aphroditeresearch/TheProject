@@ -1404,6 +1404,11 @@ body.returning .scene::after{opacity:0}
 .ytbar i.w{background:rgba(255,255,255,.3)}
 .ytbar i.n{background:var(--blue);box-shadow:0 0 8px var(--blue)}
 .player:fullscreen{max-width:none;border:0;aspect-ratio:auto}
+.pfs-btn{position:absolute;top:12px;right:12px;z-index:30;width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);border-radius:8px;
+  background:rgba(6,8,11,.62);color:#E7EAEE;cursor:pointer;opacity:.85;transition:opacity .15s,background .15s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pfs-btn:hover,.pfs-btn:focus-visible{opacity:1;background:rgba(6,8,11,.85)}
+@media (hover:hover){.player:not(:hover) .pfs-btn{opacity:0}.player:not(:hover) .pfs-btn:focus-visible{opacity:1}}
+.player:fullscreen video,.player.pfs video{width:100%;height:100%;object-fit:contain;background:#000}
 /* the watermark slides with a GPU transform (no repaint each frame): repainting a layer over a playing video made
    weaker laptops drop frames, and YouTube then lowered the quality mid-video */
 .vwm-tile{position:absolute;left:-760px;top:-460px;right:0;bottom:0;z-index:5;pointer-events:none;background-repeat:repeat;animation:wdrift2 90s linear infinite;opacity:.055;transition:opacity .15s;will-change:transform;contain:strict}
@@ -4160,7 +4165,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       if (vk) vStart = sxVault(v, pl, vk); else v.src = src;   // vault videos get their own short-lived link when Play is pressed
       v.controls = true; v.playsInline = true; v.preload = 'metadata';
       elvPoster(pl, cur, src, function(){ if (vStart) return vStart(); try { var pp = v.play(); if (pp && pp.catch) pp.catch(function(){}); } catch (e) {} });
-      v.setAttribute('controlsList','nodownload noplaybackrate noremoteplayback'); v.disablePictureInPicture = true; v.disableRemotePlayback = true; addCaptions(v, cur.captions);
+      v.setAttribute('controlsList','nodownload noplaybackrate noremoteplayback nofullscreen'); v.disablePictureInPicture = true; v.disableRemotePlayback = true; addCaptions(v, cur.captions);
       v.addEventListener('contextmenu', function(e){ e.preventDefault(); });
       var st = watch[cur.key] || (watch[cur.key] = { max:0, pos:0 }), last = 0, warned = false, saveT = 0, lastW = 0;
       v.playbackRate = v.defaultPlaybackRate = SPEED;
@@ -4211,7 +4216,8 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       pl.appendChild(v); pl.appendChild(vr);
       if (DEMO_MODE && !cur.video) pl.appendChild(el('span','note','Sample video'));
       addVideoMarks(pl);
-      v.addEventListener('dblclick', function(e){ e.preventDefault(); if (document.fullscreenElement) document.exitFullscreen(); else if (pl.requestFullscreen) pl.requestFullscreen().catch(function(){}); });
+      v.addEventListener('dblclick', function(e){ e.preventDefault(); fsToggle(pl); });
+      fsButton(pl);
     } else { var pb = el('div','play'); pb.innerHTML = playSvg; pl.appendChild(pb); pl.appendChild(el('span','note','Video coming soon')); }
     pane.appendChild(pl);
     if ((needs && src) || isDone) { pane.appendChild(status); paintStatus((watch[cur.key]||{}).max && 0); }
@@ -4393,7 +4399,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   // if the bare <video> goes full screen (its own button), swap to the player box so the marks stay on
   document.addEventListener('fullscreenchange', function(){
     var fe = document.fullscreenElement;
-    if (fe && fe.tagName === 'VIDEO' && fe.closest('.player')){ var box = fe.closest('.player'); document.exitFullscreen().then(function(){ return box.requestFullscreen(); }).catch(function(){}); }
+    if (fe && fe.tagName === 'VIDEO' && fe.closest('.player')){ var box = fe.closest('.player'); try { var rq = box.requestFullscreen(); if (rq && rq.catch) rq.catch(function(){}); } catch (e) {} }
   });
 
   /* ---------- YouTube ---------- */
@@ -4992,9 +4998,21 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (req){ try { var r = req.call(pl); if (r && r.catch) r.catch(function(){ pfsOn(pl); }); return; } catch(e) {} }
     pfsOn(pl);
   }
-  function pfsOn(pl){ pl.classList.add('pfs'); document.documentElement.classList.add('pfs-open');
+  var FS_ICON = { on:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    off:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' };
+  function fsButton(pl){
+    if (pl.querySelector('.pfs-btn')) return;
+    var b = el('button','pfs-btn'); b.type = 'button'; b.innerHTML = FS_ICON.on; b.setAttribute('aria-label','Full screen'); b.title = 'Full screen';
+    b.addEventListener('click', function(e){ e.stopPropagation(); fsToggle(pl); });
+    pl.appendChild(b);
+  }
+  // the full-screen buttons show the right icon going in and out
+  function fsPaint(){ var fe = document.fullscreenElement || document.webkitFullscreenElement;
+    document.querySelectorAll('.pfs-btn').forEach(function(b){ var pl = b.closest('.player'), on = !!pl && (fe === pl || pl.classList.contains('pfs')); b.innerHTML = on ? FS_ICON.off : FS_ICON.on; b.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); b.title = on ? 'Exit full screen' : 'Full screen'; }); }
+  document.addEventListener('fullscreenchange', fsPaint); document.addEventListener('webkitfullscreenchange', fsPaint);
+  function pfsOn(pl){ pl.classList.add('pfs'); document.documentElement.classList.add('pfs-open'); setTimeout(fsPaint, 0);
     if (window.innerHeight > window.innerWidth) toast('Turn your phone sideways for a bigger picture.'); }
-  function pfsOff(pl){ if (pl) pl.classList.remove('pfs'); if (!document.querySelector('.player.pfs')) document.documentElement.classList.remove('pfs-open'); }
+  function pfsOff(pl){ if (pl) pl.classList.remove('pfs'); if (!document.querySelector('.player.pfs')) document.documentElement.classList.remove('pfs-open'); setTimeout(fsPaint, 0); }
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ var p = document.querySelector('.player.pfs'); if (p) pfsOff(p); } });
   setInterval(function(){ if (document.documentElement.classList.contains('pfs-open') && !document.querySelector('.player.pfs')) pfsOff(null); }, 1500);
   // on touch, the first tap on a playing video shows the controls; the next one pauses
@@ -5049,16 +5067,19 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         var mFirst = function(e){ if (yt) return; e.stopImmediatePropagation(); e.preventDefault(); mv(); };
         cover.addEventListener('click', mFirst, true); click.addEventListener('click', mFirst, true);
       } else mBuild(ytId(src));
+      click.addEventListener('dblclick', function(){ fsToggle(pl); });
     } else if (src && looksLikeVideoFile(src)){
       var v = document.createElement('video'), vk = /^vault:/.test(src) ? src.slice(6) : ''; v.controls = true; v.playsInline = true; v.preload = 'metadata'; addCaptions(v, cc);
       if (vk){ var vs = sxVault(v, pl, vk), vc = el('button','yt-cover sx-cover'); vc.type = 'button'; vc.setAttribute('aria-label','Play video'); vc.innerHTML = playSvg;
         vc.addEventListener('click', function(){ vs(false, function(){ vc.remove(); }); }); pl.appendChild(vc); }
       else v.src = src;
-      v.setAttribute('controlsList','nodownload noplaybackrate noremoteplayback'); v.disablePictureInPicture = true; v.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+      v.setAttribute('controlsList','nodownload noplaybackrate noremoteplayback nofullscreen'); v.disablePictureInPicture = true; v.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+      v.addEventListener('dblclick', function(e){ e.preventDefault(); fsToggle(pl); });
       addSeeker(pl, function(d){ if (!v.duration) return; v.currentTime = Math.max(0, Math.min(v.duration - 0.5, v.currentTime + d)); seekFlash(pl, d); }, function(){ return !v.paused; });
       pl.appendChild(v);
     } else { var pb = el('div','play'); pb.innerHTML = playSvg; pl.appendChild(pb); pl.appendChild(el('span','note','Video coming soon')); }
     addVideoMarks(pl);
+    if (src) fsButton(pl);
     return pl;
   }
   function closeHwVideos(){ var o = document.getElementById('vm'); if (o){ o.remove(); document.removeEventListener('keydown', vmKey); if (vmFrom) try { vmFrom.focus(); } catch(e) {} } }
