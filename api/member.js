@@ -399,6 +399,20 @@ module.exports = async (req, res) => {
     const r = await NB.write({ uid, content: await require('./_gate').contentWithDefaults(), level: MODx.levelOf(s.roles, isAdmin(s)), admin: isAdmin(s) }, body);
     if (r.error) return json(res, r.status || 400, { error: r.error });
     if (r.entry && r.entry.f) await signAll(req, r.entry.f, 'url');
+    if (r.entry && body.op === 'post') {
+      try {
+        let ev = null;
+        if (/^L-/.test(r.ch)) {
+          const f = MODx.findLesson(await require('./_gate').contentWithDefaults(), 'ml:' + r.ch.slice(2));
+          if (f) ev = { type: 'note', ch: r.ch, key: 'ml:' + f.lesson.id, what: f.module.group ? 'breakdown' : 'lecture',
+            label: (f.module.num ? 'Module ' + f.module.num : f.module.title) + ' \u00b7 ' + f.lesson.title };
+        } else if (r.entry.mk) ev = { type: 'note', ch: r.ch, what: 'markup', label: (r.entry.mk.ins || 'Chart') + (r.entry.mk.set ? ' \u00b7 ' + r.entry.mk.set : '') + ' \u00b7 ' + r.entry.mk.d };
+        if (ev) {
+          if (r.entry.x) ev.text = String(r.entry.x).replace(/\s+/g, ' ').slice(0, 90);
+          if (await kv(['SET', 'nbact:' + uid + ':' + r.ch, '1', 'NX', 'EX', 1800])) await require('./_gate').logActivity(s.user, ev);
+        }
+      } catch (e) {}
+    }
     return json(res, 200, r);
   }
   if (action === 'agree') {   // the community rules gate (same as Akon v2 / Elevare)

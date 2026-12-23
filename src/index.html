@@ -1404,11 +1404,13 @@ body.returning .scene::after{opacity:0}
 .ytbar i.w{background:rgba(255,255,255,.3)}
 .ytbar i.n{background:var(--blue);box-shadow:0 0 8px var(--blue)}
 .player:fullscreen{max-width:none;border:0;aspect-ratio:auto}
-.pfs-btn{position:absolute;top:12px;right:12px;z-index:30;width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);border-radius:8px;
+.pfs-btn{position:absolute;bottom:58px;right:12px;z-index:30;width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);border-radius:8px;
   background:rgba(6,8,11,.62);color:#E7EAEE;cursor:pointer;opacity:.85;transition:opacity .15s,background .15s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .pfs-btn:hover,.pfs-btn:focus-visible{opacity:1;background:rgba(6,8,11,.85)}
 @media (hover:hover){.player:not(:hover) .pfs-btn{opacity:0}.player:not(:hover) .pfs-btn:focus-visible{opacity:1}}
 .player:fullscreen video,.player.pfs video{width:100%;height:100%;object-fit:contain;background:#000}
+.player:fullscreen .pfs-btn,.player.pfs .pfs-btn{bottom:66px;right:18px}
+@media (max-width:600px){.pfs-btn{bottom:52px;right:8px;width:34px;height:34px}}
 /* the watermark slides with a GPU transform (no repaint each frame): repainting a layer over a playing video made
    weaker laptops drop frames, and YouTube then lowered the quality mid-video */
 .vwm-tile{position:absolute;left:-760px;top:-460px;right:0;bottom:0;z-index:5;pointer-events:none;background-repeat:repeat;animation:wdrift2 90s linear infinite;opacity:.055;transition:opacity .15s;will-change:transform;contain:strict}
@@ -2293,6 +2295,14 @@ input,select,textarea{border-radius:0}
 .mod-mv{min-height:34px;max-width:220px;background:var(--panel);color:var(--ink);border:1px solid var(--line-2);padding:0 8px;font:500 13px var(--sans)}
 .mod-from{display:block;text-transform:none;letter-spacing:.01em;font-family:var(--sans);font-size:12.5px;color:#9DB3CE}
 @media (max-width:600px){.mod-old-r{flex-wrap:wrap}.mod-mv{max-width:100%;width:100%}}
+.nb-hw{margin:18px 0 4px;border:1px solid var(--line-2);border-left:3px solid #9DB3CE;background:#070A0E}
+.nb-hst{font:600 11px var(--sans);letter-spacing:.06em;padding:3px 8px;border-radius:4px;background:rgba(157,179,206,.14);color:#C9D4E2}
+.nb-hst.ok{background:rgba(61,214,140,.14);color:#3DD68C}.nb-hst.back{background:rgba(229,180,84,.14);color:#E5B454}
+.nb-hb{display:flex;flex-direction:column;gap:6px;padding:4px 14px 12px}
+.nb-hq{margin:0 0 4px;font-size:13.5px;color:var(--muted)}.nb-hq b{color:var(--ink);font-weight:600}
+.nb-hl{font:600 10.5px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.nb-hf{margin-top:8px;padding:10px 12px;border:1px solid var(--line);background:rgba(97,125,157,.08)}
+.nb-hbar{padding:0 14px 14px}
 .nb-cat{display:flex;align-items:center;gap:4px}.nb-cat>span{flex:1}
 .nb-plus{appearance:none;border:0;background:none;color:var(--dim);font:500 16px/1 var(--sans);width:22px;height:22px;cursor:pointer;letter-spacing:0}.nb-plus:hover{color:var(--ink)}
 .nb-more{font-size:14px}
@@ -5773,8 +5783,8 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   function j2Pref(k, v){ try { if (v === undefined) return localStorage.getItem('theproject.j2.' + k) || ''; localStorage.setItem('theproject.j2.' + k, v); } catch (e) { return ''; } }
   function j2Data(){
     if (J2.who === 'me') return { me:true, name: user().displayName || user().username, journal: ME.journal, entries: ME.entries || [], notes: ME.dayNotes || {} };
-    var m = (J2.members || []).filter(function(x){ return x.id === J2.who; })[0];
-    if (!m) { J2.who = 'me'; return j2Data(); }
+    var m = (J2.all || J2.members || []).filter(function(x){ return x.id === J2.who; })[0];
+    if (!m) { if (!J2.all) return { me:true, wait:true, name: user().displayName || user().username, journal: ME.journal, entries: ME.entries || [], notes: ME.dayNotes || {} }; J2.who = 'me'; return j2Data(); }
     return { me:false, member:m, name: m.displayName || m.username, journal: m.journal, entries: m.entries || [], notes: m.dayNotes || {} };
   }
   function j2Live(e){ return e && !e.void && entryStatus(e) !== 'denied'; }
@@ -5886,7 +5896,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     var who = nbWho(D), st = nbStore(who); if (!st.ix) return;
     var counts = st.ix.lessons || {}, needle = (J2.q || '').trim().toLowerCase();
     [['core','Lectures'], ['series','Breakdowns']].forEach(function(g){
-      var groups = nbLessonsOf(g[0]).map(function(x){ return { m:x.m, lessons: x.lessons.filter(function(l){ return (D.me || counts[l.key]) && (!needle || l.title.toLowerCase().indexOf(needle) !== -1 || nbSlug(l.title).indexOf(needle) !== -1); }) }; })
+      var groups = nbLessonsOf(g[0]).map(function(x){ return { m:x.m, lessons: x.lessons.filter(function(l){ return (D.me || counts[l.key] || nbSubOf(D, l)) && (!needle || l.title.toLowerCase().indexOf(needle) !== -1 || nbSlug(l.title).indexOf(needle) !== -1); }) }; })
         .filter(function(x){ return x.lessons.length; });
       if (!groups.length) return;
       side.appendChild(el('div','j2-cat', g[1]));
@@ -5897,8 +5907,8 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         det.appendChild(sm);
         det.open = !!needle || !!NB.lnOpen[x.m.id] || x.lessons.some(function(l){ return J2.view === 'nb' && NB.cur === 'L-' + l.id; });
         det.addEventListener('toggle', function(){ NB.lnOpen[x.m.id] = det.open; });
-        x.lessons.forEach(function(l){ var c = counts[l.key];
-          nbRow(det, nbSlug(l.title), c && c.n ? String(c.n) : '', J2.view === 'nb' && NB.cur === 'L-' + l.id, function(){ nbGo(host, 'L-' + l.id); }, c && c.n ? '' : 'nb-empty'); });
+        x.lessons.forEach(function(l){ var c = counts[l.key], hw = nbSubOf(D, l);
+          nbRow(det, nbSlug(l.title), (hw ? '\u270e' + (c && c.n ? ' ' : '') : '') + (c && c.n ? String(c.n) : ''), J2.view === 'nb' && NB.cur === 'L-' + l.id, function(){ nbGo(host, 'L-' + l.id); }, c && c.n || hw ? '' : 'nb-empty'); });
         side.appendChild(det);
       });
     });
@@ -5925,6 +5935,33 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   var NB_ERR = { locked:'That lesson isn\u2019t open for your role.', upgrade:'The journal is for paid members.', exists:'You already have one with that name.', too_many:'You\u2019ve reached the limit for these.',
     channel_full:'This channel is full. Start a new one.', need_screenshot:'Add at least one screenshot.', keep_plan:'Daily Thesis keeps your daily plan, so it can\u2019t be deleted.', slow_down:'Slow down a moment, then try again.' };
   function nbErr(e){ var k = String(e && e.message || e); toast(NB_ERR[k] || 'That didn\u2019t save. Check your connection and try again.'); }
+  // ---- the homework hand-in for a lesson (the member's own, or the one a mentor is looking at) ----
+  function nbSubOf(D, l){
+    if (D.me) return l.sub || null;
+    var subs = (D.member && D.member.subs) || {}; return subs[l.key] || (l.from ? subs[l.from] : null) || null;
+  }
+  var NB_HW = { submitted:['Waiting for review','wait'], approved:['Approved','ok'], returned:['Needs another go','back'] };
+  function nbHandin(sub, l, open, member){
+    var c = el('div','nb-hw'), top = el('div','nb-ct');
+    var st = NB_HW[sub.status] || [sub.status || 'Handed in', 'wait'];
+    top.appendChild(el('span','nb-ck','Homework')); top.appendChild(el('span','nb-hst ' + st[1], st[0]));
+    if (sub.submittedAt) top.appendChild(el('span','nb-cm', 'Handed in ' + nbWhen(Date.parse(sub.submittedAt)) + (sub.attempts > 1 ? ' \u00b7 try ' + sub.attempts : '')));
+    c.appendChild(top);
+    var body = el('div','nb-hb');
+    if (l.homework) { var q = el('p','nb-hq'); q.appendChild(el('b',null,'The task: ')); q.appendChild(document.createTextNode(l.homework)); body.appendChild(q); }
+    if (sub.notes) { body.appendChild(el('span','nb-hl','Notes')); body.appendChild(el('p','nb-x', sub.notes)); }
+    if (sub.homework) { body.appendChild(el('span','nb-hl','Homework')); body.appendChild(el('p','nb-x', sub.homework)); }
+    if (sub.files && sub.files.length) body.appendChild(fileChips(sub.files));
+    if (sub.offsite && !sub.notes && !sub.homework) body.appendChild(el('p','j2-dim','Handed in before the new site.'));
+    if (sub.feedback) { var fb = el('div','nb-hf'); fb.appendChild(el('span','nb-hl', 'Mentor feedback' + (sub.reviewer && sub.reviewer.name ? ' \u00b7 ' + sub.reviewer.name : ''))); fb.appendChild(el('p','nb-x', sub.feedback)); body.appendChild(fb); }
+    c.appendChild(body);
+    var bar = el('div','nb-hbar');
+    if (member && canAdmin()) bar.appendChild(j2Btn(sub.status === 'submitted' ? 'Review this hand-in' : 'Open in Hand-ins', sub.status === 'submitted' ? 'pri' : '', function(){
+      RV.member = member.id; RV.status = sub.status === 'submitted' ? 'waiting' : 'all'; RV.type = 'all'; RV.hw = null; adm.sec = 'review'; location.hash = '#admin'; if (adm.content) admRender(); window.scrollTo(0, 0); }));
+    else bar.appendChild(j2Btn(sub.status === 'returned' ? 'Open the lesson to hand in again' : 'Open the lesson','', open));
+    c.appendChild(bar);
+    return c;
+  }
   // ---- one entry ----
   function nbEntry(e, o){
     var row = el('div','nb-e' + (e.pend ? ' pend' : ''));
@@ -6082,6 +6119,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     var lk = lect ? nbLesson('ml:' + ch.slice(2)) : null;
     if (!c && !lk){ main.appendChild(el('p','j2-dim','This channel is gone.')); return; }
     var name = lect ? nbSlug(lk.l.title) : c.name;
+    var hsub = lect ? nbSubOf(D, lk.l) : null;
     main.appendChild(el('div','j2-eyebrow', '# ' + name + (mine ? '' : ' \u00b7 ' + D.name)));
     main.appendChild(el('h3','j2-title', lect ? lk.l.title : c.t === 'plan' ? 'Daily plan' : c.t === 'hs' ? 'Hindsight markups' : c.name));
     main.appendChild(el('p','j2-lead', lect ? nbModName(lk.m) + (lk.m.num ? ' \u00b7 ' + lk.m.title : '') + '. Notes you post under this lesson\u2019s video land here, stamped with the moment in the video.'
@@ -6120,6 +6158,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (mine && NB.form === 'ci') { var today = (list || []).filter(function(e){ return e.gp && e.gp.d === nbNyDay(); }).pop();
       nbCheckForm(panel, today && today.gp, function(ci, one){ post({ ci:ci, x:one }, []); }, function(){ NB.form = null; j2Draw(host); }); main.appendChild(panel); }
     if (mine && NB.form === 'mk') { nbMarkForm(panel, function(mk, x, shots){ post({ mk:mk, x:x }, shots); }, function(){ NB.form = null; j2Draw(host); }); main.appendChild(panel); }
+    if (hsub) main.appendChild(nbHandin(hsub, lk.l, function(){ nbOpenLesson(lk.l.key, 0); }, mine ? null : D.member));
     var stream = el('div','nb-stream'); main.appendChild(stream);
     if (!list){
       stream.appendChild(el('p','j2-dim','Loading\u2026'));
@@ -6260,7 +6299,8 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       if (!J2.members){ var ol = el('option',null,'Loading members…'); ol.disabled = true; pick.appendChild(ol);
         loadMembers(function(list){ J2.all = list; J2.members = list.filter(function(m){ return (m.entries || []).length || m.journal || (m.dayNotes && Object.keys(m.dayNotes).length); })
           .sort(function(a, b){ return String(a.displayName || a.username).localeCompare(String(b.displayName || b.username)); }); j2Draw(host); }, function(){ J2.members = []; }); }
-      else J2.members.forEach(function(m){ var o = el('option',null, (m.displayName || m.username) + ' · ' + (m.entries || []).length + ' trades'); o.value = m.id; pick.appendChild(o); });
+      else (J2.all || J2.members).slice().sort(function(a, b){ return ((b.entries || []).length ? 1 : 0) - ((a.entries || []).length ? 1 : 0) || String(a.displayName || a.username).localeCompare(String(b.displayName || b.username)); })
+        .forEach(function(m){ var n = (m.entries || []).length, o = el('option',null, (m.displayName || m.username) + (n ? ' · ' + n + ' trades' : '')); o.value = m.id; pick.appendChild(o); });
       pick.value = J2.who;
       pick.addEventListener('change', function(){ J2.who = pick.value; J2.day = null; J2.view = 'day'; J2.form = J2.recap = J2.none = false; j2Draw(host); });
       side.appendChild(pick);
@@ -9393,10 +9433,11 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   function ntfMarkRead(ids){ var r = ntfRead(); ids.forEach(function(i){ r[i] = 1; }); var keep = {}; NTF.events.forEach(function(e){ if (r[e.id]) keep[e.id] = 1; }); try { localStorage.setItem(ntfReadKey(), JSON.stringify(keep)); } catch(e) {} }
   function ntfUnread(){ var seen = ntfSeen(), r = ntfRead(); return NTF.events.filter(function(e){ return e.at > seen && !r[e.id] && e.uid !== uid(); }); }
   function ago(iso){ var s2 = (Date.now() - Date.parse(iso)) / 1000; if (s2 < 60) return 'just now'; if (s2 < 3600) return Math.floor(s2 / 60) + 'm ago'; if (s2 < 86400) return Math.floor(s2 / 3600) + 'h ago'; return fmtDay(iso); }
-  var NTF_IC = { handin:'\u270e', journal:'\u25f7', cert:'$', promo:'\u25b2', review:'\u2605', thread:'\ud83d\udcac' };
+  var NTF_IC = { handin:'\u270e', journal:'\u25f7', cert:'$', promo:'\u25b2', review:'\u2605', thread:'\ud83d\udcac', note:'\u270d' };
   function ntfText(e){
     if (e.type === 'handin') return (e.again ? 'handed in again: ' : 'handed in ') + (e.what === 'homework' ? 'homework \u00b7 ' : e.what === 'breakdown' ? 'breakdown \u00b7 ' : e.what === 'advanced' ? '' : '') + e.label;
     if (e.type === 'journal') return 'posted a journal entry: ' + e.label;
+    if (e.type === 'note') return (e.what === 'markup' ? 'posted a hindsight markup: ' : e.what === 'breakdown' ? 'wrote breakdown notes: ' : 'wrote lecture notes: ') + e.label + (e.text ? ' \u2014 \u201c' + e.text + '\u201d' : '');
     if (e.type === 'cert') return e.kind === 'payout' ? 'uploaded a payout: ' + e.label.replace(/^Payout /,'') : 'uploaded a funded certificate';
     if (e.type === 'promo') return 'asked for promotion';
     if (e.type === 'thread') return 'wrote: ' + (e.label || '');
@@ -9409,6 +9450,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     else if (e.type === 'journal'){ JRV.mode = 'recap'; JRV.rday = /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') ? e.date : localDay(e.at); adm.sec = 'journal'; }
     else if (e.type === 'cert'){ PRV.status = 'pending'; adm.sec = e.kind === 'payout' ? 'payouts' : 'members'; }
     else if (e.type === 'review'){ adm.sec = 'testimonials'; }
+    else if (e.type === 'note' && e.ch){ J2.who = e.uid; J2.view = 'nb'; NB.cur = e.ch; NB.form = null; if (NB.by[e.uid]) NB.by[e.uid].ent[e.ch] = null; location.hash = '#journal'; window.scrollTo(0, 0); return; }
     else if (e.type === 'thread' && e.owner && e.item){ openThread(e.owner, e.item, e.name + ' \u00b7 conversation', { staffView:true }); return; }
     if ((location.hash || '') !== '#admin') location.hash = '#admin'; else if (adm.content) admRender();
     window.scrollTo(0, 0);
