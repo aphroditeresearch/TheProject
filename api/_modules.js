@@ -82,13 +82,16 @@ function findLesson(content, key) {
   return null;
 }
 // may this member open this lesson: the module's tier, and (inside the module) the previous lesson completed
+// the lesson's own tier: a lesson marked free opens for everyone who can sign in
+function lessonTierOk(found, level) { return !!found && (tierOpen(found.module.tier, level) || (!!found.lesson.free && tierOpen('free', level))); }
 function lessonOpen(found, level, progress, admin) {
   if (!found) return false;
   if (admin) return true;
-  if (!tierOpen(found.module.tier, level)) return false;
+  if (!lessonTierOk(found, level)) return false;
+  if (found.lesson.free && !tierOpen(found.module.tier, level)) return true;   // a free lesson in a paid module: no order to follow
   if (found.index === 0 || found.module.group) return true;   // the series don't lock in order; the course modules do
   const prev = found.module.lessons[found.index - 1];
   return !!(progress && (progress['ml:' + prev.id] || (prev.from && progress[prev.from])));
 }
 
-module.exports = { ROLE, LEVELS, TIER_NAME, MODULES, BY_ID, levelOf, canSignIn, isPaid, tierOpen, modulesOf, findLesson, lessonOpen };
+module.exports = { ROLE, LEVELS, TIER_NAME, MODULES, BY_ID, levelOf, canSignIn, isPaid, tierOpen, modulesOf, findLesson, lessonOpen, lessonTierOk };

@@ -48,7 +48,7 @@ module.exports = async (req, res) => {
   if (thq) {
     const MODx = require('./_modules');
     const f = MODx.findLesson(await contentWithDefaults(), decodeURIComponent(thq));
-    if (!f || !MODx.tierOpen(f.module.tier, MODx.levelOf(s.roles, isAdmin(s)))) return json(res, 404, { error: 'not_found' });
+    if (!f || !MODx.lessonTierOk(f, MODx.levelOf(s.roles, isAdmin(s)))) return json(res, 404, { error: 'not_found' });
     const m = String(f.lesson.video || '').match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/)([\w-]{11})/);
     if (!m) return json(res, 404, { error: 'no_thumb' });
     try {
@@ -196,13 +196,16 @@ module.exports = async (req, res) => {
   out.modules = MOD.modulesOf(content).map((m) => {
     const open = MOD.tierOpen(m.tier, level);
     const mins = m.lessons.reduce((t, l) => t + (Number(l.mins) || 0), 0);
+    // a paid module with lessons marked free: free members get a preview (the free lessons, the rest by title only)
+    const preview = !open && m.lessons.some((l) => l.free) && MOD.tierOpen('free', level);
     // a locked module sends only its number, name and tier (no description, no lessons)
-    const o = { id: m.id, num: m.num, title: m.title, sub: m.sub, desc: open ? m.desc : '', tier: m.tier, group: m.group || 'core', open, label: open ? m.label || '' : '',
-      count: m.lessons.length, mins, cover: m.cover ? { url: m.cover } : null,
-      lessons: open ? m.lessons.map((l) => {
+    const o = { id: m.id, num: m.num, title: m.title, sub: m.sub, desc: open || preview ? m.desc : '', tier: m.tier, group: m.group || 'core', open, preview, label: open || preview ? m.label || '' : '',
+      count: m.lessons.length, mins, free: m.lessons.filter((l) => l.free).length, cover: m.cover ? { url: m.cover } : null,
+      lessons: open || preview ? m.lessons.map((l) => {
+        if (!open && !l.free) return { id: l.id, key: 'ml:' + l.id, title: l.title, mins: Number(l.mins) || 0, day: l.day || '', locked: true, video: '' };
         const v = String(l.video || '');
         return { id: l.id, key: 'ml:' + l.id, title: l.title, summary: l.summary || '', captions: l.captions || '', mins: Number(l.mins) || 0, at: l.at || '',
-          homework: l.homework || '', from: l.from || '', day: l.day || '', sub: withSub('ml:' + l.id) || (l.from ? withSub(l.from) : null),
+          homework: l.homework || '', from: l.from || '', day: l.day || '', free: !!l.free, sub: withSub('ml:' + l.id) || (l.from ? withSub(l.from) : null),
           video: PRIVATE_HOST.test(v) ? 'vault:ml:' + l.id : YT.test(v) ? 'vault-yt:ml:' + l.id : '' };
       }) : [] };
     if (o.cover) covers.push(o.cover);

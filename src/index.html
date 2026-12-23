@@ -2293,6 +2293,8 @@ input,select,textarea{border-radius:0}
 .mod-old-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.mod-old-t b{font-size:14px}.mod-old-t span{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mod-old-in{font-size:12.5px;color:#3DD68C;white-space:nowrap}
 .mod-mv{min-height:34px;max-width:220px;background:var(--panel);color:var(--ink);border:1px solid var(--line-2);padding:0 8px;font:500 13px var(--sans)}
+.mod-freel{display:flex;align-items:center;gap:8px;font-size:13px;color:#C9D4E2;cursor:pointer}.mod-freel input{width:16px;height:16px;accent-color:#3DD68C}
+.mc-freeb{background:#3DD68C;color:#04120A}
 .mod-from{display:block;text-transform:none;letter-spacing:.01em;font-family:var(--sans);font-size:12.5px;color:#9DB3CE}
 @media (max-width:600px){.mod-old-r{flex-wrap:wrap}.mod-mv{max-width:100%;width:100%}}
 .nb-hw{margin:18px 0 4px;border:1px solid var(--line-2);border-left:3px solid #9DB3CE;background:#070A0E}
@@ -4506,17 +4508,18 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     return c;
   }
   function modCard(m){
-    var lk = !m.open, fr = lk && !isPaidMember(), card = el('article','mc' + (lk ? ' locked' : '') + (fr ? ' fr' : '')); card.tabIndex = 0; card.setAttribute('role','link');
+    var lk = !m.open && !m.preview, fr = lk && !isPaidMember(), card = el('article','mc' + (lk ? ' locked' : '') + (fr ? ' fr' : '')); card.tabIndex = 0; card.setAttribute('role','link');
     card.setAttribute('aria-label', modTitle(m) + (lk ? ' (locked: ' + TIER_LABEL[m.tier] + ')' : ''));
     var cov = modCover(m); card.appendChild(cov);
     if (lk && !fr){ var b = el('span','mc-lock'); b.innerHTML = lockSvg; b.appendChild(document.createTextNode(' ' + TIER_LABEL[m.tier])); cov.appendChild(b); }
+    else if (m.preview) cov.appendChild(el('span','mc-new mc-freeb', m.free + (m.free === 1 ? ' free lesson' : ' free lessons')));
     else if (modIsNew(m)) cov.appendChild(el('span','mc-new','New lesson'));
     var body = el('div','mc-b'); body.appendChild(el('h4',null, modTitle(m)));
     body.appendChild(el('p','mc-d', fr ? 'Members only. Upgrade to see what this module covers.' : m.desc || (lk ? 'Opens with the ' + TIER_LABEL[m.tier] + ' role.' : '')));
     if (lk){ var up = el('div','mc-up', isPaidMember() ? 'Opens with the ' + TIER_LABEL[m.tier] + ' role' : 'Upgrade to unlock'); body.appendChild(up); }
     else { var d = modDone(m), pc = m.count ? Math.round(d / m.count * 100) : 0, pr = el('div','mc-p'), bar = el('span','mc-bar'), fill = el('i');
       fill.style.width = pc + '%'; bar.appendChild(fill); pr.appendChild(bar); pr.appendChild(el('span','mc-pc', pc + '%')); body.appendChild(pr); }
-    body.appendChild(el('div','mc-m', m.count ? modMeta(m) : 'Lessons coming soon'));
+    body.appendChild(el('div','mc-m', m.count ? modMeta(m) + (m.preview ? ' \u00b7 upgrade for the rest' : '') : 'Lessons coming soon'));
     card.appendChild(body);
     // free members: the other modules are blurred, with one line
     if (fr){ var cta = el('div','mc-cta'); cta.innerHTML = lockSvg; cta.appendChild(el('span',null,'Click Upgrade to learn more')); card.appendChild(cta); card.setAttribute('aria-label', 'Locked. Click Upgrade to learn more.'); }
@@ -4578,7 +4581,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       if (done){ var ck = el('span','mxl-ck'); ck.innerHTML = checkSvg; th.appendChild(ck); }
       row.appendChild(th);
       var tx = el('span','mxl-tx'); tx.appendChild(el('b', it.locked ? 'blur' : null, it.title)); tx.appendChild(el('small',null, ['Video', mxLen(it.mins)].filter(Boolean).join(' \u00b7 '))); row.appendChild(tx);
-      var pick = function(){ if (it.locked){ toast(it.lockMsg); return; } current.mx = it.key; saveCurrent(); renderTrack('mx');
+      var pick = function(){ if (it.locked){ if (it.lesson && it.lesson.locked) upgradeBox(MOD_OPEN); else toast(it.lockMsg); return; } current.mx = it.key; saveCurrent(); renderTrack('mx');
         if (window.innerWidth <= 900) document.getElementById('mx-pane').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block:'start' }); else window.scrollTo({ top:0, behavior: reduce ? 'auto' : 'smooth' }); };
       row.addEventListener('click', pick); row.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(); } });
       card.appendChild(row); host.appendChild(card);
@@ -4600,9 +4603,9 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   function moduleGroups(){
     var m = MOD_OPEN; if (!m) return [];
     var items = (m.lessons || []).map(function(l, i){
-      var prev = i ? m.lessons[i - 1] : null, lk = !!prev && !doneSet[prev.key] && !adminView() && (m.group || 'core') === 'core';
+      var prev = i ? m.lessons[i - 1] : null, lk = !!l.locked || (!!prev && !prev.locked && !l.free && !doneSet[prev.key] && !adminView() && (m.group || 'core') === 'core');
       return { key: l.key, num: i + 1, title: l.title, fullTitle: l.title, video: l.video || '', captions: l.captions || '', summary: l.summary || '',
-        locked: lk, lockMsg: lk ? 'Finish \u201c' + prev.title + '\u201d to unlock this.' : '', lesson: { id: l.id, passed: !!doneSet[l.key], homework: l.homework || '', sub: l.sub || null }, mins: l.mins || 0, cover: m.cover || '', thumb: /^vault/.test(l.video || '') ? '/api/content?thumb=' + encodeURIComponent(l.key) : '',
+        locked: lk, lockMsg: l.locked ? 'This one is for members. Upgrade to watch it.' : lk ? 'Finish \u201c' + prev.title + '\u201d to unlock this.' : '', lesson: { id: l.id, passed: !!doneSet[l.key], homework: l.homework || '', sub: l.sub || null, locked: !!l.locked }, mins: l.mins || 0, cover: m.cover || '', thumb: /^vault/.test(l.video || '') ? '/api/content?thumb=' + encodeURIComponent(l.key) : '',
         kicker: (m.num ? 'Module ' + m.num : m.title) + ' \u00b7 ' + (l.day && (m.group || 'core') !== 'core' ? modDay(l.day) : m.label || 'Lesson ' + (i + 1)),
         label: l.day && (m.group || 'core') !== 'core' ? modDay(l.day) : m.label || '' };
     });
@@ -4614,7 +4617,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     modLegacy();
     var one = document.getElementById('mod-one'), grid = document.getElementById('mods'), fr = document.getElementById('mods-free');
     var m = id && MODS.filter(function(x){ return x.id === id; })[0];
-    if (m && !m.open){ if (!isPaidMember()) upgradeBox(m); else toast(modTitle(m) + ' opens with the ' + TIER_LABEL[m.tier] + ' role in Discord.'); try { history.replaceState(null, '', '#modules'); } catch (e) {} m = null; }
+    if (m && !m.open && !m.preview){ if (!isPaidMember()) upgradeBox(m); else toast(modTitle(m) + ' opens with the ' + TIER_LABEL[m.tier] + ' role in Discord.'); try { history.replaceState(null, '', '#modules'); } catch (e) {} m = null; }
     if (!m){ MOD_OPEN = null; one.hidden = true; grid.hidden = false; var h0 = one.parentNode.querySelector('.hello'); if (h0) h0.hidden = false; renderModuleGrid(); return; }
     MOD_OPEN = m; grid.hidden = true; fr.hidden = true; one.hidden = false;
     var hi = one.parentNode.querySelector('.hello'); if (hi) hi.hidden = true;
@@ -4844,6 +4847,9 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
           if (l.from) cols.appendChild(el('span','adm-note mod-from', 'From the old lecture \u201c' + oldTitle(l.from) + '\u201d \u00b7 members who finished it keep it finished, and their hand-ins show here' + (l.video ? '' : ' \u00b7 needs a video')));
           if (m.group){ var dy = inputEl('date', l.day || String(l.at || '').slice(0, 10), ''); dy.style.colorScheme = 'dark'; dy.addEventListener('change', function(){ l.day = dy.value; mark(); });
             cols.appendChild(fld('Date', dy, 'The series runs newest first by this date.')); }
+          if (m.tier !== 'free'){ var fw = el('label','mod-freel'), fc = el('input'); fc.type = 'checkbox'; fc.checked = !!l.free;
+            fc.addEventListener('change', function(){ if (fc.checked) l.free = true; else delete l.free; mark(); });
+            fw.appendChild(fc); fw.appendChild(el('span',null,'Free for Grounded \u00b7 free members can watch this one; the rest of the module stays paid')); cols.appendChild(fw); }
           if (l.yt && !l.video) cols.appendChild(el('span','adm-note mod-from', 'Waiting for its video \u00b7 was youtu.be/' + l.yt + ' \u00b7 a file named with \u201c' + l.yt + '\u201d fills this slot on its own'));
           cols.appendChild(fld('Video', videoField(l.video, 'lessons', function(v){ l.video = v; mark(); }), m.group ? 'Breakdowns don\u2019t lock: members can open any of them.' : 'Members watch it through before the next lesson opens.'));
           cols.appendChild(fld('Captions', captionsField(l.captions, 'lessons', function(v){ l.captions = v; mark(); })));

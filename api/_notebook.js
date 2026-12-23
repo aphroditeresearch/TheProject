@@ -128,7 +128,7 @@ function lessonOk(content, key, level, admin) {
   if (!LKEY.test(String(key || ''))) return null;
   const f = MOD.findLesson(content, key);
   if (!f) return null;
-  if (!admin && !MOD.tierOpen(f.module.tier, level)) return null;
+  if (!admin && !MOD.lessonTierOk(f, level)) return null;
   return f;
 }
 async function bumpLesson(uid, key, list) {

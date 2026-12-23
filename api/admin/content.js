@@ -20,6 +20,7 @@ function modLesson(l) {
     homework: str(l && l.homework, 4000), from: /^(bd:)?[\w-]{1,64}$/.test(String((l && l.from) || '')) ? String(l.from) : '',
     // the date it's for (breakdowns and the other series), and the old YouTube id it replaces (only to match uploads)
     day: /^\d{4}-\d{2}-\d{2}$/.test(String((l && l.day) || '')) ? String(l.day) : '', yt: /^[\w-]{11}$/.test(String((l && l.yt) || '')) ? String(l.yt) : '' };
+  if (l && l.free === true) out.free = true;   // free for every member (Grounded too), even in a paid module
   ['homework', 'from', 'day', 'yt'].forEach((k) => { if (!out[k]) delete out[k]; });
   return out;
 }
