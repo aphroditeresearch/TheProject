@@ -2266,6 +2266,10 @@ input,select,textarea{border-radius:0}
 /* ---------------- v2 journal (Notion / Discord style) ---------------- */
 .j2{display:flex;flex-wrap:wrap;min-height:640px;border:1px solid var(--line);background:var(--panel)}
 /* ---- the notebook side of the journal: channels, lecture notes, markups, the daily plan ---- */
+.mod-bulk{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:4px 0 14px;padding:12px 14px;border:1px dashed rgba(157,179,206,.3)}
+.mod-bulk .adm-note{flex:1 1 320px;text-transform:none;letter-spacing:.01em;font-family:var(--sans);font-size:12.5px}
+.mod-bulk-l{flex:1 1 100%;display:flex;flex-direction:column;gap:4px}
+.mod-bulk-r{display:flex;gap:12px;font-size:12.5px}.mod-bulk-r b{font-weight:500;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mod-bulk-r span{color:var(--muted);white-space:nowrap}
 .mod-old{border:1px solid rgba(157,179,206,.35)}
 .mod-old-ch{margin:18px 0 6px;font:600 10.5px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
 .mod-old-r{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
@@ -4520,7 +4524,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
       var card = el('section','mxl' + (isCur ? ' cur' : '') + (it.locked ? ' lk' : '') + (done ? ' done' : '') + (closed ? ' shut' : ''));
       var hd = el('button','mxl-h'); hd.type = 'button'; hd.setAttribute('aria-expanded', closed ? 'false' : 'true');
       hd.innerHTML = '<svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-      hd.appendChild(el('b',null,'Lesson ' + it.num));
+      hd.appendChild(el('b',null, it.label || 'Lesson ' + it.num));
       var st = el('span','mxl-st'); st.innerHTML = it.locked ? lockSvg : done ? checkSvg : ''; st.setAttribute('aria-label', it.locked ? 'Locked' : done ? 'Completed' : 'Not finished'); hd.appendChild(st);
       hd.addEventListener('click', function(){ MXC[it.key] = !MXC[it.key]; renderTrack('mx'); });
       card.appendChild(hd);
@@ -4546,16 +4550,18 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (next && next.locked) nb.classList.add('wait');
     var bk = el('a','mx-back mx-back2','\u2190 All modules'); bk.href = '#modules'; top.appendChild(bk);
     top.appendChild(pb); top.appendChild(nb); pane.appendChild(top);
-    pane.appendChild(el('span','mx-no','Lesson ' + cur.num));
+    pane.appendChild(el('span','mx-no', cur.label || 'Lesson ' + cur.num));
     pane.appendChild(el('h3','mx-h', cur.title));
   }
+  function modDay(d){ var t = new Date(d + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year: t.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }); }
   function moduleGroups(){
     var m = MOD_OPEN; if (!m) return [];
     var items = (m.lessons || []).map(function(l, i){
-      var prev = i ? m.lessons[i - 1] : null, lk = !!prev && !doneSet[prev.key] && !adminView();
+      var prev = i ? m.lessons[i - 1] : null, lk = !!prev && !doneSet[prev.key] && !adminView() && (m.group || 'core') === 'core';
       return { key: l.key, num: i + 1, title: l.title, fullTitle: l.title, video: l.video || '', captions: l.captions || '', summary: l.summary || '',
         locked: lk, lockMsg: lk ? 'Finish \u201c' + prev.title + '\u201d to unlock this.' : '', lesson: { id: l.id, passed: !!doneSet[l.key], homework: l.homework || '', sub: l.sub || null }, mins: l.mins || 0, cover: m.cover || '', thumb: /^vault/.test(l.video || '') ? '/api/content?thumb=' + encodeURIComponent(l.key) : '',
-        kicker: (m.num ? 'Module ' + m.num : m.title) + ' \u00b7 Lesson ' + (i + 1) };
+        kicker: (m.num ? 'Module ' + m.num : m.title) + ' \u00b7 ' + (l.day && (m.group || 'core') !== 'core' ? modDay(l.day) : 'Lesson ' + (i + 1)),
+        label: l.day && (m.group || 'core') !== 'core' ? modDay(l.day) : '' };
     });
     return [{ id: m.id, name: m.title, locked:false, lockMsg:'', items: items }];
   }
@@ -4659,6 +4665,88 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     });
     return box;
   }
+  // the old breakdowns (before Modules), by where they go now: daily → Daily Breakdowns; outlooks and recaps → Weekly Outlooks; Advanced PA → Module 13
+  var BD_TO = { daily:'daily', outlook:'weekly', weekly:'weekly', advanced:'m13' };
+  var BD_DAY = { mon:0, tue:1, wed:2, thu:3, fri:4, sat:5, sun:6 };
+  function oldBdDay(b){
+    if (b.date && /^\d{4}-\d{2}-\d{2}$/.test(b.date)) return b.date;
+    var mt = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d\d)\b/i.exec(String(b.title || ''));
+    if (mt) return mt[3] + '-' + String('janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(mt[1].toLowerCase().slice(0, 3)) / 3 + 1).padStart(2,'0') + '-' + String(mt[2]).padStart(2,'0');
+    if (b.week && /^\d{4}-\d{2}-\d{2}$/.test(b.week)){
+      var t = new Date(b.week + 'T12:00:00Z'), off = b.kind === 'daily' && b.day in BD_DAY ? BD_DAY[b.day] : b.kind === 'outlook' ? -1 : b.kind === 'weekly' ? 4 : 0;
+      t.setUTCDate(t.getUTCDate() + off); return t.toISOString().slice(0, 10); }
+    return String(b.createdAt || '').slice(0, 10);
+  }
+  function oldBdTitle(b, d){ var nm = { daily:'Daily Breakdown', outlook:'Weekly Outlook', weekly:'Weekly Recap', advanced:'PA Breakdown' }[b.kind] || 'Breakdown';
+    var t = String(b.title || '').trim(); return t && !/^(pgc|project\s*(group call|gc)|group call)?\s*(mon|tues|wednes|thurs|fri)day$/i.test(t) && !/^(project )?weekly (outlook|recap)$/i.test(t) ? t : nm + ' \u00b7 ' + modDay(d); }
+  function ytOf(u){ var mm = /(?:youtu\.be\/|[?&]v=|\/(?:embed|live|shorts)\/)([\w-]{11})/.exec(String(u || '')); return mm ? mm[1] : ''; }
+  // one big upload (the same way the Video field sends it)
+  function bigUpload(folder, f, onPct){
+    return fetch('/api/upload', { credentials:'same-origin' }).then(function(r){ return r.json(); }).then(function(st){
+      if (!st.ready) throw new Error(st.reason || 'Uploads aren\u2019t ready.');
+      return loadBlob().then(function(B){
+        var send = st.mode === 'presigned' ? B.uploadPresigned : B.upload, safe = f.name.replace(/[^\w.\-]+/g,'-').slice(-80);
+        var go = function(access){ return send(folder + '/' + Date.now().toString(36) + '-' + safe, f, { access:access, handleUploadUrl:'/api/upload', contentType: f.type || 'video/mp4',
+          multipart: f.size > 100 * 1024 * 1024, onUploadProgress: function(e){ onPct(e.percentage || 0); } }); };
+        return go('public').catch(function(e){ if (/private|access/i.test(String(e && e.message))) return go('private'); throw e; });
+      });
+    }).then(function(r){ return r.url; });
+  }
+  function fileMins(f){ return new Promise(function(res){ var v = document.createElement('video'), u = URL.createObjectURL(f); v.preload = 'metadata';
+    var done = function(n){ URL.revokeObjectURL(u); res(n); }; v.onloadedmetadata = function(){ done(isFinite(v.duration) ? Math.max(1, Math.round(v.duration / 60)) : 0); }; v.onerror = function(){ done(0); }; setTimeout(function(){ done(0); }, 8000); v.src = u; }); }
+  function fileDay(name){
+    var n = String(name), mm;
+    if ((mm = /(20\d\d)[-_. ](\d{1,2})[-_. ](\d{1,2})/.exec(n))) return mm[1] + '-' + String(mm[2]).padStart(2,'0') + '-' + String(mm[3]).padStart(2,'0');
+    if ((mm = /\b(\d{1,2})[-_. ](\d{1,2})[-_. ](20\d\d|\d\d)\b/.exec(n))) return (mm[3].length === 2 ? '20' + mm[3] : mm[3]) + '-' + String(mm[1]).padStart(2,'0') + '-' + String(mm[2]).padStart(2,'0');
+    return '';
+  }
+  // above each module's lessons: bring in its old breakdowns as dated slots, and upload many videos at once
+  function modBulk(m, x, mark){
+    var box = el('div','mod-bulk');
+    var olds = ((adm.content && adm.content.breakdowns) || []).filter(function(b){ return BD_TO[b.kind] === m.id; });
+    var have = {}; x.lessons.forEach(function(l){ if (l.from) have[l.from] = 1; });
+    var missing = olds.filter(function(b){ return !have['bd:' + b.id]; });
+    if (missing.length){
+      var bi = el('button','btn-s','Bring in the ' + missing.length + ' old ' + (m.id === 'daily' ? 'daily breakdowns' : m.id === 'weekly' ? 'outlooks and recaps' : 'breakdowns') + ' with their dates'); bi.type = 'button';
+      bi.addEventListener('click', function(){
+        missing.forEach(function(b){ var d = oldBdDay(b);
+          x.lessons.push({ id: rid('l'), title: oldBdTitle(b, d), summary: b.summary || '', homework: b.homework || '', from: 'bd:' + b.id, day: d, yt: ytOf(b.video), video:'', captions:'', mins:0, at: new Date().toISOString() }); });
+        x.lessons.sort(function(a, b2){ return String(b2.day || '').localeCompare(String(a.day || '')); });
+        mark(); toast(missing.length + ' slots added with their dates. Now upload the videos, then save.'); admRender(); });
+      box.appendChild(bi);
+    }
+    var file = el('input'); file.type = 'file'; file.multiple = true; file.accept = 'video/*'; file.hidden = true;
+    var ub = el('button','btn-s','\u2191 Upload many videos'); ub.type = 'button'; ub.addEventListener('click', function(){ file.value = ''; file.click(); });
+    box.appendChild(ub); box.appendChild(file);
+    box.appendChild(el('span','adm-note', m.group ? 'Each file goes to the slot whose old YouTube id is in its name (as yt-dlp names them), or else a new lesson dated from the name (2026-11-17 or 11-17-26). Keep this tab open until they finish.'
+      : 'Each file goes to the lesson with the same title (or its old YouTube id in the name), or else a new lesson at the end. Keep this tab open until they finish.'));
+    var list = el('div','mod-bulk-l'); box.appendChild(list);
+    file.addEventListener('change', function(){
+      var files = Array.prototype.slice.call(file.files || []); if (!files.length) return;
+      if (DEMO_MODE){ toast('Uploads work on the live site.'); return; }
+      var norm = function(t){ return String(t || '').toLowerCase().replace(/\.[a-z0-9]{2,4}$/,'').replace(/[^a-z0-9]+/g,' ').trim(); };
+      var jobs = files.map(function(f){
+        var l = null, id = (/(?:^|[^\w-])([\w-]{11})(?=[^\w-]|$)/.exec(f.name.replace(/\.[^.]+$/,'') + ' ') || [])[1];
+        x.lessons.forEach(function(c){ if (!l && c.yt && f.name.indexOf(c.yt) >= 0) l = c; });
+        if (!l) x.lessons.forEach(function(c){ if (!l && !c.video && norm(c.title) && norm(c.title) === norm(f.name.replace(/^[\w-]{11} - /,''))) l = c; });
+        var how = l ? 'into \u201c' + l.title + '\u201d' : 'new lesson';
+        var row = el('div','mod-bulk-r'); row.appendChild(el('b',null, f.name)); var st = el('span',null, how + ' \u00b7 waiting'); row.appendChild(st); list.appendChild(row);
+        return { f:f, l:l, st:st, how:how };
+      });
+      var i = 0, ok = 0, run = function(){
+        if (i >= jobs.length){ toast(ok + ' of ' + jobs.length + ' uploaded. Press Save modules to publish them.'); if (m.group) x.lessons.sort(function(a, b2){ return String(b2.day || '').localeCompare(String(a.day || '')); }); admRender(); return; }
+        var j = jobs[i++];
+        Promise.all([bigUpload('lessons', j.f, function(p){ j.st.textContent = j.how + ' \u00b7 ' + Math.round(p) + '%'; }), fileMins(j.f)]).then(function(r){
+          var l = j.l;
+          if (!l){ var d = fileDay(j.f.name); l = { id: rid('l'), title: j.f.name.replace(/\.[^.]+$/,'').replace(/^[\w-]{11} - /,'').replace(/[_]+/g,' ').trim().slice(0, 140) || 'New lesson', summary:'', video:'', captions:'', mins:0, at: new Date().toISOString() };
+            if (m.group) l.day = d || todayYmd(); x.lessons.push(l); }
+          l.video = r[0]; if (r[1]) l.mins = r[1]; ok++; mark(); j.st.textContent = j.how + ' \u00b7 \u2713 uploaded';
+        }, function(e){ j.st.textContent = j.how + ' \u00b7 failed: ' + String((e && e.message) || e).slice(0, 90); j.st.style.color = '#F2555A'; }).then(run);
+      };
+      run();
+    });
+    return box;
+  }
   function modulesEditor(){
     var wrap = el('div','adm-list mod-ed');
     if (!adm.content.modules || typeof adm.content.modules !== 'object' || Array.isArray(adm.content.modules)) adm.content.modules = {};
@@ -4695,6 +4783,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
             .catch(function(e){ toast('Upload failed: ' + String((e && e.message) || e)); cn.textContent = 'Upload failed'; }); });
         cv.appendChild(cu); cv.appendChild(cn); cv.appendChild(cr); f.appendChild(fld('Cover picture (16:10 works best)', cv));
         box.appendChild(f);
+        box.appendChild(modBulk(m, x, mark));
         x.lessons.forEach(function(l, li){
           var row = el('div','adm-row'); row.appendChild(el('span','n', (m.num || '') + (m.num ? '.' : '') + (li + 1)));
           var cols = el('div','cols');
@@ -4702,7 +4791,10 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
           var sm = inputEl('textarea', l.summary, 'A few lines under the video'); sm.rows = 2; sm.addEventListener('input', function(){ l.summary = sm.value; mark(); }); cols.appendChild(fld('Notes (under the video)', sm));
           var hwk = inputEl('textarea', l.homework, 'Optional. What members hand in for this lesson (they can attach screenshots).'); hwk.rows = 2; hwk.addEventListener('input', function(){ l.homework = hwk.value; mark(); }); cols.appendChild(fld('Homework', hwk));
           if (l.from) cols.appendChild(el('span','adm-note mod-from', 'From the old lecture \u201c' + oldTitle(l.from) + '\u201d \u00b7 members who finished it keep it finished, and their hand-ins show here' + (l.video ? '' : ' \u00b7 needs a video')));
-          cols.appendChild(fld('Video', videoField(l.video, 'lessons', function(v){ l.video = v; mark(); }), 'Members watch it through before the next lesson opens.'));
+          if (m.group){ var dy = inputEl('date', l.day || String(l.at || '').slice(0, 10), ''); dy.style.colorScheme = 'dark'; dy.addEventListener('change', function(){ l.day = dy.value; mark(); });
+            cols.appendChild(fld('Date', dy, 'The series runs newest first by this date.')); }
+          if (l.yt && !l.video) cols.appendChild(el('span','adm-note mod-from', 'Waiting for its video \u00b7 was youtu.be/' + l.yt + ' \u00b7 a file named with \u201c' + l.yt + '\u201d fills this slot on its own'));
+          cols.appendChild(fld('Video', videoField(l.video, 'lessons', function(v){ l.video = v; mark(); }), m.group ? 'Breakdowns don\u2019t lock: members can open any of them.' : 'Members watch it through before the next lesson opens.'));
           cols.appendChild(fld('Captions', captionsField(l.captions, 'lessons', function(v){ l.captions = v; mark(); })));
           var mi = inputEl('number', l.mins || '', 'Minutes'); mi.min = 0; mi.max = 1440; mi.addEventListener('input', function(){ l.mins = Math.max(0, parseInt(mi.value, 10) || 0); mark(); });
           cols.appendChild(fld('Length in minutes (for the card)', mi));
@@ -4723,7 +4815,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
           cols.appendChild(acts); row.appendChild(cols); box.appendChild(row);
         });
         var add = el('button','btn-s','+ Add lesson'); add.type = 'button';
-        add.addEventListener('click', function(){ x.lessons.push({ id: rid('l'), title: 'New lesson', summary:'', video:'', captions:'', mins:0, at: new Date().toISOString() }); mark(); admRender(); });
+        add.addEventListener('click', function(){ x.lessons.push({ id: rid('l'), title: 'New lesson', summary:'', video:'', captions:'', mins:0, at: new Date().toISOString(), day: m.group ? todayYmd() : undefined }); mark(); admRender(); });
         box.appendChild(add);
       }
       wrap.appendChild(box);

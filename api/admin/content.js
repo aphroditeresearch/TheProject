@@ -17,8 +17,10 @@ function modLesson(l) {
   const out = { id: id(l && l.id), title: str(l && l.title, 160), summary: str(l && l.summary, 4000),
     video: url(l && l.video), captions: url(l && l.captions), mins: Math.max(0, Math.min(1440, Math.round(Number(l && l.mins) || 0))), at: date(l && l.at),
     // the homework set for this lesson, and the old lecture it came from (members' completions and hand-ins carry over)
-    homework: str(l && l.homework, 4000), from: /^[\w-]{1,64}$/.test(String((l && l.from) || '')) ? String(l.from) : '' };
-  if (!out.homework) delete out.homework; if (!out.from) delete out.from;
+    homework: str(l && l.homework, 4000), from: /^(bd:)?[\w-]{1,64}$/.test(String((l && l.from) || '')) ? String(l.from) : '',
+    // the date it's for (breakdowns and the other series), and the old YouTube id it replaces (only to match uploads)
+    day: /^\d{4}-\d{2}-\d{2}$/.test(String((l && l.day) || '')) ? String(l.day) : '', yt: /^[\w-]{11}$/.test(String((l && l.yt) || '')) ? String(l.yt) : '' };
+  ['homework', 'from', 'day', 'yt'].forEach((k) => { if (!out[k]) delete out[k]; });
   return out;
 }
 function clean(c) {

@@ -202,7 +202,7 @@ module.exports = async (req, res) => {
       lessons: open ? m.lessons.map((l) => {
         const v = String(l.video || '');
         return { id: l.id, key: 'ml:' + l.id, title: l.title, summary: l.summary || '', captions: l.captions || '', mins: Number(l.mins) || 0, at: l.at || '',
-          homework: l.homework || '', from: l.from || '', sub: withSub('ml:' + l.id) || (l.from ? withSub(l.from) : null),
+          homework: l.homework || '', from: l.from || '', day: l.day || '', sub: withSub('ml:' + l.id) || (l.from ? withSub(l.from) : null),
           video: PRIVATE_HOST.test(v) ? 'vault:ml:' + l.id : YT.test(v) ? 'vault-yt:ml:' + l.id : '' };
       }) : [] };
     if (o.cover) covers.push(o.cover);

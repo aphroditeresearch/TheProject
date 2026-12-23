@@ -23,7 +23,7 @@ const MODULES = [
   { id: 'm01', num: '01', title: 'Beginner Content', sub: 'Absolute beginner', tier: 'free', cover: '/covers/m01.webp' },
   { id: 'm02', num: '02', title: 'Platform & Execution', sub: 'Platform & execution', tier: 'free', cover: '/covers/m02.webp' },
   { id: 'm03', num: '03', title: 'Trading Foundations', sub: 'Trading foundations', tier: 'free', cover: '/covers/m03.webp' },
-  { id: 'm04', num: '04', title: 'Liquidity & Manipulation', sub: 'Liquidity & manipulation', tier: 'awakened', cover: '/covers/m04-v2.webp' },
+  { id: 'm04', num: '04', title: 'Liquidity & Manipulation', sub: 'Liquidity & manipulation', tier: 'free', cover: '/covers/m04-v2.webp' },
   { id: 'm05', num: '05', title: 'Confirmation & Entries', sub: 'Confirmation & entries', tier: 'awakened', cover: '/covers/m05-v2.webp' },
   { id: 'm06', num: '06', title: 'Order Blocks & Mitigations', sub: 'Order blocks & mitigations', tier: 'awakened', cover: '/covers/m06-v2.webp' },
   { id: 'm07', num: '07', title: 'AMD & Structure', sub: 'AMD & structure', tier: 'awakened', cover: '/covers/m07-v2.webp' },
@@ -65,6 +65,10 @@ function modulesOf(content) {
       title: s.title || m.title, sub: s.sub || m.sub, desc: s.desc || '', cover: s.cover || m.cover || '',
       lessons: (Array.isArray(s.lessons) ? s.lessons : []).filter((l) => l && l.id && l.title),
     });
+  }).map((m) => {
+    // the series (breakdowns, outlooks, QnA…) run newest first by their date
+    if (m.group) m.lessons = m.lessons.slice().sort((a, b) => String(b.day || String(b.at || '').slice(0, 10)).localeCompare(String(a.day || String(a.at || '').slice(0, 10))));
+    return m;
   });
 }
 // a lesson by its key ("ml:<lesson id>") → { module, lesson, index }
@@ -81,7 +85,7 @@ function lessonOpen(found, level, progress, admin) {
   if (!found) return false;
   if (admin) return true;
   if (!tierOpen(found.module.tier, level)) return false;
-  if (found.index === 0) return true;
+  if (found.index === 0 || found.module.group) return true;   // the series don't lock in order; the course modules do
   const prev = found.module.lessons[found.index - 1];
   return !!(progress && (progress['ml:' + prev.id] || (prev.from && progress[prev.from])));
 }
