@@ -4832,6 +4832,9 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         cv.appendChild(cu); cv.appendChild(cn); cv.appendChild(cr); f.appendChild(fld('Cover picture (16:10 works best)', cv));
         box.appendChild(f);
         box.appendChild(modBulk(m, x, mark));
+        var topSlot = el('div'); box.appendChild(topSlot);
+        // the series list newest first, the way members see it (a new one goes on top, dated today)
+        if (m.group) x.lessons.sort(function(a, b2){ return String(b2.day || String(b2.at || '').slice(0, 10)).localeCompare(String(a.day || String(a.at || '').slice(0, 10))); });
         x.lessons.forEach(function(l, li){
           var row = el('div','adm-row'); row.appendChild(el('span','n', (m.num || '') + (m.num ? '.' : '') + (li + 1)));
           var cols = el('div','cols');
@@ -4851,7 +4854,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
           upb.addEventListener('click', function(){ x.lessons.splice(li - 1, 0, x.lessons.splice(li, 1)[0]); mark(); admRender(); });
           var dnb = el('button','btn-s','\u2193'); dnb.type = 'button'; dnb.disabled = li === x.lessons.length - 1; dnb.setAttribute('aria-label','Move down');
           dnb.addEventListener('click', function(){ x.lessons.splice(li + 1, 0, x.lessons.splice(li, 1)[0]); mark(); admRender(); });
-          acts.appendChild(upb); acts.appendChild(dnb);
+          if (!m.group){ acts.appendChild(upb); acts.appendChild(dnb); }
           var mv = el('select','mod-mv'); mv.setAttribute('aria-label','Move to another module'); var o0 = el('option',null,'Move to\u2026'); o0.value = ''; mv.appendChild(o0);
           MODS.forEach(function(m2){ if (m2.id === m.id) return; var o = el('option',null, (m2.num ? m2.num + '  ' : '') + ((store[m2.id] && store[m2.id].title) || m2.title)); o.value = m2.id; mv.appendChild(o); });
           if (l.from){ var ob = el('option',null,'\u21a9 Back to old lectures'); ob.value = '__back'; mv.appendChild(ob); }
@@ -4863,8 +4866,8 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
           cols.appendChild(acts); row.appendChild(cols); box.appendChild(row);
         });
         var add = el('button','btn-s','+ Add lesson'); add.type = 'button';
-        add.addEventListener('click', function(){ x.lessons.push({ id: rid('l'), title: 'New lesson', summary:'', video:'', captions:'', mins:0, at: new Date().toISOString(), day: m.group ? todayYmd() : undefined }); mark(); admRender(); });
-        box.appendChild(add);
+        add.addEventListener('click', function(){ var nl = { id: rid('l'), title: 'New lesson', summary:'', video:'', captions:'', mins:0, at: new Date().toISOString(), day: m.group ? todayYmd() : undefined }; if (m.group) x.lessons.unshift(nl); else x.lessons.push(nl); mark(); admRender(); });
+        if (m.group){ add.textContent = '+ Add a new one (dated today, goes on top)'; topSlot.appendChild(add); } else box.appendChild(add);
       }
       wrap.appendChild(box);
     });
