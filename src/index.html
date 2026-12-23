@@ -4666,7 +4666,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     return box;
   }
   // the old breakdowns (before Modules), by where they go now: daily → Daily Breakdowns; outlooks and recaps → Weekly Outlooks; Advanced PA → Module 13
-  var BD_TO = { daily:'daily', outlook:'weekly', weekly:'weekly', advanced:'m13' };
+  var BD_TO = { daily:'daily', outlook:'weekly', weekly:'recap', advanced:'m13' };
   var BD_DAY = { mon:0, tue:1, wed:2, thu:3, fri:4, sat:5, sun:6 };
   function oldBdDay(b){
     if (b.date && /^\d{4}-\d{2}-\d{2}$/.test(b.date)) return b.date;
@@ -4704,12 +4704,15 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
   function modBulk(m, x, mark){
     var box = el('div','mod-bulk');
     var olds = ((adm.content && adm.content.breakdowns) || []).filter(function(b){ return BD_TO[b.kind] === m.id; });
-    var have = {}; x.lessons.forEach(function(l){ if (l.from) have[l.from] = 1; });
+    // already in this module, or sitting in another one (recaps first went into Weekly Outlooks): those move over with their video
+    var have = {}, elsewhere = {}; x.lessons.forEach(function(l){ if (l.from) have[l.from] = 1; });
+    Object.keys(adm.content.modules || {}).forEach(function(mid){ if (mid === m.id) return; ((adm.content.modules[mid] || {}).lessons || []).forEach(function(l, i){ if (l.from && /^bd:/.test(l.from)) elsewhere[l.from] = { mid:mid, l:l }; }); });
     var missing = olds.filter(function(b){ return !have['bd:' + b.id]; });
     if (missing.length){
-      var bi = el('button','btn-s','Bring in the ' + missing.length + ' old ' + (m.id === 'daily' ? 'daily breakdowns' : m.id === 'weekly' ? 'outlooks and recaps' : 'breakdowns') + ' with their dates'); bi.type = 'button';
+      var bi = el('button','btn-s','Bring in the ' + missing.length + ' old ' + (m.id === 'daily' ? 'daily breakdowns' : m.id === 'weekly' ? 'weekly outlooks' : m.id === 'recap' ? 'weekly recaps' : 'breakdowns') + ' with their dates' + (missing.some(function(b){ return elsewhere['bd:' + b.id]; }) ? ' (moves the ones in other modules here, videos kept)' : '')); bi.type = 'button';
       bi.addEventListener('click', function(){
-        missing.forEach(function(b){ var d = oldBdDay(b);
+        missing.forEach(function(b){ var d = oldBdDay(b), was = elsewhere['bd:' + b.id];
+          if (was){ var src = adm.content.modules[was.mid].lessons; src.splice(src.indexOf(was.l), 1); if (!was.l.day) was.l.day = d; x.lessons.push(was.l); return; }
           x.lessons.push({ id: rid('l'), title: oldBdTitle(b, d), summary: b.summary || '', homework: b.homework || '', from: 'bd:' + b.id, day: d, yt: ytOf(b.video), video:'', captions:'', mins:0, at: new Date().toISOString() }); });
         x.lessons.sort(function(a, b2){ return String(b2.day || '').localeCompare(String(a.day || '')); });
         mark(); toast(missing.length + ' slots added with their dates. Now upload the videos, then save.'); admRender(); });
