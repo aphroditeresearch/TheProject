@@ -4620,6 +4620,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
     if (m && !m.open && !m.preview){ if (!isPaidMember()) upgradeBox(m); else toast(modTitle(m) + ' opens with the ' + TIER_LABEL[m.tier] + ' role in Discord.'); try { history.replaceState(null, '', '#modules'); } catch (e) {} m = null; }
     if (!m){ MOD_OPEN = null; one.hidden = true; grid.hidden = false; var h0 = one.parentNode.querySelector('.hello'); if (h0) h0.hidden = false; renderModuleGrid(); return; }
     MOD_OPEN = m; grid.hidden = true; fr.hidden = true; one.hidden = false;
+    var tot = document.getElementById('mods-total'); if (tot) tot.hidden = true;   // the total is for the Modules page only, not inside a module
     var hi = one.parentNode.querySelector('.hello'); if (hi) hi.hidden = true;
     document.getElementById('mod-kick').textContent = m.num ? 'Module ' + m.num : (m.sub || 'Members');
     document.getElementById('mod-title').textContent = m.title;
