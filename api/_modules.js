@@ -63,12 +63,13 @@ function modulesOf(content) {
   return MODULES.map((m) => {
     const s = saved[m.id] || {};
     return Object.assign({}, m, {
-      title: s.title || m.title, sub: s.sub || m.sub, desc: s.desc || '', cover: s.cover || m.cover || '', label: s.label || '',
+      title: s.title || m.title, sub: s.sub || m.sub, desc: s.desc || '', cover: s.cover || m.cover || '', label: s.label || '', manual: !!s.manual,
       lessons: (Array.isArray(s.lessons) ? s.lessons : []).filter((l) => l && l.id && l.title),
     });
   }).map((m) => {
     // the series (breakdowns, outlooks, QnA…) run newest first by their date
-    if (m.group) m.lessons = m.lessons.slice().sort((a, b) => String(b.day || String(b.at || '').slice(0, 10)).localeCompare(String(a.day || String(a.at || '').slice(0, 10))));
+    // unless the admin put a series in their own order with the arrows
+    if (m.group && !m.manual) m.lessons = m.lessons.slice().sort((a, b) => String(b.day || String(b.at || '').slice(0, 10)).localeCompare(String(a.day || String(a.at || '').slice(0, 10))));
     return m;
   });
 }

@@ -4789,7 +4789,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         Promise.all([bigUpload('lessons', j.f, function(p){ j.st.textContent = j.how + ' \u00b7 ' + Math.round(p) + '%'; }), fileMins(j.f)]).then(function(r){
           var l = j.l;
           if (!l){ var d = fileDay(j.f.name); l = { id: rid('l'), title: j.f.name.replace(/\.[^.]+$/,'').replace(/^[\w-]{11} - /,'').replace(/[_]+/g,' ').trim().slice(0, 140) || 'New lesson', summary:'', video:'', captions:'', mins:0, at: new Date().toISOString() };
-            if (m.group) l.day = d || todayYmd(); x.lessons.push(l); }
+            if (m.group) l.day = d || todayYmd(); if (x.manual) x.lessons.unshift(l); else x.lessons.push(l); }
           l.video = r[0]; if (r[1]) l.mins = r[1]; ok++; mark(); j.st.textContent = j.how + ' \u00b7 \u2713 uploaded';
         }, function(e){ j.st.textContent = j.how + ' \u00b7 failed: ' + String((e && e.message) || e).slice(0, 90); j.st.style.color = '#F2555A'; }).then(run);
       };
@@ -4838,7 +4838,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         box.appendChild(modBulk(m, x, mark));
         var topSlot = el('div'); box.appendChild(topSlot);
         // the series list newest first, the way members see it (a new one goes on top, dated today)
-        if (m.group) x.lessons.sort(function(a, b2){ return String(b2.day || String(b2.at || '').slice(0, 10)).localeCompare(String(a.day || String(a.at || '').slice(0, 10))); });
+        if (m.group && !x.manual) x.lessons.sort(function(a, b2){ return String(b2.day || String(b2.at || '').slice(0, 10)).localeCompare(String(a.day || String(a.at || '').slice(0, 10))); });
         x.lessons.forEach(function(l, li){
           var row = el('div','adm-row'); row.appendChild(el('span','n', (m.num || '') + (m.num ? '.' : '') + (li + 1)));
           var cols = el('div','cols');
@@ -4847,7 +4847,7 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
           var hwk = inputEl('textarea', l.homework, 'Optional. What members hand in for this lesson (they can attach screenshots).'); hwk.rows = 2; hwk.addEventListener('input', function(){ l.homework = hwk.value; mark(); }); cols.appendChild(fld('Homework', hwk));
           if (l.from) cols.appendChild(el('span','adm-note mod-from', 'From the old lecture \u201c' + oldTitle(l.from) + '\u201d \u00b7 members who finished it keep it finished, and their hand-ins show here' + (l.video ? '' : ' \u00b7 needs a video')));
           if (m.group){ var dy = inputEl('date', l.day || String(l.at || '').slice(0, 10), ''); dy.style.colorScheme = 'dark'; dy.addEventListener('change', function(){ l.day = dy.value; mark(); });
-            cols.appendChild(fld('Date', dy, 'The series runs newest first by this date.')); }
+            cols.appendChild(fld('Date', dy, x.manual ? 'Shown on the lesson. The order is yours (set with the arrows).' : 'The series runs newest first by this date.')); }
           if (m.tier !== 'free'){ var fw = el('label','mod-freel'), fc = el('input'); fc.type = 'checkbox'; fc.checked = !!l.free;
             fc.addEventListener('change', function(){ if (fc.checked) l.free = true; else delete l.free; mark(); });
             fw.appendChild(fc); fw.appendChild(el('span',null,'Free for Grounded \u00b7 free members can watch this one; the rest of the module stays paid')); cols.appendChild(fw); }
@@ -4858,10 +4858,10 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
           cols.appendChild(fld('Length in minutes (for the card)', mi));
           var acts = el('div','sx-acts');
           var upb = el('button','btn-s','\u2191'); upb.type = 'button'; upb.disabled = !li; upb.setAttribute('aria-label','Move up');
-          upb.addEventListener('click', function(){ x.lessons.splice(li - 1, 0, x.lessons.splice(li, 1)[0]); mark(); admRender(); });
+          upb.addEventListener('click', function(){ if (m.group) x.manual = true; x.lessons.splice(li - 1, 0, x.lessons.splice(li, 1)[0]); mark(); admRender(); });
           var dnb = el('button','btn-s','\u2193'); dnb.type = 'button'; dnb.disabled = li === x.lessons.length - 1; dnb.setAttribute('aria-label','Move down');
-          dnb.addEventListener('click', function(){ x.lessons.splice(li + 1, 0, x.lessons.splice(li, 1)[0]); mark(); admRender(); });
-          if (!m.group){ acts.appendChild(upb); acts.appendChild(dnb); }
+          dnb.addEventListener('click', function(){ if (m.group) x.manual = true; x.lessons.splice(li + 1, 0, x.lessons.splice(li, 1)[0]); mark(); admRender(); });
+          acts.appendChild(upb); acts.appendChild(dnb);
           var mv = el('select','mod-mv'); mv.setAttribute('aria-label','Move to another module'); var o0 = el('option',null,'Move to\u2026'); o0.value = ''; mv.appendChild(o0);
           MODS.forEach(function(m2){ if (m2.id === m.id) return; var o = el('option',null, (m2.num ? m2.num + '  ' : '') + ((store[m2.id] && store[m2.id].title) || m2.title)); o.value = m2.id; mv.appendChild(o); });
           if (l.from){ var ob = el('option',null,'\u21a9 Back to old lectures'); ob.value = '__back'; mv.appendChild(ob); }
@@ -4874,7 +4874,10 @@ a.j2-tr:hover{background:rgba(157,179,206,.05)}
         });
         var add = el('button','btn-s','+ Add lesson'); add.type = 'button';
         add.addEventListener('click', function(){ var nl = { id: rid('l'), title: 'New lesson', summary:'', video:'', captions:'', mins:0, at: new Date().toISOString(), day: m.group ? todayYmd() : undefined }; if (m.group) x.lessons.unshift(nl); else x.lessons.push(nl); mark(); admRender(); });
-        if (m.group){ add.textContent = '+ Add a new one (dated today, goes on top)'; topSlot.appendChild(add); } else box.appendChild(add);
+        if (m.group){ add.textContent = '+ Add a new one (dated today, goes on top)'; topSlot.appendChild(add);
+          if (x.manual){ var srt = el('button','btn-s','Sort by date again'); srt.type = 'button'; srt.title = 'Your arrow order is kept until you press this';
+            srt.addEventListener('click', function(){ delete x.manual; mark(); admRender(); }); topSlot.appendChild(srt); } }
+        else box.appendChild(add);
       }
       wrap.appendChild(box);
     });

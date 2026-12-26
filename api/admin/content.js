@@ -72,7 +72,7 @@ function clean(c) {
       const out = {}, src = c.modules && typeof c.modules === 'object' ? c.modules : {};
       require('../_modules').MODULES.forEach((m) => {
         const x = src[m.id]; if (!x || typeof x !== 'object') return;
-        out[m.id] = { title: str(x.title, 80), sub: str(x.sub, 60), desc: str(x.desc, 600), cover: url(x.cover), label: str(x.label, 40),
+        out[m.id] = { title: str(x.title, 80), sub: str(x.sub, 60), desc: str(x.desc, 600), cover: url(x.cover), label: str(x.label, 40), manual: x.manual === true || undefined,
           lessons: arr(x.lessons, 300).map(modLesson).filter((l) => l.id && l.title) };
       });
       return out;
